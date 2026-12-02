@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.7 (impact analysis berantai untuk daya dan data) |
-| Tanggal | 8 November 2026 |
+| Versi | 0.8 (room kosong di data demo) |
+| Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -499,7 +499,7 @@ Area berikut paling mungkin salah tanpa terlihat, sehingga wajib diuji paling le
 
 ## 13. Lampiran A: Skenario data demo (seed)
 
-**Lokasi:** Site "Kampus Utama" → room "Ruang Server Gedung A" → 4 rack 42U: `RK-A01` s.d. `RK-A04`.
+**Lokasi:** Site "Kampus Utama" → room "Ruang Server Gedung A" → 4 rack 42U: `RK-A01` s.d. `RK-A04`. Site yang sama juga berisi room "Ruang Server Gedung B" yang kosong (tanpa rack dan device), untuk memperlihatkan pemilih room di dashboard dan penghapusan room yang tidak dipakai.
 
 **Tanggal acuan:** mockup memakai 9 Okt 2026 sebagai "hari ini". Skrip seed menghitung semua tanggal (tenggat, garansi, riwayat) relatif terhadap tanggal demo, sehingga keadaan di bawah tetap terjadi kapan pun demo dijalankan.
 
@@ -574,6 +574,7 @@ Area berikut paling mungkin salah tanpa terlihat, sehingga wajib diuji paling le
 | 42 | Data demo | Disamakan dengan mockup Claude Design: 34 device, 46 cable, 19 maintenance plan, 16 WO |
 | 43 | Impact analysis | Jalur daya ditelusuri berantai (BR-21) beserta jalur cadangan (naik ke Must); jalur data tetap satu lompatan. Alasan: maintenance UPS adalah kasus nyata yang tidak tertangani satu lompatan, dan cable daya punya arah (outlet → inlet) |
 | 44 | Impact analysis data | Jalur data juga berantai lewat penanda port uplink (BR-22, US-IMP-05), memakai algoritma yang sama dengan daya. Alasan: pada data demo, maintenance core switch dengan satu lompatan hanya menampilkan switch ToR, padahal server di belakangnya ikut terputus. Penelusuran fisik menembus patch panel tetap Could karena data demo tidak memakainya |
+| 45 | Room kosong di data demo | Room "Ruang Server Gedung B" tanpa isi ditambahkan ke Lampiran A (PR 3), agar pemilih room di dashboard dan hapus room bisa didemokan tanpa menyiapkan data manual |
 
 ---
 
@@ -735,3 +736,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.5 | 8 Nov 2026 | **Lampiran A** disamakan dengan mockup (34 device, katalog, 46 cable, 19 maintenance plan, 16 WO, garansi, tanggal relatif terhadap hari demo). **Penjadwal** cron memakai Vercel Schedules (glosarium, rilis R2, keputusan 41). Keputusan 42 |
 | 0.6 | 8 Nov 2026 | **Penjadwal** kembali ke Vercel Cron Jobs karena Schedules masih beta (glosarium, rilis R2, keputusan 41). **Impact analysis** jalur daya berantai: US-IMP-04 dan BR-21 baru, US-IMP-03 naik ke Must, M4 diperbarui, keputusan 43. |
 | 0.7 | 10 Nov 2026 | **Impact analysis data berantai:** US-IMP-05 dan BR-22 baru; BR-21 berlaku untuk daya dan data; field Uplink pada port template dan port (Lampiran C); M4 dan MoSCoW diperbarui; keputusan 44. |
+| 0.8 | 3 Des 2026 | **Lampiran A:** room "Ruang Server Gedung B" kosong ditambahkan, mengikuti wireframe dan design.md (pemilih room, contoh hapus room). Keputusan PR 3. |

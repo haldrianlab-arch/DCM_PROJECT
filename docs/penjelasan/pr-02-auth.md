@@ -133,7 +133,7 @@ Bukti lengkap (tabel setiap tes, hasil, dan video): [`docs/testing/README.md`](.
 | Bagian | Berkas |
 |---|---|
 | Konfigurasi Better Auth | `src/server/auth.ts` |
-| Tabel database dan migrasi | `src/server/db/schema.ts`, `db/migrations/0000_auth.sql` |
+| Tabel database dan migrasi | `src/server/db/schema/auth.ts` (sejak PR 3; sebelumnya `schema.ts`), `db/migrations/0000_auth.sql` |
 | Proses login (pesan tunggal) | `src/server/sign-in.ts`, `src/server/actions/auth.ts` |
 | Pemeriksaan hak akses | `src/server/authz.ts` (`requireUser`, `requireRole`, `authorize`) |
 | Proxy | `src/proxy.ts` |

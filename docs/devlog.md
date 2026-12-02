@@ -6,7 +6,35 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 dan PR 2 (auth) selesai dan di-merge ke `main` (PR #3 dan perbaikan #4, 24 Nov 2026). Produksi https://dcmproject.vercel.app: login, peran, dan menu berjalan dengan 4 akun demo. Berikutnya: PR 3 (sisa skema §4 + seed lokasi) di sesi baru. Target UAS R1 + R2.
+**Status saat ini:** Tahap Build. PR 1 dan PR 2 (auth) di-merge ke `main`. PR 3 (skema lengkap + seed lokasi) dikerjakan di branch `feat/03-skema-seed` dan menunggu tinjauan tim. Produksi https://dcmproject.vercel.app: login, peran, dan menu berjalan dengan 4 akun demo. Target UAS R1 + R2.
+
+---
+
+## Sesi 15: PR 3 Skema + seed awal (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/03-skema-seed.md` disetujui di plan mode (tiga celah dibahas dengan pilihan ganda).
+- Skema dipecah ke `src/server/db/schema/` (enums, auth, locations, catalog, inventory, maintenance, system); 18 tabel dan 11 enum baru dalam satu migrasi `0001_inventory_maintenance.sql` (hanya `CREATE`, tabel auth tidak tersentuh).
+- `src/domain/enums.ts` (satu sumber nilai enum), `src/domain/identifiers.ts` (format `DCM-0001`, `WO-0001`), label Indonesia semua enum di `lib/labels.ts`.
+- `src/server/counters.ts` (`nextAssetTag`, `nextWoNumber`, satu upsert di transaksi pemanggil) dan `src/server/audit.ts` (`writeAudit`, `auditSnapshot`).
+- Seed menjadi reset penuh `resetDemoData` (satu `TRUNCATE` semua tabel yang dibaca dari skema, lalu akun demo + lokasi, satu transaksi). Tes auth memakai fungsi yang sama.
+- Tes: unit (format nomor, snapshot audit, label), integrasi (setiap constraint lewat transaksi rollback, counter termasuk 5 transaksi bersamaan, audit ikut batal, seed). Lokal: 283 tes Vitest lulus.
+
+**Keputusan**
+- Seed lokasi menambah room kosong "Ruang Server Gedung B" (mengikuti wireframe dan design.md); PRD v0.8 Lampiran A dan keputusan 45.
+- Enum `audit_action` lengkap dengan aksi bermakna (`wo_start`, `wo_complete`, `wo_cancel`, `user_deactivate`, `user_activate`, `password_reset`); design.md v0.7 HAL-27.
+- CHECK tambahan di luar tech.md (angka tidak negatif, posisi U dan sisi berpasangan, posisi hanya di rack, U minimal 1, panjang cable > 0).
+- Tanpa pertanyaan (ruang yang diberi tech.md): enum `audit_entity` 11 jenis, skema per kelompok, counter upsert, port template `CASCADE` bersama model (celah tech.md §4.3: tanpa ini model tanpa device tidak bisa dihapus). Semua dicatat di tech.md v0.4.
+
+**Temuan saat build**
+- Seed lama (hapus tabel auth saja) akan ditolak FK RESTRICT begitu audit log/WO menunjuk user; diganti reset penuh dan diberi tes khusus.
+- Tes integrasi lokal sekitar 3 menit karena latensi ke Neon us-east-2 (sekitar 0,2 detik per perintah); seed diubah ke sisip massal. CI di AS jauh lebih cepat.
+- Lampiran A hanya ringkasan; estimasi daya RK-A01 di PRD 4.300 W, di wireframe 3.450 W. Dicocokkan saat seed device (PR 5-6).
+
+**Berikutnya**
+- Tim meninjau PR 3 (berkas migrasi, CI, preview masih bisa login), lalu merge.
+- Setelah merge: tanyakan tim sebelum `pnpm db:seed` ke produksi (mengosongkan semua tabel produksi dan mengakhiri sesi login).
+- PR 4: lokasi dan rack (HAL-06, HAL-07, elevation KOM-32).
 
 ---
 

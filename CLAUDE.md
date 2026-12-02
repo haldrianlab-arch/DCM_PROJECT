@@ -94,12 +94,12 @@ pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs
 pnpm build
 pnpm db:generate    # buat migrasi dari skema
 pnpm db:migrate
-pnpm db:seed        # kembalikan data demo (PRD Lampiran A); PR 2: akun demo saja
+pnpm db:seed        # kosongkan SEMUA tabel lalu isi data demo (PRD Lampiran A); PR 3: akun demo + lokasi
 ```
 
 Preview Vercel dilindungi login Vercel; uji dari terminal dengan `npx vercel curl <url-preview>/<path>`.
 
-Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mengosongkan tabel auth.
+Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mereset database lewat `resetDemoData` (`db/seed/reset.ts`). Tes constraint membuat data uji di dalam transaksi yang di-rollback (`withRollback`, `expectViolation` di `tests/integration/db-helpers.ts`). Skema ada di `src/server/db/schema/` (satu berkas per kelompok); daftar nilai enum di `src/domain/enums.ts`, labelnya di `lib/labels.ts`. Tes integrasi lokal lambat (sekitar 3 menit) karena latensi ke Neon us-east-2; di CI jauh lebih cepat.
 
 Catatan versi: TypeScript dikunci 6.0.x dan ESLint 9.x karena `eslint-config-next` belum mendukung TypeScript 7 dan ESLint 10. Cache Components Next.js tidak dipakai (tech.md T16). Baca `node_modules/next/dist/docs/` sebelum memakai API Next.js (lihat `AGENTS.md`).
 

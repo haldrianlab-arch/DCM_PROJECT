@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.3 |
-| Tanggal | 17 Nov 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2) |
-| Acuan | [`PRD.md`](PRD.md) v0.7 (apa yang dibangun), [`design.md`](design.md) v0.6 (bagaimana user mengalaminya) |
+| Versi | 0.4 |
+| Tanggal | 3 Des 2026 |
+| Tahap | Build (diperbarui dari keputusan PR 2 dan PR 3) |
+| Acuan | [`PRD.md`](PRD.md) v0.8 (apa yang dibangun), [`design.md`](design.md) v0.7 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -85,7 +85,7 @@ src/
     dates.ts                    hari ini WIB, tambah interval, garansi, terlambat
     power-estimate.ts           BR-19
   server/
-    db/schema.ts                skema Drizzle (satu file per kelompok bila membesar)
+    db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
     db/client.ts                koneksi Pool
     auth.ts                     konfigurasi Better Auth
     authz.ts                    requireUser, requireRole, canWorkOn
@@ -127,9 +127,10 @@ Nama tabel dan kolom bahasa Inggris, `snake_case`. Semua tabel punya `id` (`uuid
 | `wo_type` | `preventive`, `corrective` |
 | `wo_status` | `scheduled`, `in_progress`, `done`, `cancelled` |
 | `notification_type` | `assigned`, `due_reminder`, `unassigned`, `overdue` |
-| `audit_action` | `create`, `update`, `delete`, plus aksi bermakna seperti `wo_start`, `wo_complete`, `wo_cancel`, `user_deactivate`, `password_reset` |
+| `audit_action` | `create`, `update`, `delete`, `wo_start`, `wo_complete`, `wo_cancel`, `user_deactivate`, `user_activate`, `password_reset` (aksi baru ditambah lewat migrasi) |
+| `audit_entity` | `site`, `room`, `rack`, `manufacturer`, `device_function`, `model`, `device`, `cable`, `maintenance_plan`, `work_order`, `user` (US-AUD-01 AC1) |
 
-Label tampilan bahasa Indonesia (Stok, Aktif, Terjadwal, ...) ada di satu berkas pemetaan di `lib/labels.ts`, bukan di database.
+Daftar nilai enum ditulis sekali di `src/domain/enums.ts` (peran dan keahlian di `domain/roles.ts`) dan dipakai skema, validasi, dan label. Label tampilan bahasa Indonesia (Stok, Aktif, Terjadwal, ...) ada di satu berkas pemetaan di `lib/labels.ts`, bukan di database.
 
 ### 4.2 Tabel
 
@@ -168,6 +169,8 @@ Label tampilan bahasa Indonesia (Stok, Aktif, Terjadwal, ...) ada di satu berkas
 
 Aturan yang tidak bisa dinyatakan dengan constraint sederhana dijaga di server action dan diuji: satu port tidak boleh muncul di `port_a_id` satu cable dan `port_b_id` cable lain; jenis port cocok (BR-06); arah daya (T8); kedua ujung bukan device yang sama.
 
+**CHECK tambahan (PR 3)**, pengaman data yang masuk lewat seed atau SQL: `racks.power_capacity_w > 0`; `models.height_u` 0-60 dan `max_power_w >= 0`; `devices.position_u >= 1`, `face` dan `position_u` terisi berpasangan, `position_u` hanya bila ada `rack_id`, `rack_id` hanya bila ada `room_id`; `cables.length_m > 0`.
+
 Tabrakan posisi rack (BR-03) dicek di aplikasi. Agar dua Admin yang menyimpan bersamaan tidak lolos berdua, transaksi penempatan mengunci baris rack terlebih dahulu (`SELECT ... FOR UPDATE`).
 
 **Maintenance**
@@ -185,12 +188,12 @@ Tabrakan posisi rack (BR-03) dicek di aplikasi. Agar dua Admin yang menyimpan be
 |---|---|---|
 | `notifications` | `user_id`, `type`, `work_order_id`, `read_at` (null) | indeks unik parsial (`user_id`, `work_order_id`, `type`) WHERE `type <> 'assigned'`, agar cron tidak membuat pengingat ganda (NFR-06) |
 | `audit_logs` | `at`, `actor_id` (null = Sistem), `action`, `entity_type`, `entity_id`, `entity_label`, `before` (jsonb), `after` (jsonb) | tanpa `updated_at`; aplikasi tidak punya fungsi ubah atau hapus |
-| `counters` | `name` (pk: `asset_tag`, `wo_number`), `value` (int) | |
+| `counters` | `name` (pk: `asset_tag`, `wo_number`), `value` (int) | Dinaikkan dengan satu upsert `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` di transaksi pemanggil: baris terkunci sampai commit, rollback mengembalikan nomor, tidak perlu baris awal |
 | `cron_runs` | `run_date` (date WIB), `started_at`, `finished_at`, `ok`, `summary` (jsonb) | riwayat eksekusi untuk menelusuri kegagalan (risiko R2) |
 
 ### 4.3 Kebijakan hapus
 
-Foreign key memakai `ON DELETE RESTRICT`, kecuali port milik device dan item checklist milik plan/WO yang ikut terhapus (`CASCADE`). Penolakan hapus (BR-14) dicek di aplikasi lebih dulu agar pesannya bisa menyebut jumlah yang masih memakai; `RESTRICT` adalah pengaman terakhir.
+Foreign key memakai `ON DELETE RESTRICT`, kecuali port milik device, port template milik model, dan item checklist milik plan/WO yang ikut terhapus (`CASCADE`). FK ke `user` selalu RESTRICT karena user tidak dihapus, hanya dinonaktifkan. Penolakan hapus (BR-14) dicek di aplikasi lebih dulu agar pesannya bisa menyebut jumlah yang masih memakai; `RESTRICT` adalah pengaman terakhir.
 
 ### 4.4 Migrasi
 
@@ -349,7 +352,7 @@ export async function placeDevice(input: unknown) {
 
 ## 11. Seed data demo
 
-- `pnpm db:seed` mengosongkan seluruh tabel lalu mengisi data PRD Lampiran A (NFR-08).
+- `pnpm db:seed` mengosongkan seluruh tabel lalu mengisi data PRD Lampiran A (NFR-08). Pengosongan memakai satu `TRUNCATE` untuk semua tabel yang dibaca dari skema (`db/seed/reset.ts`, `resetDemoData`), dalam satu transaksi dengan pengisian; counter ikut kosong sehingga nomor mulai dari 0001. Tes integrasi memakai fungsi yang sama.
 - Tanggal ditulis relatif terhadap `today` (misalnya `today - 3` untuk WO terlambat), sehingga demo kapan pun menghasilkan kondisi yang sama dengan mockup.
 - Seed memakai server action/fungsi domain yang sama dengan aplikasi bila memungkinkan, agar data demo juga lolos aturan bisnis.
 - Akun demo (Andi, Rina, Joko, Sari) memakai password dari environment variable `SEED_PASSWORD`, tidak ditulis di repo.
@@ -415,7 +418,7 @@ Target UAS: R1 + R2 (semua Must). Should dikerjakan setelah semua Must lulus (ri
 |---|---|---|---|
 | 1 | Fondasi | Inisialisasi Next.js, Tailwind + token, shadcn, Drizzle + Neon, CI, `vercel.json` | |
 | 2 | Auth | Better Auth, login (HAL-01), proxy, `requireRole`, layout aplikasi (sidebar, header), HAL-29/30; tabel auth + migrasi pertama, seed akun demo, branch Neon di CI | 1 |
-| 3 | Skema + seed awal | Sisa skema §4, migrasi, `counters`, `writeAudit`, seed lokasi (memperluas seed PR 2) | 1, 2 |
+| 3 | Skema + seed awal | Sisa skema §4, migrasi, `counters`, `writeAudit`, seed lokasi (memperluas seed PR 2: Kampus Utama, Gedung A dengan 4 rack, Gedung B kosong) | 1, 2 |
 | 4 | Lokasi dan rack | E2: site, room, rack (modal), HAL-06, HAL-07 dengan elevation (KOM-32) | 2, 3 |
 | 5 | Katalog | E3: manufacturer, device function, model + port template | 3 |
 | 6 | Device | E4: form device dengan pratinjau dan validasi (KOM-33), detail, status, hapus | 4, 5 |
@@ -452,3 +455,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.1 | 10 Nov 2026 | Draf pertama dari keputusan sesi 12 |
 | 0.2 | 10 Nov 2026 | Disetujui. Impact analysis data ikut berantai lewat port uplink (PRD v0.7): `chainImpact` untuk daya dan data, kolom `is_uplink`, kasus uji data |
 | 0.3 | 17 Nov 2026 | `scripts/` (§3) dan bukti testing `docs/testing/` (§12). Keputusan PR 2: T16 Cache Components tidak dipakai; T17 branch Neon per preview + migrasi saat build Vercel (§4.4, §13); PR 2 membawa tabel auth, seed akun demo, dan CI Neon (§15) |
+| 0.4 | 3 Des 2026 | Keputusan PR 3: skema dipecah ke `db/schema/` (§3); daftar `audit_action` tetap + enum `audit_entity` (§4.1); CHECK tambahan dan counter upsert (§4.2); port template ikut terhapus bersama model (§4.3); seed reset dengan satu `TRUNCATE` (§11); seed lokasi dengan room Gedung B kosong (§15) |
