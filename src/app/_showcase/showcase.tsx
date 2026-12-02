@@ -16,8 +16,13 @@ import {
 } from "lucide-react";
 
 import tokens from "../../../specs/design-system/tokens.json";
+import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
 import { Badge } from "@/components/ui/badge";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Progress } from "@/components/ui/progress";
+import { InteractiveShowcase } from "./interactive-showcase";
 
 // Kelas ditulis lengkap (bukan dirangkai) agar terdeteksi Tailwind.
 const TEXT_CLASS: Record<string, string> = {
@@ -160,6 +165,31 @@ export function ComponentShowcase() {
             Garansi habis
           </Badge>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <DeviceStatusBadge status="active" />
+          <DeviceStatusBadge status="maintenance" />
+          <DeviceStatusBadge status="stock" compact />
+          <DeviceStatusBadge status="retired" compact />
+        </div>
+      </Section>
+
+      <Section title="Breadcrumb (KOM-29), batang kemajuan (KOM-15), keadaan kosong (KOM-25)">
+        <div className="flex flex-col gap-4">
+          <Breadcrumb
+            items={[
+              { label: "Inventaris" },
+              { label: "Lokasi", href: "/locations" },
+              { label: "RK-A01" },
+            ]}
+          />
+          <Progress value={21} label="Utilisasi" className="max-w-48" />
+          <Progress value={105} warning label="Daya terhadap kapasitas" className="max-w-48" />
+          <EmptyState message="Belum ada rack di room ini." action={<Button>Tambah rack</Button>} />
+        </div>
+      </Section>
+
+      <Section title="Modal, konfirmasi, menu, combobox, input angka, toast">
+        <InteractiveShowcase />
       </Section>
     </>
   );
