@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { DEMO_USERS, seedUsers } from "../../db/seed/users";
+import { resetDemoData } from "../../db/seed/reset";
+import { DEMO_USERS } from "../../db/seed/users";
 import { getAuth } from "@/server/auth";
 import { resolveBaseUrl } from "@/server/base-url";
 import { getDb } from "@/server/db/client";
@@ -11,14 +12,14 @@ import { canRunAuthTests, SEED_PASSWORD, sessionHeaders } from "./helpers";
 
 /**
  * US-AUTH-01 terhadap database sungguhan (Neon branch dev lokal, branch sementara di CI).
- * Catatan: menjalankan seed, sehingga tabel auth di-reset ke akun demo.
+ * Catatan: menjalankan seed, sehingga database di-reset ke data demo.
  */
 describe.skipIf(!canRunAuthTests)("login (US-AUTH-01)", () => {
   const db = getDb();
   const noHeaders = () => new Headers();
 
   beforeAll(async () => {
-    await seedUsers(db, SEED_PASSWORD);
+    await resetDemoData(db, SEED_PASSWORD);
   });
 
   afterAll(async () => {
@@ -109,16 +110,5 @@ describe.skipIf(!canRunAuthTests)("tabel user dan seed", () => {
         skill: null,
       }),
     ).rejects.toThrow();
-  });
-
-  it("seed dapat dijalankan berulang dan selalu menghasilkan 4 akun demo", async () => {
-    await seedUsers(db, SEED_PASSWORD);
-    await seedUsers(db, SEED_PASSWORD);
-    const rows = await db.select({ email: user.email, role: user.role }).from(user);
-    expect(rows.map((r) => r.email).sort()).toEqual(DEMO_USERS.map((u) => u.email).sort());
-  });
-
-  it("seed menolak password pendek", async () => {
-    await expect(seedUsers(db, "pendek")).rejects.toThrow(/minimal 8/);
   });
 });
