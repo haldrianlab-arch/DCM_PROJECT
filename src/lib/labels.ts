@@ -1,3 +1,16 @@
+import type {
+  AuditAction,
+  AuditEntity,
+  CableType,
+  EffectiveDeviceStatus,
+  FunctionCategory,
+  IntervalUnit,
+  NotificationType,
+  PortKind,
+  RackFace,
+  WoStatus,
+  WoType,
+} from "@/domain/enums";
 import type { Role, Skill } from "@/domain/roles";
 
 /**
@@ -14,6 +27,92 @@ export const SKILL_LABEL: Record<Skill, string> = {
   it: "IT",
   facility: "Fasilitas",
   both: "Keduanya",
+};
+
+export const FUNCTION_CATEGORY_LABEL: Record<FunctionCategory, string> = {
+  it: "IT",
+  facility: "Fasilitas",
+};
+
+/** Status device yang ditampilkan, termasuk Maintenance yang diturunkan (tech.md §5.3). */
+export const DEVICE_STATUS_LABEL: Record<EffectiveDeviceStatus, string> = {
+  stock: "Stok",
+  active: "Aktif",
+  maintenance: "Maintenance",
+  retired: "Pensiun",
+};
+
+export const RACK_FACE_LABEL: Record<RackFace, string> = {
+  front: "Depan",
+  rear: "Belakang",
+};
+
+export const PORT_KIND_LABEL: Record<PortKind, string> = {
+  data: "Data",
+  power_inlet: "Power inlet",
+  power_outlet: "Power outlet",
+};
+
+export const CABLE_TYPE_LABEL: Record<CableType, string> = {
+  cat6: "Cat6",
+  fiber: "Fiber",
+  dac: "DAC",
+  power: "Power",
+};
+
+/** Satuan interval, dipakai di dalam kalimat ("setiap 3 bulan"). */
+export const INTERVAL_UNIT_LABEL: Record<IntervalUnit, string> = {
+  day: "hari",
+  week: "minggu",
+  month: "bulan",
+};
+
+export const WO_TYPE_LABEL: Record<WoType, string> = {
+  preventive: "Preventif",
+  corrective: "Korektif",
+};
+
+export const WO_STATUS_LABEL: Record<WoStatus, string> = {
+  scheduled: "Terjadwal",
+  in_progress: "Dikerjakan",
+  done: "Selesai",
+  cancelled: "Dibatalkan",
+};
+
+/** Jenis notifikasi (design.md HAL-04). */
+export const NOTIFICATION_TYPE_LABEL: Record<NotificationType, string> = {
+  assigned: "Penugasan",
+  due_reminder: "Pengingat tenggat",
+  unassigned: "WO tanpa teknisi",
+  overdue: "WO terlambat",
+};
+
+/** Kolom aksi di audit log (design.md HAL-27). */
+export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
+  create: "Buat",
+  update: "Ubah",
+  delete: "Hapus",
+  wo_start: "Mulai WO",
+  wo_complete: "Selesaikan WO",
+  wo_cancel: "Batalkan WO",
+  user_deactivate: "Nonaktifkan user",
+  user_activate: "Aktifkan user",
+  password_reset: "Atur ulang password",
+};
+
+/** Jenis objek di audit log; nama entitas tetap bahasa Inggris (PRD §2.1). */
+export const AUDIT_ENTITY_LABEL: Record<AuditEntity, string> = {
+  site: "Site",
+  room: "Room",
+  rack: "Rack",
+  manufacturer: "Manufacturer",
+  device_function: "Device function",
+  model: "Model",
+  device: "Device",
+  cable: "Cable",
+  maintenance_plan: "Maintenance plan",
+  work_order: "Work order",
+  user: "User",
 };
 
 /** "Teknisi · IT" untuk Teknisi, selain itu nama peran saja (wireframe MOD-10). */
