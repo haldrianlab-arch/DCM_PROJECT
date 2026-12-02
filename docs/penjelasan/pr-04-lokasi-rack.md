@@ -130,7 +130,7 @@ Setiap keputusan dibahas dengan pilihan ganda di plan mode, lalu dicatat di PRD 
 
 | Jenis | Alat | Jumlah baru di PR 4 | Yang dibuktikan |
 |---|---|---|---|
-| Unit | Vitest | 123 tes (total 354) | Rentang U dan sisi (BR-01, BR-03), U terpakai per sisi (BR-04), susunan elevation, estimasi daya dan persen kapasitas (BR-19), status Maintenance dari WO, kalimat pesan, skema form, format angka Indonesia (5.250 W; 8,5U), warna device function |
+| Unit | Vitest | 89 tes (total 354; total naik 123 karena pemeriksaan token PR 1 otomatis menambah satu tes per berkas sumber baru) | Rentang U dan sisi (BR-01, BR-03), U terpakai per sisi (BR-04), susunan elevation, estimasi daya dan persen kapasitas (BR-19), status Maintenance dari WO, kalimat pesan, skema form, format angka Indonesia (5.250 W; 8,5U), warna device function |
 | Integrasi | Vitest + database Neon | 30 tes (total 84) | Setiap action lokasi: Admin berhasil dengan satu baris audit; Teknisi, Viewer, dan tanpa sesi ditolak; nama ganda; hapus berisi ditolak dengan jumlah; pindah room dan rack (device ikut, audit per device); tinggi rack terlalu kecil; query elevation dengan device uji di transaksi rollback |
 | E2E | Playwright (desktop + HP 375 px) | 15 skenario (30 run; 2 hanya untuk salah satu layar) | Alur tambah site → room → rack, nama ganda, ubah nama, hapus ditolak dan berhasil, "Buang perubahan?", tampilan per peran, elevation dengan device uji, ketuk di HP, halaman tidak ditemukan |
 
