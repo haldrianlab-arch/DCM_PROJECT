@@ -2,6 +2,7 @@ import { expect } from "vitest";
 
 import { formatAssetTag } from "@/domain/identifiers";
 import { getDb, type Tx } from "@/server/db/client";
+import { constraintOf } from "@/server/db/errors";
 import {
   deviceFunctions,
   devices,
@@ -32,17 +33,6 @@ export async function withRollback(fn: (tx: Tx) => Promise<void>): Promise<void>
   } catch (error) {
     if (!(error instanceof Rollback)) throw error;
   }
-}
-
-/** Nama constraint PostgreSQL dari error Drizzle (error asli ada di `cause`). */
-function constraintOf(error: unknown): string | undefined {
-  let current: unknown = error;
-  while (current && typeof current === "object") {
-    const constraint = (current as { constraint?: unknown }).constraint;
-    if (typeof constraint === "string") return constraint;
-    current = (current as { cause?: unknown }).cause;
-  }
-  return undefined;
 }
 
 /**
