@@ -17,7 +17,10 @@ function createDb() {
   return drizzle({ client: new Pool({ connectionString: url }), schema });
 }
 
-type Db = ReturnType<typeof createDb>;
+export type Db = ReturnType<typeof createDb>;
+
+/** Transaksi Drizzle (`db.transaction(async (tx) => ...)`), dipakai `writeAudit` dan counter. */
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 let instance: Db | undefined;
 

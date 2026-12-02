@@ -8,6 +8,13 @@
       "when": 1794859592696,
       "tag": "0000_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796246957683,
+      "tag": "0001_inventory_maintenance",
+      "breakpoints": true
     }
   ]
 }

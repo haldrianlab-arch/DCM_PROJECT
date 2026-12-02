@@ -6,7 +6,7 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/server/db/schema.ts",
+  schema: "./src/server/db/schema/index.ts",
   out: "./db/migrations",
   dbCredentials: {
     // Migrasi lewat koneksi langsung (tanpa pooler) bila tersedia; integrasi Neon-Vercel
