@@ -1,28 +1,14 @@
 /**
- * Skema Drizzle (tech.md §4). PR 2: tabel autentikasi yang dikelola Better Auth.
- * Tabel lain (lokasi, katalog, device, cable, maintenance, sistem) ditambahkan di PR 3.
+ * Tabel autentikasi yang dikelola Better Auth (PR 2, tech.md §4.2).
  *
- * Nama tabel dan kolom bahasa Inggris, snake_case. ID bertipe uuid (Better Auth diatur
- * `generateId: "uuid"`). Properti TypeScript camelCase karena adapter Better Auth membaca
- * nama properti, bukan nama kolom.
+ * Properti TypeScript camelCase karena adapter Better Auth membaca nama properti, bukan
+ * nama kolom. ID bertipe uuid (Better Auth diatur `generateId: "uuid"`).
  */
 import { sql } from "drizzle-orm";
-import { boolean, check, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
-// Path relatif (bukan @/) karena berkas ini juga dibaca drizzle-kit.
-import { ROLES, SKILLS } from "../../domain/roles";
-
-// tech.md §4.1. Daftar nilai diambil dari domain agar satu sumber.
-export const roleEnum = pgEnum("role", ROLES);
-export const skillEnum = pgEnum("skill", SKILLS);
-
-const timestamps = {
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-};
+import { roleEnum, skillEnum } from "./enums";
+import { timestamps } from "./columns";
 
 /** User aplikasi. `banned` dari plugin admin dipakai sebagai "nonaktif" (tech.md §4.2). */
 export const user = pgTable(

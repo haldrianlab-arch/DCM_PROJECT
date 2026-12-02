@@ -35,9 +35,9 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 2. **Plan mode dulu:** tulis `plans/NN-nama.md` berisi tujuan, user story dan AC yang dicakup, berkas yang dibuat/diubah, tes yang akan ditulis, dan pertanyaan terbuka. Minta persetujuan sebelum menulis kode.
 3. Buat branch `feat/NN-nama` dari `main`.
 4. Tulis kode dan tes. Aturan BR wajib punya unit test sebelum fiturnya dianggap selesai.
-5. Jalankan pemeriksaan lokal (lihat Perintah) sampai semua hijau, lalu `pnpm test:evidence` untuk memperbarui bukti testing di `docs/testing/`.
-6. Tulis `docs/penjelasan/pr-NN-nama.md` (bahasa presentasi, ikuti pola PR 1 dan PR 2) dan perbarui dokumen lain di tabel "Dokumen yang dirawat" bila terdampak.
-7. Commit kecil dan bermakna. Buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes), berisi ringkasan, daftar AC yang dicakup, dan cara meninjau di preview.
+5. Jalankan pemeriksaan lokal (lihat Perintah) sampai semua hijau.
+6. Tulis `docs/penjelasan/pr-NN-nama.md` (bahasa presentasi, ikuti pola PR 1 dan PR 2) dan perbarui dokumen lain di tabel "Dokumen yang dirawat" bila terdampak. Perbarui `DOKUMEN.md`: tanggal dan keadaan dokumen yang berubah, dan daftar "Perlu dicek" (tambah temuan baru, hapus yang sudah beres).
+7. Commit kecil dan bermakna. Setelah semua commit kode dan dokumen, jalankan `pnpm test:evidence` (kolom PR di bukti testing dibaca dari riwayat git) lalu commit `docs/testing/` sebagai commit terakhir sebelum push; bila ada commit baru setelahnya, jalankan ulang. Buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes), berisi ringkasan, daftar AC yang dicakup, dan cara meninjau di preview. Di deskripsi PR dan ringkasan akhir ke tim, sebutkan jumlah tes baru per jenis (unit, integrasi, E2E) dan status video E2E: skenario baru (sebutkan namanya), atau hanya rekaman ulang skenario lama beserta alasannya (misalnya PR tanpa tampilan baru); selalu sertakan letaknya di `docs/testing/e2e/`.
 8. Setelah merge: tambahkan entri sesi di `docs/devlog.md` (dikerjakan, keputusan, berikutnya), perbarui baris "Status saat ini", dan perbarui baris Build di tabel tahap `README.md`.
 
 **Dokumen yang dirawat selama Build:**
@@ -53,6 +53,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 | `specs/PRD.md`, `specs/design.md` | Hanya bila perilaku atau tampilan diputuskan berubah (tanya tim dulu) |
 | `README.md` (tabel tahap, struktur repo) dan `specs/README.md` (versi dokumen) | Versi spec berubah, folder baru, atau setelah merge |
 | `CLAUDE.md` | Ada perintah, aturan, atau pelajaran baru yang perlu diingat setiap sesi |
+| `DOKUMEN.md` (indeks semua dokumen) | Ada dokumen `.md` baru, dipindah, atau dihapus (dijaga `tests/unit/document-index.test.ts`), dan saat keadaan dokumen berubah |
 | `docs/laporan/`, `docs/demo-script.md` | Saat menyusun laporan dan menjelang demo (bukan setiap PR) |
 
 **Kebiasaan sesi:**
@@ -94,18 +95,20 @@ pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs
 pnpm build
 pnpm db:generate    # buat migrasi dari skema
 pnpm db:migrate
-pnpm db:seed        # kembalikan data demo (PRD Lampiran A); PR 2: akun demo saja
+pnpm db:seed        # kosongkan SEMUA tabel lalu isi data demo (PRD Lampiran A); PR 3: akun demo + lokasi
 ```
 
 Preview Vercel dilindungi login Vercel; uji dari terminal dengan `npx vercel curl <url-preview>/<path>`.
 
-Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mengosongkan tabel auth.
+Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mereset database lewat `resetDemoData` (`db/seed/reset.ts`). Tes constraint membuat data uji di dalam transaksi yang di-rollback (`withRollback`, `expectViolation` di `tests/integration/db-helpers.ts`). Skema ada di `src/server/db/schema/` (satu berkas per kelompok); daftar nilai enum di `src/domain/enums.ts`, labelnya di `lib/labels.ts`. Tes integrasi lokal lambat (sekitar 3 menit) karena latensi ke Neon us-east-2; di CI jauh lebih cepat.
 
 Catatan versi: TypeScript dikunci 6.0.x dan ESLint 9.x karena `eslint-config-next` belum mendukung TypeScript 7 dan ESLint 10. Cache Components Next.js tidak dipakai (tech.md T16). Baca `node_modules/next/dist/docs/` sebelum memakai API Next.js (lihat `AGENTS.md`).
 
 ## Commit
 
 Format: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`, ringkas dalam bahasa Indonesia. Akhiri pesan commit dengan baris atribusi Co-Authored-By sesuai model yang dipakai.
+
+Sebelum commit pertama, pastikan tidak ada perubahan lain yang sudah masuk daftar commit (`git status`; `git mv` langsung memasukkannya). Masukkan berkas per commit dengan path folder, bukan path berkas yang sudah dipindah.
 
 ## Area rawan (PRD §11)
 

@@ -37,7 +37,7 @@ Proyek ini dikembangkan dengan **AI-Native SDLC** (Anthropic, 2026) bersama Clau
 | Tahap | Artefak | Status |
 |---|---|---|
 | Plan | [`intent/asset-maintenance.md`](intent/asset-maintenance.md) | ✅ Selesai |
-| Design | [`specs/PRD.md`](specs/PRD.md) v0.7, [`specs/design.md`](specs/design.md) v0.6, [design system](specs/design-system/), [`specs/tech.md`](specs/tech.md) v0.3 (lihat [indeks](specs/README.md)) | ✅ Selesai (tech.md diperbarui selama Build) |
+| Design | [`specs/PRD.md`](specs/PRD.md) v0.8, [`specs/design.md`](specs/design.md) v0.7, [design system](specs/design-system/), [`specs/tech.md`](specs/tech.md) v0.4 (lihat [indeks](specs/README.md)) | ✅ Selesai (tech.md diperbarui selama Build) |
 | Build | [`CLAUDE.md`](CLAUDE.md), [`plans/`](plans/), source code, [`docs/penjelasan/`](docs/penjelasan/) | ⏳ Berjalan: PR 1 dan PR 2 (auth) selesai, berikutnya PR 3 (skema + seed) |
 | Test | Test suite + [bukti testing](docs/testing/README.md) (tabel blackbox + video), berjalan di setiap PR | ⏳ Berjalan bersama Build |
 | Deploy | Vercel | — |
@@ -53,7 +53,7 @@ cp .env.example .env.local   # isi DATABASE_URL (Neon branch dev) dan CRON_SECRE
 pnpm dev
 ```
 
-Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perintah. Bukti testing terbaru (hasil semua tes dan video E2E): [`docs/testing/`](docs/testing/README.md). Penjelasan setiap PR untuk tim: [`docs/penjelasan/`](docs/penjelasan/).
+Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perintah. Bukti testing terbaru (hasil semua tes dan video E2E): [`docs/testing/`](docs/testing/README.md). Penjelasan setiap PR untuk tim: [`docs/penjelasan/`](docs/penjelasan/). Daftar semua dokumen beserta isi dan keadaannya: [`DOKUMEN.md`](DOKUMEN.md).
 
 ## Struktur repo
 
@@ -61,6 +61,7 @@ Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perint
 .
 ├── README.md
 ├── CLAUDE.md      # Aturan kerja untuk Claude Code (dibaca otomatis setiap sesi)
+├── DOKUMEN.md     # Indeks semua dokumen: isi, kapan diperbarui, keadaan
 ├── intent/        # Tahap Plan: masalah, tujuan, batasan
 ├── specs/         # Tahap Design: PRD, design spec, design system (token), technical spec
 ├── plans/         # Tahap Build: rencana per PR

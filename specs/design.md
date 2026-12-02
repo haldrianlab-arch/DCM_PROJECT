@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.6 (panel dampak berantai untuk daya dan data) |
-| Tanggal | 11 Oktober 2026 |
+| Versi | 0.7 (aksi bermakna di audit log) |
+| Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -841,7 +841,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 ### HAL-27 Audit log
 - **URL:** `/audit-log`. **Template:** TPL-01 (tanpa tombol tambah). **Peran:** Admin.
-- **Kolom:** waktu, pelaku (nama user atau "Sistem"), aksi (Buat, Ubah, Hapus), jenis objek, nama objek.
+- **Kolom:** waktu, pelaku (nama user atau "Sistem"), aksi, jenis objek, nama objek. Aksi: Buat, Ubah, Hapus, ditambah aksi bermakna Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password (label di `lib/labels.ts`, tech.md §4.1).
 - **Filter:** pelaku, jenis objek, rentang tanggal.
 - **Aksi:** klik baris membuka MOD-09. Tidak ada aksi ubah atau hapus.
 - **Referensi:** US-AUD-01.
@@ -1030,3 +1030,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.4 | 11 Okt 2026 | Mengikuti PRD v0.4 (P1-P14). **Baru:** HAL-31 Akun saya (Should), MOD-11 Port (Should), MOD-12 Atur ulang password, varian MOD-06 hapus port. **Diubah:** KOM-34 peta room menampilkan satu room sekaligus dengan pemilih site dan chip room, rack wrap di desktop dan geser di HP; KOM-36 dihitung langsung, tampil juga di HAL-17 dan semua WO, label jalur daya diganti kalimat hipotesis berwarna peringatan; KOM-32, KOM-33, KOM-35 menampilkan estimasi daya dan kapasitas daya (Should); KOM-35 room tertutup bila lebih dari 5; KOM-39 pola rentang; KOM-46 tenggat maintenance plan; HAL-17 teks waktu pembuatan WO (7 hari) dan pengingat (3 hari); HAL-22/23/24 duplikat model; HAL-10 tambah/ubah/hapus port; HAL-26 atur ulang password; MOD-02/03 keterangan pindah induk dan kapasitas daya; menu user dan MOD-10 berisi Akun saya |
 | 0.5 | 11 Okt 2026 | **Identitas visual (§4) ditulis ulang** mengikuti design system SIRAMA: netral zinc, lencana lembut (hanya Terlambat pekat), Geist dan Geist Mono, nol bergaris untuk pengenal, angka tabular hanya untuk kolom angka, sudut 6/10/12/2 px, kontrol 36 px, baris tabel 40 px, bayangan dan blur latar modal, logo simbol lemari rack. **Navigasi:** sidebar berlatar `canvas`, menu aktif tanpa garis kiri, Ctrl K untuk pencarian global. **Pola:** format angka Indonesia (§6.5), fokus garis + cincin (§6.7, §8.1). **Komponen:** KOM-01, 03, 05, 09, 12, 13, 15, 20, 30, 31 disesuaikan; KOM-36 panel dampak memakai latar dan garis amber 1 px, bukan garis kiri tebal; pemetaan ke nama komponen design system (§8). **Lainnya:** jenis notifikasi HAL-05 diberi ikon dan nama device huruf kecil; penanda halaman HP diganti dari emoji menjadi [HP]; keputusan 31-36; salinan token di `specs/design-system/` |
 | 0.6 | 10 Nov 2026 | Mengikuti PRD v0.7: KOM-36 menelusuri dampak daya dan data secara berantai dengan keterangan "lewat [device]" dan label jalur cadangan untuk kedua kelompok; checkbox Uplink di port template (KOM-39) dan MOD-11; keterangan "uplink" di tabel port HAL-10. |
+| 0.7 | 3 Des 2026 | Keputusan PR 3: kolom aksi HAL-27 memuat aksi bermakna (Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password) selain Buat, Ubah, Hapus. |

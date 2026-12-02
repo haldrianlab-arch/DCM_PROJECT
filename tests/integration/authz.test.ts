@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { seedUsers } from "../../db/seed/users";
+import { resetDemoData } from "../../db/seed/reset";
 import { getDb } from "@/server/db/client";
 import { canRunAuthTests, SEED_PASSWORD, sessionHeaders } from "./helpers";
 
@@ -17,7 +17,7 @@ describe.skipIf(!canRunAuthTests)("authorize (US-AUTH-03)", () => {
   const as = {} as Record<"admin" | "technician" | "viewer", Headers>;
 
   beforeAll(async () => {
-    await seedUsers(getDb(), SEED_PASSWORD);
+    await resetDemoData(getDb(), SEED_PASSWORD);
     as.admin = await sessionHeaders("andi@kampus.ac.id");
     as.technician = await sessionHeaders("rina@kampus.ac.id");
     as.viewer = await sessionHeaders("sari@kampus.ac.id");
