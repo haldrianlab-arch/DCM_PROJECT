@@ -49,7 +49,9 @@ export function RackElevation({
   const layout = elevationLayout(heightU, devices);
   const byId = new Map(devices.map((device) => [device.id, device]));
   const [openId, setOpenId] = React.useState<string | null>(null);
-  const lastPointer = React.useRef<string>("mouse");
+  // Ketukan sentuh terakhir dan blok yang sudah diketuk sekali (keterangannya tampil).
+  const touched = React.useRef(false);
+  const armed = React.useRef<string | null>(null);
   const rows = { gridTemplateRows: `repeat(${heightU}, var(--spacing-rack-unit))` };
 
   const column = (face: RackFace) => {
@@ -85,14 +87,18 @@ export function RackElevation({
                 rackHeight={heightU}
                 open={openId === `${device.id}-${face}`}
                 onOpenChange={(open) => setOpenId(open ? `${device.id}-${face}` : null)}
-                onPointerDown={(event) => {
-                  lastPointer.current = event.pointerType;
+                onTouchStart={() => {
+                  touched.current = true;
                 }}
                 onClick={(event) => {
                   // HP: ketukan pertama hanya menampilkan keterangan, ketukan kedua membuka detail.
-                  if (lastPointer.current === "touch" && openId !== `${device.id}-${face}`) {
+                  const key = `${device.id}-${face}`;
+                  const touch = touched.current;
+                  touched.current = false;
+                  if (touch && armed.current !== key) {
                     event.preventDefault();
-                    setOpenId(`${device.id}-${face}`);
+                    armed.current = key;
+                    setOpenId(key);
                   }
                 }}
               />
@@ -184,7 +190,7 @@ function DeviceBlock({
   rackHeight,
   open,
   onOpenChange,
-  onPointerDown,
+  onTouchStart,
   onClick,
 }: {
   block: ElevationBlock;
@@ -192,7 +198,7 @@ function DeviceBlock({
   rackHeight: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPointerDown: (event: React.PointerEvent) => void;
+  onTouchStart: () => void;
   onClick: (event: React.MouseEvent) => void;
 }) {
   const span = block.top - block.bottom + 1;
@@ -205,7 +211,7 @@ function DeviceBlock({
         <Link
           href={`/devices/${device.id}`}
           style={style}
-          onPointerDown={onPointerDown}
+          onTouchStart={onTouchStart}
           onClick={onClick}
           data-device={device.name}
           data-ghost={block.ghost || undefined}
@@ -228,7 +234,7 @@ function DeviceBlock({
           )}
         </Link>
       </TooltipTrigger>
-      <TooltipContent side="right">
+      <TooltipContent side="top">
         <p className="sr-id text-body-strong text-ink">{device.name}</p>
         <p className="text-small text-ink-muted">{device.modelName}</p>
         <p className="mt-1 flex items-center gap-2">
