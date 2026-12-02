@@ -12,12 +12,12 @@ Terakhir ditinjau: 3 Des 2026 (sesi 15, PR 3).
 
 ## Root
 
-| Berkas       | Isi                                                                                                             | Diperbarui saat                                                             | Keadaan                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `README.md`  | Pintu masuk repo: apa itu SIRAMA, tabel tahap AI-Native SDLC (Plan → Maintain) dan statusnya, struktur folder   | Versi spec berubah, folder baru, setelah merge PR (baris Build)             | 3 Des 2026. Baris Build diperbarui setelah PR 3 di-merge |
-| `CLAUDE.md`  | Aturan kerja Claude Code: sumber kebenaran, alur 8 langkah per PR, dokumen yang dirawat, aturan kode, perintah  | Ada perintah, aturan, atau pelajaran baru                                   | 3 Des 2026, terkini                                      |
-| `AGENTS.md`  | Pengingat otomatis dari Next.js: baca dokumentasi di `node_modules/next/dist/docs/` sebelum memakai API Next.js | Ditulis ulang otomatis oleh `next dev`; jangan diubah manual                | 10 Nov 2026, otomatis                                    |
-| `DOKUMEN.md` | Indeks ini                                                                                                      | Ada dokumen baru, dipindah, atau dihapus; dan saat meninjau keadaan dokumen | 3 Des 2026                                               |
+| Berkas       | Isi                                                                                                             | Diperbarui saat                                                             | Keadaan                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
+| `README.md`  | Pintu masuk repo: apa itu SIRAMA, tabel tahap AI-Native SDLC (Plan → Maintain) dan statusnya, struktur folder   | Versi spec berubah, folder baru, setelah merge PR (baris Build)             | 3 Des 2026, terkini (PR 3 selesai) |
+| `CLAUDE.md`  | Aturan kerja Claude Code: sumber kebenaran, alur 8 langkah per PR, dokumen yang dirawat, aturan kode, perintah  | Ada perintah, aturan, atau pelajaran baru                                   | 3 Des 2026, terkini                |
+| `AGENTS.md`  | Pengingat otomatis dari Next.js: baca dokumentasi di `node_modules/next/dist/docs/` sebelum memakai API Next.js | Ditulis ulang otomatis oleh `next dev`; jangan diubah manual                | 10 Nov 2026, otomatis              |
+| `DOKUMEN.md` | Indeks ini                                                                                                      | Ada dokumen baru, dipindah, atau dihapus; dan saat meninjau keadaan dokumen | 3 Des 2026                         |
 
 ## `intent/` (tahap Plan)
 
