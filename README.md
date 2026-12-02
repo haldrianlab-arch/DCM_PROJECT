@@ -53,7 +53,7 @@ cp .env.example .env.local   # isi DATABASE_URL (Neon branch dev) dan CRON_SECRE
 pnpm dev
 ```
 
-Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perintah. Bukti testing terbaru (hasil semua tes dan video E2E): [`docs/testing/`](docs/testing/README.md). Penjelasan setiap PR untuk tim: [`docs/penjelasan/`](docs/penjelasan/).
+Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perintah. Bukti testing terbaru (hasil semua tes dan video E2E): [`docs/testing/`](docs/testing/README.md). Penjelasan setiap PR untuk tim: [`docs/penjelasan/`](docs/penjelasan/). Daftar semua dokumen beserta isi dan keadaannya: [`DOKUMEN.md`](DOKUMEN.md).
 
 ## Struktur repo
 
@@ -61,6 +61,7 @@ Perintah lain (tes, lint, migrasi) ada di [`CLAUDE.md`](CLAUDE.md) bagian Perint
 .
 ├── README.md
 ├── CLAUDE.md      # Aturan kerja untuk Claude Code (dibaca otomatis setiap sesi)
+├── DOKUMEN.md     # Indeks semua dokumen: isi, kapan diperbarui, keadaan
 ├── intent/        # Tahap Plan: masalah, tujuan, batasan
 ├── specs/         # Tahap Design: PRD, design spec, design system (token), technical spec
 ├── plans/         # Tahap Build: rencana per PR

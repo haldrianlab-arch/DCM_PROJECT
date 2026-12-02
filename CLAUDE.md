@@ -53,6 +53,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 | `specs/PRD.md`, `specs/design.md` | Hanya bila perilaku atau tampilan diputuskan berubah (tanya tim dulu) |
 | `README.md` (tabel tahap, struktur repo) dan `specs/README.md` (versi dokumen) | Versi spec berubah, folder baru, atau setelah merge |
 | `CLAUDE.md` | Ada perintah, aturan, atau pelajaran baru yang perlu diingat setiap sesi |
+| `DOKUMEN.md` (indeks semua dokumen) | Ada dokumen `.md` baru, dipindah, atau dihapus (dijaga `tests/unit/document-index.test.ts`), dan saat keadaan dokumen berubah |
 | `docs/laporan/`, `docs/demo-script.md` | Saat menyusun laporan dan menjelang demo (bukan setiap PR) |
 
 **Kebiasaan sesi:**
