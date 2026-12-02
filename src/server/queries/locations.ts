@@ -15,7 +15,12 @@ import {
   type PowerAgainstCapacity,
   type PowerEstimate,
 } from "@/domain/power-estimate";
-import { rackUsage, type RackOccupant, type RackUsage } from "@/domain/rack-placement";
+import {
+  highestOccupiedU,
+  rackUsage,
+  type RackOccupant,
+  type RackUsage,
+} from "@/domain/rack-placement";
 import type { Db, Tx } from "@/server/db/client";
 import {
   deviceFunctions,
@@ -55,6 +60,8 @@ export type RackSummary = {
   heightU: number;
   powerCapacityW: number | null;
   deviceCount: number;
+  /** U tertinggi yang terpakai; tinggi rack tidak boleh di bawahnya (US-RAK-01 AC4). */
+  highestU: number | null;
   usage: RackUsage;
   power: PowerEstimate;
   /** Persentase terhadap kapasitas daya; `null` bila kapasitas kosong (US-RAK-03 AC3). */
@@ -145,6 +152,7 @@ function summarize(
   rackDevices: readonly LocatedDevice[],
 ): RackSummary {
   const power = rackPowerEstimate(rackDevices);
+  const occupants = rackOccupants(rackDevices);
   return {
     id: rack.id,
     name: rack.name,
@@ -152,7 +160,8 @@ function summarize(
     heightU: rack.heightU,
     powerCapacityW: rack.powerCapacityW,
     deviceCount: rackDevices.length,
-    usage: rackUsage(rack.heightU, rackOccupants(rackDevices)),
+    highestU: highestOccupiedU(occupants),
+    usage: rackUsage(rack.heightU, occupants),
     power,
     capacity: powerAgainstCapacity(power.totalW, rack.powerCapacityW),
   };

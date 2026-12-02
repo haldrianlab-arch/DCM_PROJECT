@@ -227,6 +227,18 @@
   font-feature-settings: "ss09";
 }
 
+/*
+ * Arsir garis miring tipis untuk sisi lain device full-depth di elevation rack
+ * (design.md KOM-32): menandakan bagian belakang (atau depan) device yang sama.
+ */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line-strong) 0 1px,
+    transparent 1px 6px
+  );
+}
+
 /* Gerak hanya respons aksi user; dimatikan bila "kurangi gerakan" aktif */
 @media (prefers-reduced-motion: reduce) {
   *,
