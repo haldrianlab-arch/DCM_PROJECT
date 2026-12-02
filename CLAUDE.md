@@ -66,7 +66,9 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 ## Aturan kode
 
 - Ikuti struktur di tech.md §3. `src/domain/` murni: tidak boleh mengimpor database, Next.js, atau React.
-- Setiap server action: `requireRole`/`canWorkOn` → validasi Zod → `db.transaction` → aturan dari `domain/` → `writeAudit` dalam transaksi yang sama → `revalidatePath`. Hasil berbentuk `{ ok, ... }`, bukan throw untuk kesalahan user.
+- Setiap server action: `authorize(...)`/`canWorkOn` → validasi Zod → `db.transaction` → aturan dari `domain/` → `writeAudit` dalam transaksi yang sama → `revalidatePath`. Hasil berbentuk `ActionResult` (`server/actions/result.ts`: `ok()`, `fail(code, message, fieldErrors)`), bukan throw untuk kesalahan user. Contoh lengkap: `server/actions/locations.ts`. Error constraint database (23505, 23503) dipetakan ke pesan yang sama lewat `server/db/errors.ts`.
+- Skema Zod di `src/domain/schemas/` (satu skema untuk form dan server action). Form: react-hook-form + `zodResolver`, dalam `FormDialog` (modal) yang sudah menangani "Buang perubahan?".
+- Query baca di `server/queries/` menerima `db` (`Db` atau `Tx`) sebagai parameter agar bisa diuji di `withRollback`.
 - Hak akses selalu dicek di server. Menyembunyikan tombol hanya pelengkap.
 - Tanggal bisnis (tenggat, garansi, jadwal) bertipe `date` dalam WIB; selalu lewat `domain/dates.ts` dan terima `today` sebagai parameter. Jangan memakai `new Date()` langsung di logika bisnis.
 - Status Maintenance tidak disimpan; pakai `effectiveStatus` (tech.md §5.3).
@@ -101,6 +103,8 @@ pnpm db:seed        # kosongkan SEMUA tabel lalu isi data demo (PRD Lampiran A);
 Preview Vercel dilindungi login Vercel; uji dari terminal dengan `npx vercel curl <url-preview>/<path>`.
 
 Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mereset database lewat `resetDemoData` (`db/seed/reset.ts`). Tes constraint membuat data uji di dalam transaksi yang di-rollback (`withRollback`, `expectViolation` di `tests/integration/db-helpers.ts`). Skema ada di `src/server/db/schema/` (satu berkas per kelompok); daftar nilai enum di `src/domain/enums.ts`, labelnya di `lib/labels.ts`. Tes integrasi lokal lambat (sekitar 3 menit) karena latensi ke Neon us-east-2; di CI jauh lebih cepat.
+
+E2E berjalan paralel untuk proyek desktop dan HP terhadap database yang sama: data uji harus memuat nama proyek (`info.project.name`), dan pembersihan hanya menghapus data milik worker itu sendiri. Device uji untuk elevation disisipkan langsung ke database (`tests/e2e/fixtures/rack-devices.ts`); nama device unik di seluruh database. Login E2E lewat `tests/e2e/helpers.ts` (tunggu 30 detik untuk kompilasi pertama server dev); alur panjang perlu `test.setTimeout`.
 
 Catatan versi: TypeScript dikunci 6.0.x dan ESLint 9.x karena `eslint-config-next` belum mendukung TypeScript 7 dan ESLint 10. Cache Components Next.js tidak dipakai (tech.md T16). Baca `node_modules/next/dist/docs/` sebelum memakai API Next.js (lihat `AGENTS.md`).
 
