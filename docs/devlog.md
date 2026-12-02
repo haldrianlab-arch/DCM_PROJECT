@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 dan PR 2 (auth) di-merge ke `main`. PR 3 (skema lengkap + seed lokasi) dikerjakan di branch `feat/03-skema-seed` dan menunggu tinjauan tim. Produksi https://dcmproject.vercel.app: login, peran, dan menu berjalan dengan 4 akun demo. Target UAS R1 + R2.
+**Status saat ini:** Tahap Build. PR 1, PR 2 (auth), dan PR 3 (skema lengkap + seed lokasi, PR #6, 3 Des 2026) di-merge ke `main`. Produksi https://dcmproject.vercel.app: migrasi 0001 sudah berjalan, login dan menu berjalan dengan 4 akun demo; tabel lokasi produksi masih kosong (seed produksi ditunda sampai PR 4). Berikutnya: PR 4 (lokasi dan rack) di sesi baru. Target UAS R1 + R2.
 
 ---
 
@@ -31,10 +31,17 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Tes integrasi lokal sekitar 3 menit karena latensi ke Neon us-east-2 (sekitar 0,2 detik per perintah); seed diubah ke sisip massal. CI di AS jauh lebih cepat.
 - Lampiran A hanya ringkasan; estimasi daya RK-A01 di PRD 4.300 W, di wireframe 3.450 W. Dicocokkan saat seed device (PR 5-6).
 
+**Dokumentasi untuk tim (atas permintaan tim)**
+- `DOKUMEN.md`: indeks semua dokumen per folder (isi, kapan diperbarui, keadaan) dengan daftar "Perlu dicek" (flowchart, naskah demo, brief Claude Design, wireframe, review laporan). Dijaga `tests/unit/document-index.test.ts`: gagal bila ada `.md` yang belum dicatat.
+- CLAUDE.md: status video E2E wajib disebut di PR dan ringkasan akhir (tim sempat bertanya kenapa tidak ada video baru: PR 3 tanpa tampilan, video hanya rekaman ulang); `test:evidence` setelah semua commit; `DOKUMEN.md` diperbarui setiap PR; hati-hati `git mv` saat commit.
+
+**Setelah merge PR #6**
+- Deploy produksi berhasil (migrasi 0001 dijalankan build Vercel). Diuji: `/login` 200, `/dashboard` tanpa login dialihkan ke login, login salah 401.
+- Seed produksi ditunda sampai PR 4 (keputusan tim): data lokasi baru terlihat setelah halaman Lokasi ada, dan seed mengosongkan semua tabel produksi.
+
 **Berikutnya**
-- Tim meninjau PR 3 (berkas migrasi, CI, preview masih bisa login), lalu merge.
-- Setelah merge: tanyakan tim sebelum `pnpm db:seed` ke produksi (mengosongkan semua tabel produksi dan mengakhiri sesi login).
-- PR 4: lokasi dan rack (HAL-06, HAL-07, elevation KOM-32).
+- PR 4: lokasi dan rack (HAL-06, HAL-07, elevation KOM-32). Setelah merge PR 4, tanyakan tim lalu seed produksi.
+- Daftar "Perlu dicek" di `DOKUMEN.md`.
 
 ---
 
