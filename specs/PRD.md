@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.8 (room kosong di data demo) |
+| Versi | 0.9 (U terpakai dihitung per sisi) |
 | Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -421,7 +421,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 | BR-01 | Posisi device = U terbawah yang ditempati. Device setinggi H di posisi P menempati U P sampai P+H-1. |
 | BR-02 | P+H-1 tidak boleh melebihi tinggi rack, dan P minimal 1. |
 | BR-03 | Device full-depth menempati sisi depan dan belakang. Device half-depth hanya menempati sisi yang dipilih. Dua device bertabrakan bila rentang U-nya beririsan dan ada sisi yang sama-sama ditempati. |
-| BR-04 | Device 0U dan device tanpa rack tidak punya posisi U dan tidak dihitung dalam utilisasi rack. |
+| BR-04 | Device 0U dan device tanpa rack tidak punya posisi U dan tidak dihitung dalam utilisasi rack. U terpakai dihitung **per sisi**: setiap U punya dua slot (depan dan belakang), dan U terpakai = (slot depan terisi + slot belakang terisi) / 2. Device full-depth mengisi kedua slot, half-depth satu slot; jadi full-depth 2U = 2U, half-depth 1U = 0,5U, dan dua device half-depth di depan dan belakang U yang sama = 1U. Persentase utilisasi = U terpakai / tinggi rack, dibulatkan ke bilangan bulat. |
 | BR-05 | Penempatan device. Device **Aktif atau Maintenance wajib punya room**; rack opsional (tanpa rack = berdiri di lantai room). Device **Stok atau Pensiun tidak punya penempatan**. |
 | BR-06 | Satu port hanya boleh punya satu cable. Cable data: data ↔ data. Cable daya: power inlet ↔ power outlet. |
 | BR-07 | Asset tag dibuat otomatis, berurutan, unik, dan tidak dapat diubah. |
@@ -737,3 +737,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.6 | 8 Nov 2026 | **Penjadwal** kembali ke Vercel Cron Jobs karena Schedules masih beta (glosarium, rilis R2, keputusan 41). **Impact analysis** jalur daya berantai: US-IMP-04 dan BR-21 baru, US-IMP-03 naik ke Must, M4 diperbarui, keputusan 43. |
 | 0.7 | 10 Nov 2026 | **Impact analysis data berantai:** US-IMP-05 dan BR-22 baru; BR-21 berlaku untuk daya dan data; field Uplink pada port template dan port (Lampiran C); M4 dan MoSCoW diperbarui; keputusan 44. |
 | 0.8 | 3 Des 2026 | **Lampiran A:** room "Ruang Server Gedung B" kosong ditambahkan, mengikuti wireframe dan design.md (pemilih room, contoh hapus room). Keputusan PR 3. |
+| 0.9 | 3 Des 2026 | **BR-04:** U terpakai dihitung per sisi (half-depth 1U = 0,5U), agar rack yang sisi belakangnya masih kosong tidak tampak penuh. Keputusan PR 4. |

@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.7 (aksi bermakna di audit log) |
+| Versi | 0.8 (teks pesan lokasi dan rack) |
 | Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -308,7 +308,7 @@ Setiap halaman selain Dashboard dan Tugas saya menampilkan jejak lokasi di bawah
 - Pesan validasi tampil di bawah kolom yang salah, berwarna merah dengan ikon, berisi penyebab dan solusi. Contoh: *"Posisi U10-U11 bertabrakan dengan sw-tor-01. Pilih posisi lain."*
 - Pilihan yang tidak sah tidak ditampilkan (prinsip 3); di bawah daftar pilihan ditulis berapa pilihan yang disembunyikan dan alasannya, agar user tidak bingung mencari.
 - Tombol utama berwarna `air` dan menyebut aksinya: "Simpan device", "Simpan work order". Tombol "Batal" bergaya garis tepi. Di halaman form, tombol ada di bawah form; di HP menempel di bawah layar.
-- Meninggalkan form yang sudah diubah tanpa menyimpan memunculkan konfirmasi "Buang perubahan?".
+- Meninggalkan form yang sudah diubah tanpa menyimpan memunculkan konfirmasi "Buang perubahan?" (*"Isian yang sudah diubah di form ini tidak disimpan."*, tombol "Batal" dan "Buang perubahan").
 
 ### 6.3 Aksi berbahaya
 
@@ -448,7 +448,7 @@ Menampilkan isi satu rack seperti tampak fisiknya. Dipakai di HAL-07.
 
 **Wajib**
 - Dua kolom berdampingan: **Depan di kiri, Belakang di kanan**, masing-masing berjudul.
-- Baris ringkasan di atas: nama rack, tinggi, U terpakai, U kosong, persentase utilisasi, dan **estimasi daya** (BR-19), misalnya *"Estimasi daya 3.450 W"*. Bila ada device yang modelnya tanpa data daya, tambahkan *"(2 device tanpa data daya)"*. *(Should, US-RAK-03)* Bila rack punya kapasitas daya: *"3.450 / 5.000 W (69%)"* dengan batang kemajuan (KOM-15); batang berwarna amber bila di atas 100%.
+- Baris ringkasan di atas: nama rack, tinggi, U terpakai, U kosong, persentase utilisasi (U dihitung per sisi menurut BR-04, jadi bisa pecahan: *"42U · 8,5U terpakai · 33,5U kosong · 20%"*), dan **estimasi daya** (BR-19), misalnya *"Estimasi daya 3.450 W"*. Bila ada device yang modelnya tanpa data daya, tambahkan *"(2 device tanpa data daya)"*. *(Should, US-RAK-03)* Bila rack punya kapasitas daya: *"3.450 / 5.000 W (69%)"* dengan batang kemajuan (KOM-15); batang berwarna amber bila di atas 100%.
 - Setiap kolom dibagi menjadi slot setinggi 22 px per U, disusun dari **U tertinggi di atas sampai U1 di bawah**. Nomor U (nol bergaris, `ink-muted`) di sebelah kiri kolom Depan, sejajar slotnya.
 - Device tampil sebagai blok yang menutupi semua slot yang ditempatinya (device 2U di posisi U39 menutupi U39 dan U40). Blok memakai warna device function (§4.3), berisi nama device dan lencana status.
 - Device **half-depth** hanya tampil di kolom sisinya. Device **full-depth** tampil di kedua kolom: di sisi pemasangan sebagai blok biasa, di sisi lain sebagai blok berarsir garis miring tipis tanpa lencana, dengan nama ditulis kecil, menandakan bagian belakang device yang sama.
@@ -873,17 +873,20 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### MOD-01 Site
 - **Template:** TPL-04. **Dibuka dari:** HAL-06.
 - **Field:** nama.
+- **Pesan:** nama kosong *"Isi nama site."*; nama ganda *"Nama site sudah dipakai. Pakai nama lain."* Toast *"Site tersimpan"*.
 
 ### MOD-02 Room
 - **Template:** TPL-04. **Dibuka dari:** HAL-06 (tombol umum atau baris site).
 - **Field:** nama; site (KOM-06; terisi bila dibuka dari baris site).
-- **Mode ubah:** mengganti site memindahkan room beserta semua rack dan device di dalamnya; di bawah kolom site tampil keterangan *"4 rack dan 3 device ikut pindah."*
+- **Mode ubah:** mengganti site memindahkan room beserta semua rack dan device di dalamnya; di bawah kolom site tampil keterangan *"4 rack dan 31 device ikut pindah."* (device = semua device di room, di dalam rack maupun tanpa rack).
+- **Pesan:** nama kosong *"Isi nama room."*; nama ganda *"Nama room sudah dipakai di site Kampus Utama. Pakai nama lain."* Toast *"Room tersimpan"*.
 
 ### MOD-03 Rack
 - **Template:** TPL-04. **Dibuka dari:** HAL-06 (tombol umum atau baris room), HAL-07 (Ubah).
 - **Field:** nama; room (KOM-06; terisi bila dibuka dari baris room); tinggi (KOM-05, bawaan 42U); *(Should)* kapasitas daya (opsional, KOM-05, watt) dengan teks bantuan *"Dipakai untuk peringatan saat memasang device. Kosongkan bila tidak diketahui."*
 - **Mode ubah:** mengganti room memindahkan rack beserta semua device di dalamnya dengan posisi yang sama; di bawah kolom room tampil keterangan *"9 device ikut pindah."*
 - **Validasi tampilan:** pada mode ubah, mengecilkan tinggi di bawah U tertinggi yang terpakai menampilkan pesan di kolom tinggi: *"Rack ini berisi device sampai U40. Tinggi minimal 40U."*
+- **Pesan:** nama kosong *"Isi nama rack."*; nama ganda *"Nama rack sudah dipakai di room Ruang Server Gedung A. Pakai nama lain."*; tinggi *"Tinggi harus 1 sampai 60U."*; kapasitas *"Kapasitas daya harus lebih dari 0 W. Kosongkan bila tidak diketahui."* Toast *"Rack tersimpan"* dengan tautan "Buka rack" bila rack baru.
 
 ### MOD-04 Manufacturer
 - **Template:** TPL-04. **Dibuka dari:** HAL-20.
@@ -906,7 +909,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | Nonaktifkan / aktifkan user | *"Nonaktifkan Rina?"* | User tidak dapat login dan sesinya berakhir; n WO terbuka miliknya perlu ditugaskan ulang | Nonaktifkan / Aktifkan |
 | Hapus master data | *"Hapus room Ruang Server Gedung B?"* | Dihapus permanen | Hapus |
 | Hapus port (Should) | *"Hapus port eth2 dari srv-db-01?"* | Port dihapus permanen dari device ini; model dan device lain tidak berubah | Hapus port |
-| **Informasi** (ditolak aturan) | *"srv-web-01 tidak dapat dihapus"* | Alasan dan langkah yang bisa dilakukan, misalnya *"Device ini punya riwayat work order. Ubah statusnya menjadi Pensiun."* atau *"Room ini masih berisi 4 rack dan 3 device."* atau *"Port eth0 masih tersambung cable C-0012. Lepas cable terlebih dahulu."* | Mengerti |
+| **Informasi** (ditolak aturan) | *"srv-web-01 tidak dapat dihapus"* | Alasan dan langkah yang bisa dilakukan, misalnya *"Device ini punya riwayat work order. Ubah statusnya menjadi Pensiun."* atau *"Room ini masih berisi 4 rack dan 31 device. Hapus atau pindahkan isinya terlebih dahulu."* (juga *"Site ini masih berisi 2 room. Hapus atau pindahkan room-nya terlebih dahulu."* dan *"Rack ini masih berisi 9 device. Pindahkan atau hapus device-nya terlebih dahulu."*) atau *"Port eth0 masih tersambung cable C-0012. Lepas cable terlebih dahulu."* | Mengerti |
 
 - Tombol "Aktifkan" pada varian aktifkan berwarna utama (`air`), bukan merah, karena tidak berbahaya.
 
@@ -1031,3 +1034,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.5 | 11 Okt 2026 | **Identitas visual (§4) ditulis ulang** mengikuti design system SIRAMA: netral zinc, lencana lembut (hanya Terlambat pekat), Geist dan Geist Mono, nol bergaris untuk pengenal, angka tabular hanya untuk kolom angka, sudut 6/10/12/2 px, kontrol 36 px, baris tabel 40 px, bayangan dan blur latar modal, logo simbol lemari rack. **Navigasi:** sidebar berlatar `canvas`, menu aktif tanpa garis kiri, Ctrl K untuk pencarian global. **Pola:** format angka Indonesia (§6.5), fokus garis + cincin (§6.7, §8.1). **Komponen:** KOM-01, 03, 05, 09, 12, 13, 15, 20, 30, 31 disesuaikan; KOM-36 panel dampak memakai latar dan garis amber 1 px, bukan garis kiri tebal; pemetaan ke nama komponen design system (§8). **Lainnya:** jenis notifikasi HAL-05 diberi ikon dan nama device huruf kecil; penanda halaman HP diganti dari emoji menjadi [HP]; keputusan 31-36; salinan token di `specs/design-system/` |
 | 0.6 | 10 Nov 2026 | Mengikuti PRD v0.7: KOM-36 menelusuri dampak daya dan data secara berantai dengan keterangan "lewat [device]" dan label jalur cadangan untuk kedua kelompok; checkbox Uplink di port template (KOM-39) dan MOD-11; keterangan "uplink" di tabel port HAL-10. |
 | 0.7 | 3 Des 2026 | Keputusan PR 3: kolom aksi HAL-27 memuat aksi bermakna (Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password) selain Buat, Ubah, Hapus. |
+| 0.8 | 3 Des 2026 | Keputusan PR 4: angka contoh MOD-02 dan MOD-06 memakai semua device di room (31 device); teks pesan MOD-01 s.d. MOD-03, MOD-06 (hapus lokasi ditolak), dan "Buang perubahan?"; ringkasan KOM-32 boleh pecahan U (BR-04 per sisi). |

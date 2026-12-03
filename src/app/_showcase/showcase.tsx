@@ -16,8 +16,15 @@ import {
 } from "lucide-react";
 
 import tokens from "../../../specs/design-system/tokens.json";
+import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
+import { RackElevation, type ElevationDeviceView } from "@/components/sirama/rack-elevation";
+import { RackSummaryLine } from "@/components/sirama/rack-summary";
 import { Badge } from "@/components/ui/badge";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Progress } from "@/components/ui/progress";
+import { InteractiveShowcase } from "./interactive-showcase";
 
 // Kelas ditulis lengkap (bukan dirangkai) agar terdeteksi Tailwind.
 const TEXT_CLASS: Record<string, string> = {
@@ -160,7 +167,114 @@ export function ComponentShowcase() {
             Garansi habis
           </Badge>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <DeviceStatusBadge status="active" />
+          <DeviceStatusBadge status="maintenance" />
+          <DeviceStatusBadge status="stock" compact />
+          <DeviceStatusBadge status="retired" compact />
+        </div>
+      </Section>
+
+      <Section title="Breadcrumb (KOM-29), batang kemajuan (KOM-15), keadaan kosong (KOM-25)">
+        <div className="flex flex-col gap-4">
+          <Breadcrumb
+            items={[
+              { label: "Inventaris" },
+              { label: "Lokasi", href: "/locations" },
+              { label: "RK-A01" },
+            ]}
+          />
+          <Progress value={21} label="Utilisasi" className="max-w-48" />
+          <Progress value={105} warning label="Daya terhadap kapasitas" className="max-w-48" />
+          <EmptyState message="Belum ada rack di room ini." action={<Button>Tambah rack</Button>} />
+        </div>
+      </Section>
+
+      <Section title="Modal, konfirmasi, menu, combobox, input angka, toast">
+        <InteractiveShowcase />
+      </Section>
+
+      <Section title="Elevation rack (KOM-32) dengan data contoh">
+        <ElevationShowcase />
       </Section>
     </>
+  );
+}
+
+/** Contoh 16U: full-depth (berarsir di sisi lain), half-depth tiap sisi, Maintenance, 0U. */
+const SAMPLE_DEVICES: ElevationDeviceView[] = [
+  {
+    name: "sw-core-01",
+    functionName: "Switch",
+    positionU: 16,
+    heightU: 1,
+    fullDepth: false,
+    face: "front",
+    status: "active",
+  },
+  {
+    name: "pp-01",
+    functionName: "Patch panel",
+    positionU: 16,
+    heightU: 1,
+    fullDepth: false,
+    face: "rear",
+    status: "active",
+  },
+  {
+    name: "srv-web-01",
+    functionName: "Server",
+    positionU: 12,
+    heightU: 2,
+    fullDepth: true,
+    face: "front",
+    status: "maintenance",
+  },
+  {
+    name: "nas-01",
+    functionName: "Storage",
+    positionU: 4,
+    heightU: 4,
+    fullDepth: true,
+    face: "rear",
+    status: "active",
+  },
+  {
+    name: "ups-rack-01",
+    functionName: "UPS",
+    positionU: 1,
+    heightU: 2,
+    fullDepth: true,
+    face: "front",
+    status: "active",
+  },
+  {
+    name: "pdu-a",
+    functionName: "PDU",
+    positionU: null,
+    heightU: 0,
+    fullDepth: false,
+    face: null,
+    status: "active",
+  },
+].map((device, index) => ({
+  ...device,
+  id: `contoh-${index}`,
+  assetTag: `AST-${String(index + 1).padStart(5, "0")}`,
+  modelName: "Model contoh",
+})) as ElevationDeviceView[];
+
+function ElevationShowcase() {
+  return (
+    <div className="flex flex-col gap-4">
+      <RackSummaryLine
+        heightU={16}
+        usage={{ usedU: 9, freeU: 7, percent: 56 }}
+        power={{ totalW: 3450, withoutPowerData: 2 }}
+        powerCapacityW={5000}
+        capacity={{ percent: 69, over: false }}
+      />
+      <RackElevation rackId="contoh" heightU={16} devices={SAMPLE_DEVICES} canPlace />
+    </div>
   );
 }

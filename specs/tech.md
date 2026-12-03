@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.4 |
+| Versi | 0.5 |
 | Tanggal | 3 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 dan PR 3) |
-| Acuan | [`PRD.md`](PRD.md) v0.8 (apa yang dibangun), [`design.md`](design.md) v0.7 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 4) |
+| Acuan | [`PRD.md`](PRD.md) v0.9 (apa yang dibangun), [`design.md`](design.md) v0.8 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -48,7 +48,7 @@ Versi dikunci di `package.json` saat inisialisasi (versi stabil terbaru pada har
 | Auth | `better-auth` (plugin `admin`) |
 | Validasi | `zod` (skema dipakai bersama oleh form dan server action) |
 | Form | `react-hook-form` + `@hookform/resolvers` |
-| UI | `tailwindcss` v4, komponen shadcn/ui (Radix), `lucide-react`, font Geist dan Geist Mono |
+| UI | `tailwindcss` v4, komponen shadcn/ui (Radix, paket tunggal `radix-ui`), `cmdk` (pilihan dengan pencarian, KOM-06), `lucide-react`, font Geist dan Geist Mono |
 | Tanggal | `date-fns` + `@date-fns/tz` |
 | QR | `qrcode` (SVG di server) |
 | Tes | `vitest`, `@playwright/test` |
@@ -80,19 +80,24 @@ src/
     sirama/                     komponen khusus (KOM-32 s.d. KOM-46)
   domain/                       logika murni tanpa database, diuji unit
     rack-placement.ts           BR-01 s.d. BR-04
+    rack-elevation.ts           susunan blok elevation per sisi (KOM-32)
+    device-status.ts            effectiveStatus (T14)
     chain-impact.ts             BR-21, BR-22, US-IMP
     work-order-rules.ts         BR-08 s.d. BR-11, BR-16, BR-18
     dates.ts                    hari ini WIB, tambah interval, garansi, terlambat
     power-estimate.ts           BR-19
+    location-messages.ts        kalimat pesan lokasi (hapus ditolak, ikut pindah, nama ganda)
+    schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
     db/client.ts                koneksi Pool
+    db/errors.ts                baca kode dan nama constraint PostgreSQL dari error Drizzle
     auth.ts                     konfigurasi Better Auth
     authz.ts                    requireUser, requireRole, canWorkOn
     audit.ts                    writeAudit(tx, ...)
     counters.ts                 nextAssetTag, nextWoNumber
-    actions/                    server action per entitas
-    queries/                    query baca per halaman
+    actions/                    server action per entitas; result.ts = tipe ActionResult dan helper
+    queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter
     cron/daily.ts               langkah-langkah cron (dipanggil route dan tes)
   lib/                          util kecil (format angka Indonesia, dsb.)
 db/
@@ -220,6 +225,12 @@ checkPlacement(rackHeight, candidate: Occupant, others: Occupant[]): { ok: true 
 
 Kasus uji minimal: semua AC US-DEV-02, ditambah U1, U tertinggi, irisan sebagian, dan device 4U yang menutupi dua device 1U.
 
+**U terpakai per sisi (BR-04, PR 4):** `rackUsage(heightU, occupants)` → `{ usedU, freeU, percent }`. Setiap U punya slot depan dan belakang; `usedU` = (jumlah slot depan terisi + jumlah slot belakang terisi) / 2, sehingga half-depth 1U = 0,5U. `percent` dibulatkan ke bilangan bulat. Fungsi yang sama dipakai HAL-06, HAL-07, dan peta room (PR 13).
+
+**Tinggi rack minimal (US-RAK-01 AC4):** `highestOccupiedU(occupants)` = U tertinggi yang ditempati (atau `null` bila kosong). `updateRack` mengunci baris rack (`SELECT ... FOR UPDATE`) sebelum memeriksanya, sehingga pemasangan device ke rack yang sama (PR 6, juga mengunci rack) menunggu.
+
+**Pindah induk (US-LOC-01 AC6, US-RAK-01 AC5):** room pindah site cukup mengubah `rooms.site_id` (rack dan device menunjuk ke room). Rack pindah room mengubah `racks.room_id` sekaligus `devices.room_id` semua device di rack itu dalam transaksi yang sama, posisi U dan sisi tetap; audit ditulis untuk rack dan setiap device.
+
 ### 5.2 Impact analysis
 
 Daya dan data memakai **satu algoritma yang sama** (BR-21). Yang berbeda hanya cara membentuk sisi hulu → hilir dari data cable.
@@ -313,7 +324,10 @@ export async function placeDevice(input: unknown) {
 }
 ```
 
-- Hasil action berbentuk `{ ok: true, data } | { ok: false, code, message, fieldErrors? }`. Pesan bahasa Indonesia sesuai design.md.
+- Hasil action berbentuk `{ ok: true, data } | { ok: false, code, message, fieldErrors? }` (`ActionResult<T>` di `server/actions/result.ts`). `code`: `unauthenticated`, `forbidden`, `validation`, `conflict` (nama ganda), `in_use` (masih dipakai, BR-14), `not_found`. Pesan bahasa Indonesia sesuai design.md; `fieldErrors` ditampilkan form di kolom yang sama.
+- Langkah 1 memakai `authorize(...roles)` (mengembalikan hasil, bukan melempar); `requireRole` hanya untuk halaman.
+- Pemeriksaan aplikasi (nama ganda, isi yang menahan hapus) dilakukan lebih dulu agar pesannya jelas. Bila dua permintaan bersamaan lolos pemeriksaan, constraint database menjadi pengaman terakhir: error 23505 (unik) dan 23503 (FK RESTRICT) dari `server/db/errors.ts` dipetakan ke pesan yang sama.
+- Query baca di `server/queries` menerima `db` sebagai parameter (`Db` atau `Tx`), sehingga tes integrasi bisa menjalankannya di dalam transaksi yang dibatalkan (`withRollback`).
 - `writeAudit` menyimpan `before` dan `after` sebagai JSON hanya dengan field bisnis (tanpa `updated_at`, tanpa hash password).
 - Tes integrasi setiap action memastikan satu baris audit tertulis (mitigasi risiko audit terlewat, T7).
 
@@ -456,3 +470,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.2 | 10 Nov 2026 | Disetujui. Impact analysis data ikut berantai lewat port uplink (PRD v0.7): `chainImpact` untuk daya dan data, kolom `is_uplink`, kasus uji data |
 | 0.3 | 17 Nov 2026 | `scripts/` (§3) dan bukti testing `docs/testing/` (§12). Keputusan PR 2: T16 Cache Components tidak dipakai; T17 branch Neon per preview + migrasi saat build Vercel (§4.4, §13); PR 2 membawa tabel auth, seed akun demo, dan CI Neon (§15) |
 | 0.4 | 3 Des 2026 | Keputusan PR 3: skema dipecah ke `db/schema/` (§3); daftar `audit_action` tetap + enum `audit_entity` (§4.1); CHECK tambahan dan counter upsert (§4.2); port template ikut terhapus bersama model (§4.3); seed reset dengan satu `TRUNCATE` (§11); seed lokasi dengan room Gedung B kosong (§15) |
+| 0.5 | 3 Des 2026 | Keputusan PR 4: `cmdk` dan paket `radix-ui` (§2); `domain/schemas/`, `rack-elevation.ts`, `device-status.ts`, `location-messages.ts`, `server/db/errors.ts`, `server/actions/result.ts` (§3); U terpakai per sisi, tinggi rack minimal dengan kunci baris, dan pindah induk lokasi (§5.1); `ActionResult`, `authorize`, pemetaan error constraint, dan query yang menerima `db` (§7) |

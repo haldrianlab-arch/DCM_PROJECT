@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatNumber,
+  formatPercent,
+  formatU,
+  formatUnitRange,
+  formatWatt,
+  parseIdNumber,
+} from "@/lib/format";
+import { FUNCTION_COLOR_CLASS, functionColorKey } from "@/lib/function-colors";
+
+describe("format angka Indonesia (design.md §6.5)", () => {
+  it("titik untuk ribuan, koma untuk desimal", () => {
+    expect(formatNumber(5000)).toBe("5.000");
+    expect(formatNumber(1.5)).toBe("1,5");
+    expect(formatNumber(0)).toBe("0");
+  });
+
+  it("satuan watt, U, dan persen", () => {
+    expect(formatWatt(5250)).toBe("5.250 W");
+    expect(formatU(8.5)).toBe("8,5U");
+    expect(formatU(42)).toBe("42U");
+    expect(formatPercent(21)).toBe("21%");
+  });
+
+  it("nomor U tanpa nol di depan, rentang U12-U13", () => {
+    expect(formatUnitRange(12, 12)).toBe("U12");
+    expect(formatUnitRange(12, 13)).toBe("U12-U13");
+  });
+
+  it.each([
+    ["5250", 5250],
+    ["5.250", 5250],
+    ["12.500", 12500],
+    ["1,5", 1.5],
+    ["1.5", 1.5],
+    [" 42 ", 42],
+    ["", null],
+    ["   ", null],
+  ])("isian angka %j → %s", (text, expected) => {
+    expect(parseIdNumber(text)).toBe(expected);
+  });
+
+  it.each(["abc", "4x", "1,2,3"])("isian bukan angka %j → NaN (ditolak validasi)", (text) => {
+    expect(parseIdNumber(text)).toBeNaN();
+  });
+});
+
+describe("warna device function (design.md §4.3)", () => {
+  it.each([
+    ["Server", "server"],
+    ["Switch", "network"],
+    ["Firewall", "network"],
+    ["Storage", "storage"],
+    ["Patch panel", "patch"],
+    ["PDU", "power"],
+    ["UPS", "power"],
+    ["CRAC", "other"],
+    ["Fungsi baru", "other"],
+  ] as const)("%s → %s", (name, key) => {
+    expect(functionColorKey(name)).toBe(key);
+  });
+
+  it("setiap warna memakai token isian dan garis kiri", () => {
+    for (const classes of Object.values(FUNCTION_COLOR_CLASS)) {
+      expect(classes).toMatch(/^bg-fn-\w+-fill border-l-fn-\w+-edge$/);
+    }
+  });
+});
