@@ -106,10 +106,12 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     expect(rows).toHaveLength(DEMO_DEVICES.length);
     expect(rows.filter((d) => d.rackId !== null)).toHaveLength(28);
     expect(rows.filter((d) => d.status === "active" && d.rackId === null)).toHaveLength(3);
-    expect(rows.filter((d) => d.status === "stock").map((d) => d.name).sort()).toEqual([
-      "srv-app-03",
-      "sw-spare-01",
-    ]);
+    expect(
+      rows
+        .filter((d) => d.status === "stock")
+        .map((d) => d.name)
+        .sort(),
+    ).toEqual(["srv-app-03", "sw-spare-01"]);
     expect(rows.filter((d) => d.status === "retired").map((d) => d.name)).toEqual(["srv-old-01"]);
     for (const d of rows.filter((d) => d.status !== "active")) {
       expect([d.roomId, d.rackId, d.face, d.positionU]).toEqual([null, null, null, null]);
@@ -137,11 +139,15 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     await resetDemoData(db, SEED_PASSWORD);
     const today = todayWIB();
     const rows = await db.select().from(devices);
-    const state = (name: string) => warrantyState(rows.find((d) => d.name === name)!.warrantyEnd, today);
+    const state = (name: string) =>
+      warrantyState(rows.find((d) => d.name === name)!.warrantyEnd, today);
     expect(state("srv-db-01")).toBe("expired");
     expect(rows.find((d) => d.name === "srv-db-01")?.warrantyEnd).toBe(addDays(today, -7));
     expect(
-      rows.filter((d) => warrantyState(d.warrantyEnd, today) === "soon").map((d) => d.name).sort(),
+      rows
+        .filter((d) => warrantyState(d.warrantyEnd, today) === "soon")
+        .map((d) => d.name)
+        .sort(),
     ).toEqual(["srv-app-02", "srv-mail-01", "sw-tor-03"]);
     expect(rows.filter((d) => warrantyState(d.warrantyEnd, today) === "expired")).toHaveLength(1);
   });

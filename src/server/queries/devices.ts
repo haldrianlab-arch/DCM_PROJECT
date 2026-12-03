@@ -301,9 +301,7 @@ export async function getDeviceFormOptions(db: DbLike): Promise<DeviceFormOption
     rooms: roomRows.sort((a, b) => a.siteName.localeCompare(b.siteName, "id") || byName(a, b)),
     racks: rackRows.sort(byName).map((rack) => ({
       ...rack,
-      residents: residentRows
-        .filter((row) => row.rackId === rack.id)
-        .map(withoutRackId),
+      residents: residentRows.filter((row) => row.rackId === rack.id).map(withoutRackId),
     })),
   };
 }

@@ -151,7 +151,11 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
         siteName: "Kampus Utama",
       });
       const a01 = options.racks.find((r) => r.name === "RK-A01");
-      expect(a01).toMatchObject({ heightU: 42, powerCapacityW: 5000, roomName: "Ruang Server Gedung A" });
+      expect(a01).toMatchObject({
+        heightU: 42,
+        powerCapacityW: 5000,
+        roomName: "Ruang Server Gedung A",
+      });
       expect(a01?.residents).toHaveLength(8);
       expect(a01?.residents.find((d) => d.name === "srv-web-01")).toEqual({
         deviceId: expect.any(String),

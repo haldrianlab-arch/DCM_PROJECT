@@ -183,7 +183,10 @@ async function validateDevice(
       }
     }
   } else if (placement.roomId) {
-    const [room] = await tx.select({ id: rooms.id }).from(rooms).where(eq(rooms.id, placement.roomId));
+    const [room] = await tx
+      .select({ id: rooms.id })
+      .from(rooms)
+      .where(eq(rooms.id, placement.roomId));
     if (!room) {
       const message = "Room tidak ditemukan. Muat ulang halaman.";
       return fail("not_found", message, { roomId: message });
@@ -248,7 +251,11 @@ async function lockDevice(tx: Tx, id: string) {
 
 /** US-DEV-03 AC5: status tidak boleh berubah selama ada WO Dikerjakan. */
 async function statusLock(tx: Tx, before: DeviceRow, to: DeviceStatus) {
-  const blockers = statusChangeBlockers(before.status, to, await inProgressWoNumbers(tx, before.id));
+  const blockers = statusChangeBlockers(
+    before.status,
+    to,
+    await inProgressWoNumbers(tx, before.id),
+  );
   if (blockers.length === 0) return null;
   const message = statusLockedMessage(blockers);
   return fail("conflict", message, { status: message });

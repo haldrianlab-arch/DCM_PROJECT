@@ -133,7 +133,10 @@ async function connect(a: string, b: string) {
   return cable;
 }
 
-async function newPlan(deviceId: string, overrides: Partial<typeof maintenancePlans.$inferInsert> = {}) {
+async function newPlan(
+  deviceId: string,
+  overrides: Partial<typeof maintenancePlans.$inferInsert> = {},
+) {
   const [plan] = await db
     .insert(maintenancePlans)
     .values({
@@ -149,10 +152,7 @@ async function newPlan(deviceId: string, overrides: Partial<typeof maintenancePl
   return plan;
 }
 
-async function newWo(
-  deviceId: string,
-  overrides: Partial<typeof workOrders.$inferInsert> = {},
-) {
+async function newWo(deviceId: string, overrides: Partial<typeof workOrders.$inferInsert> = {}) {
   const [wo] = await db
     .insert(workOrders)
     .values({
@@ -195,8 +195,10 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
   describe("US-AUTH-03 hak akses action device", () => {
     const anyId = "6f1c2b8e-4a5d-4c3b-9e7f-1a2b3c4d5e6f";
     const calls = {
-      createDevice: () => createDevice(deviceInput({ modelId: anyId, functionId: anyId, roomId: anyId })),
-      updateDevice: () => updateDevice({ ...deviceInput({ functionId: anyId, roomId: anyId }), id: anyId }),
+      createDevice: () =>
+        createDevice(deviceInput({ modelId: anyId, functionId: anyId, roomId: anyId })),
+      updateDevice: () =>
+        updateDevice({ ...deviceInput({ functionId: anyId, roomId: anyId }), id: anyId }),
       changeDeviceStatus: () => changeDeviceStatus({ id: anyId, status: "retired" }),
       deleteDevice: () => deleteDevice({ id: anyId }),
     };
@@ -212,7 +214,10 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
 
     it("AC1: tanpa sesi → ditolak (unauthenticated)", async () => {
       currentHeaders = new Headers();
-      expect(await deleteDevice({ id: anyId })).toMatchObject({ ok: false, code: "unauthenticated" });
+      expect(await deleteDevice({ id: anyId })).toMatchObject({
+        ok: false,
+        code: "unauthenticated",
+      });
     });
   });
 
@@ -230,9 +235,9 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
         .from(ports)
         .where(eq(ports.deviceId, id))
         .orderBy(asc(ports.position));
-      expect(created.map((p) => [p.name, p.kind, p.connector, p.isUplink, p.isManual, p.position])).toEqual(
-        templates.map((t) => [t.name, t.kind, t.connector, t.isUplink, false, t.position]),
-      );
+      expect(
+        created.map((p) => [p.name, p.kind, p.connector, p.isUplink, p.isManual, p.position]),
+      ).toEqual(templates.map((t) => [t.name, t.kind, t.connector, t.isUplink, false, t.position]));
       expect(created.map((p) => p.name)).toEqual(["eth0", "eth1", "PSU1", "PSU2"]);
       const audit = await auditFor(id);
       expect(audit).toHaveLength(1);
@@ -322,7 +327,13 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
   describe("US-DEV-02 validasi posisi di server (PRD §11 R1)", () => {
     it("AC1, AC3: half-depth di U10 depan berhasil, lalu half-depth di U10 belakang juga berhasil", async () => {
       const rack = await newRack();
-      await newDevice({ modelId: ids.c9300, functionId: ids.switch, rackId: rack.id, face: "front", positionU: 10 });
+      await newDevice({
+        modelId: ids.c9300,
+        functionId: ids.switch,
+        rackId: rack.id,
+        face: "front",
+        positionU: 10,
+      });
       const rear = await newDevice({
         modelId: ids.c9300,
         functionId: ids.switch,
@@ -340,7 +351,13 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       for (const face of ["front", "rear"] as const) {
         const result = await asAdmin(() =>
           createDevice(
-            deviceInput({ modelId: ids.c9300, functionId: ids.switch, rackId: rack.id, face, positionU: 10 }),
+            deviceInput({
+              modelId: ids.c9300,
+              functionId: ids.switch,
+              rackId: rack.id,
+              face,
+              positionU: 10,
+            }),
           ),
         );
         const message = `Posisi U10 bertabrakan dengan ${name}. Pilih posisi lain.`;
@@ -355,22 +372,34 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
 
     it("AC4: half-depth di U10 belakang → full-depth di U10 ditolak", async () => {
       const rack = await newRack();
-      await newDevice({ modelId: ids.c9300, functionId: ids.switch, rackId: rack.id, face: "rear", positionU: 10 });
+      await newDevice({
+        modelId: ids.c9300,
+        functionId: ids.switch,
+        rackId: rack.id,
+        face: "rear",
+        positionU: 10,
+      });
       const result = await asAdmin(() =>
         createDevice(deviceInput({ rackId: rack.id, face: "front", positionU: 10 })),
       );
-      expect(result).toMatchObject({ ok: false, fieldErrors: { positionU: expect.stringContaining("bertabrakan") } });
+      expect(result).toMatchObject({
+        ok: false,
+        fieldErrors: { positionU: expect.stringContaining("bertabrakan") },
+      });
     });
 
     it("AC5: rack 42U → device 2U di U42 ditolak karena melebihi tinggi rack", async () => {
       const rack = await newRack();
       const result = await asAdmin(() =>
-        createDevice(deviceInput({ modelId: ids.r750, rackId: rack.id, face: "front", positionU: 42 })),
+        createDevice(
+          deviceInput({ modelId: ids.r750, rackId: rack.id, face: "front", positionU: 42 }),
+        ),
       );
       expect(result).toMatchObject({
         ok: false,
         fieldErrors: {
-          positionU: "Device 2U di U42 melebihi tinggi rack 42U. Pilih posisi U41 atau lebih rendah.",
+          positionU:
+            "Device 2U di U42 melebihi tinggi rack 42U. Pilih posisi U41 atau lebih rendah.",
         },
       });
     });
@@ -392,7 +421,12 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
 
     it("AC7: device 2U di U5 menempati U5 dan U6 (posisi = U terbawah)", async () => {
       const rack = await newRack();
-      const id = await newDevice({ modelId: ids.r750, rackId: rack.id, face: "front", positionU: 5 });
+      const id = await newDevice({
+        modelId: ids.r750,
+        rackId: rack.id,
+        face: "front",
+        positionU: 5,
+      });
       expect((await deviceRow(id)).positionU).toBe(5);
       expect(
         await asAdmin(() =>
@@ -418,7 +452,13 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       const neighbour = uniqueName("tetangga");
       await newDevice({ name: neighbour, rackId: rack.id, face: "front", positionU: 20 });
       const name = uniqueName("pindah");
-      const id = await newDevice({ name, modelId: ids.r750, rackId: rack.id, face: "front", positionU: 10 });
+      const id = await newDevice({
+        name,
+        modelId: ids.r750,
+        rackId: rack.id,
+        face: "front",
+        positionU: 10,
+      });
       const move = (positionU: number) =>
         asAdmin(() =>
           updateDevice({ ...deviceInput({ name, rackId: rack.id, face: "front", positionU }), id }),
@@ -427,10 +467,15 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       expect((await deviceRow(id)).positionU).toBe(11);
       expect(await move(19)).toMatchObject({
         ok: false,
-        fieldErrors: { positionU: `Posisi U19-U20 bertabrakan dengan ${neighbour}. Pilih posisi lain.` },
+        fieldErrors: {
+          positionU: `Posisi U19-U20 bertabrakan dengan ${neighbour}. Pilih posisi lain.`,
+        },
       });
       expect(await move(41)).toMatchObject({ ok: true });
-      expect(await move(42)).toMatchObject({ ok: false, fieldErrors: { positionU: expect.stringContaining("melebihi") } });
+      expect(await move(42)).toMatchObject({
+        ok: false,
+        fieldErrors: { positionU: expect.stringContaining("melebihi") },
+      });
     });
 
     it("pindah ke rack lain: rack baru diperiksa, posisi lama dikosongkan", async () => {
@@ -449,7 +494,9 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
     it("rack harus di room yang dipilih", async () => {
       const rack = await newRack();
       const result = await asAdmin(() =>
-        createDevice(deviceInput({ roomId: ids.otherRoom, rackId: rack.id, face: "front", positionU: 1 })),
+        createDevice(
+          deviceInput({ roomId: ids.otherRoom, rackId: rack.id, face: "front", positionU: 1 }),
+        ),
       );
       expect(result).toMatchObject({
         ok: false,
@@ -459,9 +506,7 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
 
     it("sisi dan posisi U wajib bila di rack dan model bukan 0U", async () => {
       const rack = await newRack();
-      expect(
-        await asAdmin(() => createDevice(deviceInput({ rackId: rack.id }))),
-      ).toMatchObject({
+      expect(await asAdmin(() => createDevice(deviceInput({ rackId: rack.id })))).toMatchObject({
         ok: false,
         code: "validation",
         fieldErrors: { face: "Pilih sisi.", positionU: "Pilih posisi U." },
@@ -470,7 +515,12 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
 
     it("US-RAK-03 AC2: melebihi kapasitas daya rack hanya peringatan, penyimpanan tetap berhasil", async () => {
       // RK-A01: 4.300 / 5.000 W; R750 1.100 W → 5.400 W.
-      const id = await newDevice({ modelId: ids.r750, rackId: ids.rackA01, face: "front", positionU: 1 });
+      const id = await newDevice({
+        modelId: ids.r750,
+        rackId: ids.rackA01,
+        face: "front",
+        positionU: 1,
+      });
       const rack = await getRackDetail(db, ids.rackA01);
       expect(rack?.power.totalW).toBe(5400);
       expect(rack?.capacity).toEqual({ percent: 108, over: true });
@@ -492,7 +542,9 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
     });
 
     it("AC4: Maintenance tidak dapat dipilih manual", async () => {
-      expect(await asAdmin(() => createDevice(deviceInput({ status: "maintenance" })))).toMatchObject({
+      expect(
+        await asAdmin(() => createDevice(deviceInput({ status: "maintenance" }))),
+      ).toMatchObject({
         ok: false,
         fieldErrors: { status: "Pilih status." },
       });
@@ -504,7 +556,11 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       const peer = await newDevice({ rackId: rack.id, face: "front", positionU: 12 });
       const cable = await connect(id, peer);
       const plan = await newPlan(id, { intervalValue: 3, intervalUnit: "month" });
-      const preventive = await newWo(id, { type: "preventive", planId: plan.id, due: "2026-10-06" });
+      const preventive = await newWo(id, {
+        type: "preventive",
+        planId: plan.id,
+        due: "2026-10-06",
+      });
       const corrective = await newWo(id, { due: "2026-10-20" });
       const done = await newWo(id, { status: "done", due: "2026-07-06" });
 
@@ -518,7 +574,10 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
         positionU: null,
       });
       expect(await db.select().from(cables).where(eq(cables.id, cable.id))).toEqual([]);
-      const [planAfter] = await db.select().from(maintenancePlans).where(eq(maintenancePlans.id, plan.id));
+      const [planAfter] = await db
+        .select()
+        .from(maintenancePlans)
+        .where(eq(maintenancePlans.id, plan.id));
       // BR-09: tenggat WO preventif yang dibatalkan + 3 bulan.
       expect(planAfter).toMatchObject({ active: false, nextDue: "2027-01-06" });
       const wos = await db
@@ -557,7 +616,10 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       expect(await deviceRow(id)).toMatchObject({ status: "stock", roomId: null });
       expect(await db.select().from(cables).where(eq(cables.id, cable.id))).toEqual([]);
       const [after] = await db.select().from(workOrders).where(eq(workOrders.id, wo.id));
-      expect(after).toMatchObject({ status: "cancelled", cancelReason: "Device dipindah ke status Stok" });
+      expect(after).toMatchObject({
+        status: "cancelled",
+        cancelReason: "Device dipindah ke status Stok",
+      });
     });
 
     it("AC5: ada WO Dikerjakan → perubahan status ditolak dengan nomor WO-nya", async () => {
@@ -588,7 +650,10 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       const rack = await newRack();
       unwrap(
         await asAdmin(() =>
-          updateDevice({ ...deviceInput({ name, rackId: rack.id, face: "front", positionU: 4 }), id }),
+          updateDevice({
+            ...deviceInput({ name, rackId: rack.id, face: "front", positionU: 4 }),
+            id,
+          }),
         ),
       );
       expect((await deviceRow(id)).rackId).toBe(rack.id);
@@ -614,7 +679,9 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       expect(await db.select().from(devices).where(eq(devices.id, id))).toEqual([]);
       expect(await db.select().from(ports).where(inArray(ports.id, portIds))).toEqual([]);
       expect(await db.select().from(cables).where(eq(cables.id, cable.id))).toEqual([]);
-      expect(await db.select().from(maintenancePlans).where(eq(maintenancePlans.id, plan.id))).toEqual([]);
+      expect(
+        await db.select().from(maintenancePlans).where(eq(maintenancePlans.id, plan.id)),
+      ).toEqual([]);
       expect(await portsOf(peer)).toHaveLength(4);
       const audit = await auditFor(id);
       expect(audit.map((a) => a.action)).toEqual(["create", "delete"]);
