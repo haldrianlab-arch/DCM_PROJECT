@@ -88,13 +88,25 @@ const STATUS = {
 };
 const label = (s) => STATUS[s] ?? s;
 
-/** "US-AUTH-01 AC1, HAL-30" dari judul tes, untuk kolom "Mencakup". */
+/**
+ * "US-AUTH-01 AC1, HAL-30" dari judul tes, untuk kolom "Mencakup". Setiap AC milik user story
+ * terdekat sebelumnya ("US-CAT-02 AC1, AC2 dan US-CAT-03 AC1"); AC sebelum user story pertama
+ * milik user story pertama. AC yang sama tidak ditulis dua kali.
+ */
 function coverage(...titles) {
   const text = titles.join(" ");
+  const stories = new Map();
+  let current = null;
+  const early = [];
+  for (const [token] of text.matchAll(/US-[A-Z]+-\d+|\bAC\d+\b/g)) {
+    if (token.startsWith("US-")) {
+      current = token;
+      if (!stories.has(token)) stories.set(token, new Set(stories.size === 0 ? early : []));
+    } else if (current) stories.get(current).add(token);
+    else early.push(token);
+  }
   const ids = new Set();
-  const story = text.match(/US-[A-Z]+-\d+/g) ?? [];
-  const ac = text.match(/\bAC\d+\b/g) ?? [];
-  for (const s of story) ids.add(ac.length ? `${s} ${ac.join(", ")}` : s);
+  for (const [story, acs] of stories) ids.add(acs.size ? `${story} ${[...acs].join(", ")}` : story);
   for (const id of text.match(/\b(?:HAL|KOM|MOD|BR|NFR)-\d+\b/g) ?? []) ids.add(id);
   return [...ids].join("; ") || "—";
 }

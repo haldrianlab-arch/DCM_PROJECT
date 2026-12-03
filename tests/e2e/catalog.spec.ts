@@ -164,8 +164,8 @@ test.describe("US-CAT-01 manufacturer dan device function (Admin)", () => {
   });
 });
 
-test.describe("US-CAT-02 dan US-CAT-03 model dan port template (Admin)", () => {
-  test("AC1, AC2, AC3: tambah model dengan pola rentang; nama port ganda ditolak", async ({
+test.describe("Model dan port template (Admin)", () => {
+  test("US-CAT-02 AC1, AC2, AC3 dan US-CAT-03 AC1: tambah model dengan pola rentang; nama port ganda ditolak", async ({
     page,
   }, info) => {
     test.setTimeout(150_000);
@@ -289,7 +289,7 @@ test.describe("US-CAT-02 dan US-CAT-03 model dan port template (Admin)", () => {
     await expect(page.getByText("2U, full-depth")).toBeVisible();
   });
 
-  test("AC4, AC5, AC6: model yang dipakai device; spesifikasi terkunci dan hapus ditolak", async ({
+  test("US-CAT-02 AC4, AC5, AC6: model yang dipakai device; spesifikasi terkunci dan hapus ditolak", async ({
     page,
   }, info) => {
     test.setTimeout(120_000);
@@ -337,7 +337,7 @@ test.describe("US-CAT-02 dan US-CAT-03 model dan port template (Admin)", () => {
     });
   });
 
-  test("design.md §6.2: meninggalkan form model yang sudah diubah meminta konfirmasi", async ({
+  test("US-CAT-02, design.md §6.2: meninggalkan form model yang sudah diubah meminta konfirmasi", async ({
     page,
   }) => {
     await login(page, ANDI);
