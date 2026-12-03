@@ -37,13 +37,14 @@ Terakhir ditinjau: 4 Des 2026 (sesi 17, setelah merge PR 5).
 
 ## `plans/` (tahap Build, rencana per PR)
 
-| Berkas                    | Isi                                                                              | Diperbarui saat                                 | Keadaan            |
-| ------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------ |
-| `plans/01-fondasi.md`     | Rencana PR 1: Next.js, token, Drizzle + Neon, tes, CI                            | Hanya di awal PR (plan mode); setelah itu arsip | 10 Nov 2026, arsip |
-| `plans/02-auth.md`        | Rencana PR 2: Better Auth, peran, layout, CI Neon                                | Sama                                            | 24 Nov 2026, arsip |
-| `plans/03-skema-seed.md`  | Rencana PR 3: skema lengkap, counter, audit log, seed lokasi                     | Sama                                            | 3 Des 2026, arsip  |
-| `plans/04-lokasi-rack.md` | Rencana PR 4: halaman Lokasi dan Detail rack, elevation, server action pertama   | Sama                                            | 3 Des 2026, arsip  |
-| `plans/05-katalog.md`     | Rencana PR 5: manufacturer, device function, model + port template, seed katalog | Sama                                            | 3 Des 2026         |
+| Berkas                    | Isi                                                                                              | Diperbarui saat                                 | Keadaan            |
+| ------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------ |
+| `plans/01-fondasi.md`     | Rencana PR 1: Next.js, token, Drizzle + Neon, tes, CI                                            | Hanya di awal PR (plan mode); setelah itu arsip | 10 Nov 2026, arsip |
+| `plans/02-auth.md`        | Rencana PR 2: Better Auth, peran, layout, CI Neon                                                | Sama                                            | 24 Nov 2026, arsip |
+| `plans/03-skema-seed.md`  | Rencana PR 3: skema lengkap, counter, audit log, seed lokasi                                     | Sama                                            | 3 Des 2026, arsip  |
+| `plans/04-lokasi-rack.md` | Rencana PR 4: halaman Lokasi dan Detail rack, elevation, server action pertama                   | Sama                                            | 3 Des 2026, arsip  |
+| `plans/05-katalog.md`     | Rencana PR 5: manufacturer, device function, model + port template, seed katalog                 | Sama                                            | 3 Des 2026, arsip  |
+| `plans/06-device.md`      | Rencana PR 6: daftar, form dengan pratinjau posisi, detail, status, hapus device; seed 34 device | Sama                                            | 4 Des 2026         |
 
 ## `docs/` (catatan proses dan bahan presentasi)
 
