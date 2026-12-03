@@ -90,20 +90,27 @@ const label = (s) => STATUS[s] ?? s;
 
 /**
  * "US-AUTH-01 AC1, HAL-30" dari judul tes, untuk kolom "Mencakup". Setiap AC milik user story
- * terdekat sebelumnya ("US-CAT-02 AC1, AC2 dan US-CAT-03 AC1"); AC sebelum user story pertama
- * milik user story pertama. AC yang sama tidak ditulis dua kali.
+ * terdekat sebelumnya ("US-CAT-02 AC1, AC2 dan US-CAT-03 AC1"). User story yang berurutan tanpa
+ * AC di antaranya ("US-LOC-01 dan US-RAK-01 ... AC1") berbagi AC berikutnya. AC sebelum user
+ * story pertama milik kelompok pertama. AC yang sama tidak ditulis dua kali.
  */
 function coverage(...titles) {
   const text = titles.join(" ");
   const stories = new Map();
-  let current = null;
+  let group = [];
+  let lastWasStory = false;
   const early = [];
   for (const [token] of text.matchAll(/US-[A-Z]+-\d+|\bAC\d+\b/g)) {
     if (token.startsWith("US-")) {
-      current = token;
-      if (!stories.has(token)) stories.set(token, new Set(stories.size === 0 ? early : []));
-    } else if (current) stories.get(current).add(token);
-    else early.push(token);
+      if (!lastWasStory) group = [];
+      group.push(token);
+      if (!stories.has(token)) stories.set(token, new Set(early));
+      lastWasStory = true;
+    } else {
+      if (group.length) for (const story of group) stories.get(story).add(token);
+      else early.push(token);
+      lastWasStory = false;
+    }
   }
   const ids = new Set();
   for (const [story, acs] of stories) ids.add(acs.size ? `${story} ${[...acs].join(", ")}` : story);
