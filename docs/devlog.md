@@ -18,7 +18,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Server: `server/actions/mutation.ts` (`adminMutation`, dipakai lokasi dan katalog), sembilan action katalog dengan audit (port template ganti-semua, kunci baris model), `server/queries/catalog.ts` (cari, filter, 25 baris per halaman di database), kunci `fieldErrors` bertingkat.
 - UI: tabel data (KOM-19), bar cari dan filter (KOM-18), kotak centang (KOM-08), pilihan tersegmen (KOM-09), pemberitahuan, `useUnsavedGuard`; HAL-20 s.d. HAL-24, MOD-04, MOD-05, editor port template (KOM-39).
 - Seed katalog: 6 manufacturer, 8 device function, 11 model (`db/seed/catalog.ts`); `dev` sudah di-seed ulang.
-- Tes: 50 unit (total 432), 32 integrasi (total 116), 8 skenario E2E baru (16 run, desktop + HP). Video baru `catalog` (desktop dan HP) dengan jeda di langkah penting.
+- Tes: 50 unit (total 432), 32 integrasi (total 116), 9 skenario E2E baru (18 run, desktop + HP). Video baru `catalog` (desktop dan HP) dengan jeda di langkah penting.
 - Dokumen: PRD v0.10, design.md v0.9, tech.md v0.6, `CLAUDE.md`, `docs/penjelasan/pr-05-katalog.md`, `environment-variable.md` (`E2E_JEDA`).
 
 **Keputusan**
@@ -28,12 +28,15 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Kategori device function boleh diubah walau dipakai device; berlaku untuk penugasan berikutnya.
 - Video E2E: `jeda(page)` sekitar 1 detik di langkah penting, hanya saat `pnpm test:evidence` (`E2E_JEDA=1`).
 - Catatan untuk PR 6: pembuatan device membaca model dengan `FOR SHARE` (tech.md §7).
+- Setelah meninjau preview: menu baris HAL-22 juga berisi Hapus (design.md v0.9), sama seperti tabel manufacturer dan device function.
 
 **Temuan saat build**
 - Subquery jumlah (model per manufacturer, device per model) memakai kolom tanpa nama tabel, sehingga selalu 0; nama tabel kini ditulis lengkap.
 - Cari "dell r650" tidak menemukan model; cari kini per kata.
 - `Button asChild` (tautan berbentuk tombol) gagal karena ikon memuat menjadi anak kedua Slot; mode tautan kini tanpa ikon memuat.
 - Di HP, kolom pertama tabel yang menempel menutupi menu baris bila namanya sangat panjang; isinya kini dibatasi lebarnya dan boleh turun baris.
+- CI PR 5 pertama gagal 422 di "Buat branch Neon sementara": kuota branch Neon penuh oleh branch preview PR 2-4 yang tidak terhapus otomatis setelah merge. Tim menghapusnya, lalu job dijalankan ulang dan hijau.
+- Langkah "Instal browser Playwright" di CI sekali memakan 12,5 menit (biasanya 16-18 detik) karena mirror paket Ubuntu lambat saat mengunduh dependensi sistem (`--with-deps`); bukan masalah kode.
 - Pembersihan E2E per nama proyek menghapus data worker lain dari proyek yang sama; awalan data uji kini memuat nomor worker (`CLAUDE.md`).
 - Bukti testing mencatat semua AC untuk setiap user story di judul tes; kolom "Mencakup" kini memasangkan AC ke user story terdekat sebelumnya (`scripts/test-evidence.mjs`).
 - `docs/wireframes/04-katalog-admin.md` menyebut HPE, tidak ada di katalog demo (masuk "Perlu dicek" `DOKUMEN.md`).

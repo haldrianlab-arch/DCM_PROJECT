@@ -18,7 +18,7 @@ Posisinya di rencana kerja (tech.md §15): tabel katalog sudah ada sejak PR 3, t
 |---|---|---|
 | **Daftar manufacturer** (HAL-20) | Nama dan jumlah model; cari; Admin: tambah, ubah, hapus | US-CAT-01 |
 | **Daftar device function** (HAL-21) | Nama, kategori (IT/Fasilitas), contoh warna elevation, jumlah device | US-CAT-01 |
-| **Daftar model** (HAL-22) | Manufacturer, nama, tinggi, full-depth, daya maksimum, jumlah port dan device; cari dan filter manufacturer; 25 baris per halaman | US-CAT-02 |
+| **Daftar model** (HAL-22) | Manufacturer, nama, tinggi, full-depth, daya maksimum, jumlah port dan device; cari dan filter manufacturer; 25 baris per halaman; menu baris Duplikat model dan Hapus | US-CAT-02 |
 | **Form model** (HAL-23) | Halaman penuh: spesifikasi lalu editor port template; tambah, ubah, dan duplikat | US-CAT-02, US-CAT-03 |
 | **Editor port template** (KOM-39) | Baris nama, jenis, konektor, uplink; pola rentang `port[1-48]` dengan pratinjau; total; nama ganda ditandai di barisnya | US-CAT-02 AC2-AC3, US-CAT-03 AC1 |
 | **Detail model** (HAL-24) | Spesifikasi, tabel port template, daftar device yang memakai model ini | US-CAT-02 |
@@ -98,6 +98,7 @@ Setiap keputusan dibahas dengan pilihan ganda di plan mode, lalu dicatat di PRD 
 | Kategori device function boleh diubah walau dipakai | Berlaku untuk penugasan berikutnya; WO dan maintenance plan yang ada tidak berubah. |
 | Port template disimpan ganti-semua | Sederhana dan aman, karena port device tidak bertaut ke port template (BR-20). |
 | Jeda terarah di video E2E | Modal di video PR 4 hanya terlihat sekitar 2 detik; kini tes berhenti sekitar 1 detik di langkah penting, hanya saat `pnpm test:evidence`. |
+| Hapus model juga dari menu baris daftar | Diminta tim saat meninjau preview: tabel katalog lain sudah bisa menghapus langsung dari daftar, model harus sama. |
 | Angka daya model dipilih agar RK-A01 = 4.300 W | Sesuai PRD Lampiran A saat device di-seed di PR 6. |
 
 ---
@@ -121,9 +122,9 @@ Setiap keputusan dibahas dengan pilihan ganda di plan mode, lalu dicatat di PRD 
 |---|---|---|---|
 | Unit | Vitest | 50 tes (total 432; total naik 78 karena pemeriksaan token PR 1 otomatis menambah satu tes per berkas sumber baru) | Pola rentang (sah, tidak sah, nol di depan, batas 256), kunci spesifikasi, nama port ganda, duplikat model, kalimat pesan, skema form, kunci error bertingkat, parameter halaman daftar, format spesifikasi model |
 | Integrasi | Vitest + database Neon | 32 tes (total 116) | Kesembilan action katalog: Admin berhasil dengan satu baris audit; Teknisi dan Viewer ditolak; nama ganda; hapus ditolak dengan jumlah; spesifikasi terkunci; port device lama tidak berubah; query jumlah, cari, filter, dan halaman; seed 6/8/11 |
-| E2E | Playwright (desktop + HP 375 px) | 8 skenario (16 run: desktop dan HP) | Device function, manufacturer, model dengan pola rentang, duplikat model, model yang dipakai device, "Buang perubahan?", tampilan Teknisi dan Viewer |
+| E2E | Playwright (desktop + HP 375 px) | 9 skenario (18 run: desktop dan HP) | Device function, manufacturer, model dengan pola rentang, duplikat model, model yang dipakai device, "Buang perubahan?", tampilan Teknisi dan Viewer |
 
-Video E2E skenario baru nomor 23 sampai 30 (`us-cat-01-...`, `model-dan-port-template-...`, `us-auth-03-ac2-katalog-...`, desktop dan HP) dengan jeda di langkah penting: [`docs/testing/e2e/`](../testing/e2e/). Skenario lama ikut direkam ulang tanpa perubahan.
+Video E2E skenario baru nomor 23 sampai 31 (`us-cat-01-...`, `model-dan-port-template-...`, `us-auth-03-ac2-katalog-...`, desktop dan HP) dengan jeda di langkah penting: [`docs/testing/e2e/`](../testing/e2e/). Skenario lama ikut direkam ulang tanpa perubahan.
 
 Kolom "Mencakup" di bukti testing kini memasangkan setiap AC ke user story terdekat sebelumnya, sehingga judul seperti *"US-CAT-02 AC1, AC2, AC3 dan US-CAT-03 AC1"* tercatat benar (sebelumnya semua AC tercatat untuk kedua user story). Bukti lengkap: [`docs/testing/README.md`](../testing/README.md).
 

@@ -813,7 +813,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **URL:** `/models`. **Template:** TPL-01. **Peran:** semua.
 - **Kolom:** manufacturer, nama, tinggi (U), full-depth, daya maksimum, jumlah port, jumlah device.
 - **Filter:** manufacturer.
-- **Aksi Admin:** "Tambah model" (HAL-23); *(Should)* per baris di menu titik tiga: "Duplikat model".
+- **Aksi Admin:** "Tambah model" (HAL-23); per baris di menu titik tiga: *(Should)* "Duplikat model" dan Hapus (MOD-06), sama seperti HAL-20 dan HAL-21.
 - **Cari:** nama model atau manufacturer, per kata ("dell r650" menemukan Dell PowerEdge R650).
 - **Kosong:** *"Belum ada model tercatat."*; hasil cari kosong *"Tidak ada model yang cocok."*
 - **Referensi:** US-CAT-02, US-CAT-03.
@@ -1047,4 +1047,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.6 | 10 Nov 2026 | Mengikuti PRD v0.7: KOM-36 menelusuri dampak daya dan data secara berantai dengan keterangan "lewat [device]" dan label jalur cadangan untuk kedua kelompok; checkbox Uplink di port template (KOM-39) dan MOD-11; keterangan "uplink" di tabel port HAL-10. |
 | 0.7 | 3 Des 2026 | Keputusan PR 3: kolom aksi HAL-27 memuat aksi bermakna (Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password) selain Buat, Ubah, Hapus. |
 | 0.8 | 3 Des 2026 | Keputusan PR 4: angka contoh MOD-02 dan MOD-06 memakai semua device di room (31 device); teks pesan MOD-01 s.d. MOD-03, MOD-06 (hapus lokasi ditolak), dan "Buang perubahan?"; ringkasan KOM-32 boleh pecahan U (BR-04 per sisi). |
-| 0.9 | 3 Des 2026 | Keputusan PR 5: teks MOD-04, MOD-05, HAL-20 s.d. HAL-24, KOM-39 (termasuk tata letak HP), dan MOD-06 katalog; tinggi dan full-depth model terkunci bila dipakai device (PRD US-CAT-02 AC6); "Buang perubahan?" juga untuk form halaman penuh. |
+| 0.9 | 3 Des 2026 | Keputusan PR 5: teks MOD-04, MOD-05, HAL-20 s.d. HAL-24, KOM-39 (termasuk tata letak HP), dan MOD-06 katalog; tinggi dan full-depth model terkunci bila dipakai device (PRD US-CAT-02 AC6); "Buang perubahan?" juga untuk form halaman penuh; Hapus di menu baris HAL-22 (diminta tim saat meninjau preview). |
