@@ -11,7 +11,7 @@ import { ANDI, login, PASSWORD, SARI } from "./helpers";
 import { jeda } from "./pace";
 
 /**
- * E2E device (HAL-08, HAL-09, HAL-10, KOM-33, MOD-06; US-DEV-01 s.d. US-DEV-05, US-RAK-03 AC2).
+ * E2E device (HAL-08, HAL-09, HAL-10, KOM-32, KOM-33, MOD-06; US-DEV-01 s.d. US-DEV-05, US-RAK-03 AC2).
  * Setiap tes memakai rack uji sendiri; nama data uji memuat nama proyek dan nomor worker
  * Playwright, dan setiap worker hanya membersihkan datanya sendiri. Device seed (34 device)
  * hanya dibaca. `jeda()` memperlambat langkah penting saat `pnpm test:evidence`.
@@ -64,6 +64,12 @@ async function openPorts(page: Page) {
   else await page.getByRole("button", { name: /Port & cable/ }).click();
 }
 
+/** Di HP elevation di form tersembunyi sampai "Lihat isi rack" diketuk; di desktop selalu tampil. */
+async function openRackPreview(page: Page) {
+  const toggle = page.getByRole("button", { name: "Lihat isi rack" });
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 async function openDeviceMenu(page: Page, name: string, item: string) {
   await page.getByRole("button", { name: `Aksi lain untuk ${name}` }).click();
   await page.getByRole("menuitem", { name: item }).click();
@@ -99,7 +105,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
 
     await test.step("KOM-33: R750 2U di U11-U12 kosong; estimasi daya sebelum → sesudah", async () => {
       await fillIdentity(page, name, /^Dell PowerEdge R750/, "Server");
-      await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "free");
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-state", "free");
       await expect(page.getByTestId("power-preview")).toHaveText(
         "Estimasi daya rack: 800 W → 1.900 W (tanpa kapasitas daya)",
       );
@@ -109,16 +115,37 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
     await test.step("AC2, AC7: U10 bertabrakan dengan device di U10 (pratinjau merah, simpan ditolak)", async () => {
       await pick(page, "Posisi U", "U10");
       const message = `Posisi U10-U11 bertabrakan dengan ${occupant.name}. Pilih posisi lain.`;
-      await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "problem");
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-state", "problem");
       await expect(page.getByTestId("placement-problem")).toHaveText(message);
       await save(page);
       await expect(page.locator("#device-position-error")).toHaveText(message);
       await expect(page).toHaveURL(/\/devices\/new/);
     });
 
-    await test.step("Kembali ke U11, simpan: asset tag terbentuk dan port tersalin dari model", async () => {
-      await pick(page, "Posisi U", "U11");
-      await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "free");
+    await test.step("KOM-32 di form: klik slot belakang mengisi sisi dan posisi; full-depth disorot di kedua sisi (BR-03)", async () => {
+      await openRackPreview(page);
+      await page.getByRole("button", { name: "Pilih U20 sisi belakang" }).click();
+      await expect(page.getByRole("radio", { name: "Belakang" })).toBeChecked();
+      await expect(page.getByRole("combobox", { name: "Posisi U" })).toContainText("U20");
+      await expect(page.getByText("Sisi panel depan", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Device full-depth memakai kedua sisi rack; pilih arah panel depannya."),
+      ).toBeVisible();
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-face", "rear");
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-state", "free");
+      await expect(page.getByTestId("elevation-target-other")).toHaveAttribute(
+        "data-face",
+        "front",
+      );
+      await expect(page.getByTestId("rack-preview")).toContainText(occupant.name);
+      await jeda(page);
+    });
+
+    await test.step("Klik slot U11 depan, simpan: asset tag terbentuk dan port tersalin dari model", async () => {
+      await page.getByRole("button", { name: "Pilih U11 sisi depan" }).click();
+      await expect(page.getByRole("radio", { name: "Depan" })).toBeChecked();
+      await expect(page.getByRole("combobox", { name: "Posisi U" })).toContainText("U11");
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-state", "free");
       await save(page);
       await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -200,7 +227,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
       await expect(page.getByRole("combobox", { name: "Rack (opsional)" })).toContainText(
         "Tanpa rack (berdiri di lantai room)",
       );
-      await expect(page.getByTestId("rack-mini")).toHaveCount(0);
+      await expect(page.getByTestId("rack-preview")).toHaveCount(0);
       await save(page);
       await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(visible(page.getByText(/tanpa rack/i))).toBeVisible();
@@ -235,7 +262,7 @@ test.describe("US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (A
 
     await test.step("AC9: U10-U11 → U11-U12 (beririsan dengan posisi lamanya) diterima", async () => {
       await pick(page, "Posisi U", "U11");
-      await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "free");
+      await expect(page.getByTestId("elevation-target")).toHaveAttribute("data-state", "free");
       await save(page);
       await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(visible(page.getByText("U11-U12"))).toBeVisible();
