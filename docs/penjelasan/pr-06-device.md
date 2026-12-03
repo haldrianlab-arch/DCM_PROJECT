@@ -20,11 +20,11 @@ Dua area rawan PRD §11 ada di PR ini: **R1 validasi posisi rack** dan **R3 stat
 |---|---|---|
 | **Daftar device** (HAL-08) | Nama, asset tag, device function, model, lokasi singkat, status, akhir garansi dengan penanda; cari nama/asset tag/serial; filter status (termasuk Maintenance), device function, room, rack (termasuk "Tanpa rack"), garansi; 25 baris per halaman | US-DEV-04 AC2 |
 | **Form device** (HAL-09) | Halaman penuh: Identitas, Penempatan (hanya bila Aktif), Pembelian & garansi; tambah dan ubah; isian awal dari slot elevation | US-DEV-01, US-DEV-02 |
-| **Pratinjau posisi** (KOM-33 mode pratinjau) | Rack mini di samping form: slot sasaran biru bila bebas, merah bila bertabrakan, beserta kalimat alasan; estimasi daya sebelum → sesudah dan peringatan kapasitas | US-DEV-02, US-RAK-03 AC2 |
-| **Detail device** (HAL-10) | Desktop: tab Ringkasan (lokasi + rack mini, identitas, pembelian & garansi) dan Port & cable. HP: kartu lokasi besar (KOM-43) lalu blok buka-tutup | US-DEV-04 AC1 (sebagian) |
+| **Pratinjau posisi** (KOM-33 mode pratinjau) | Elevation rack dua sisi ukuran penuh di kolom kanan form, tetap terlihat saat digulir (HP: tombol "Lihat isi rack"). Klik slot kosong mengisi sisi dan posisi; slot sasaran biru bila bebas, bergaris merah bila bertabrakan, beserta kalimat alasan; estimasi daya sebelum → sesudah dan peringatan kapasitas | US-DEV-02, US-RAK-03 AC2 |
+| **Detail device** (HAL-10) | Desktop: tab Ringkasan (lokasi + elevation dua sisi ukuran ringkas, identitas, pembelian & garansi) dan Port & cable. HP: kartu lokasi besar (KOM-43) lalu blok buka-tutup | US-DEV-04 AC1 (sebagian) |
 | **Pindah status** (MOD-06) | Menu Pindah ke stok dan Pensiunkan, atau lewat form; dialog menyebut dampak nyata; ditolak bila ada WO Dikerjakan | US-DEV-03 |
 | **Hapus device** (MOD-06) | Konfirmasi dengan jumlah port, cable, dan maintenance plan yang ikut terhapus; varian informasi bila sudah punya riwayat WO | US-DEV-05 |
-| **Komponen dasar baru** | Tab (KOM-20), isian tanggal (KOM-07), penanda garansi, rack mini, kartu lokasi | Dipakai PR berikutnya |
+| **Komponen dasar baru** | Tab (KOM-20), isian tanggal (KOM-07), penanda garansi, kartu lokasi; elevation rack (KOM-32) kini punya mode pratinjau dan ringkas | Dipakai PR berikutnya |
 | **Data demo device** | 34 device dengan 657 port (PRD Lampiran A); RK-A01 = 4.300 / 5.000 W | NFR-08 |
 
 Paket baru: `date-fns` dan `@date-fns/tz` (sudah disebut tech.md §2), untuk tanggal WIB dan penambahan bulan. Alasannya: aturan akhir bulan dan zona waktu mudah salah bila ditulis sendiri, dan fungsi yang sama nanti dipakai cron di PR 11.
@@ -71,9 +71,25 @@ Aturannya sama di browser (pratinjau) dan di server (penentu akhir), memakai sat
 
 **Kenapa dicek dua kali?** Pratinjau di browser memberi tahu Admin sebelum menekan Simpan. Tetapi dua Admin bisa mengisi slot yang sama bersamaan, jadi server mengunci baris rack (`FOR UPDATE`) lalu memeriksa ulang. Admin kedua yang menyimpan mendapat pesan tabrakan, bukan dua device di slot yang sama. Server juga membaca model dengan `FOR SHARE`, agar tinggi model tidak bisa diubah (PR 5) di tengah pembuatan device.
 
+### Pratinjau posisi di form: elevation dua sisi (keputusan P5-P7)
+
+Begitu rack dipilih, kolom kanan form menampilkan **elevation rack yang sama dengan halaman rack**: kolom Depan dan Belakang, nomor U, nama device di setiap blok. Admin melihat isi rack sebelum memilih posisi, dan cukup **mengklik slot kosong** untuk mengisi sisi dan posisi U. Panelnya tetap terlihat saat form digulir.
+
+Slot yang akan ditempati disorot persis seperti hasil akhirnya nanti:
+
+| Keadaan | Tampilan |
+|---|---|
+| Device half-depth, slot bebas | Kotak biru di sisi yang dipilih saja |
+| Device full-depth, slot bebas | Kotak biru di **kedua** sisi: sisi panel depan berisi nama device, sisi lain berarsir |
+| Bertabrakan atau melebihi rack | Hanya garis merah, tanpa isi, agar device penyebabnya tetap terbaca di dalamnya; kalimat alasan di atas elevation |
+
+**Apa gunanya memilih sisi untuk device full-depth?** Device full-depth memang memakai kedua sisi rack, jadi untuk tabrakan sisi tidak berpengaruh (BR-03). Sisi yang dipilih menyatakan **arah panel depan** device. Server biasanya menghadap depan, sedangkan switch sering dipasang terbalik menghadap belakang agar port-nya dekat dengan cable. Elevation menggambar sisi panel depan sebagai blok biasa dan sisi lain berarsir. Karena itu, untuk model full-depth, kolom ini berlabel *"Sisi panel depan"* dengan keterangan *"Device full-depth memakai kedua sisi rack; pilih arah panel depannya."*
+
+Di detail device, elevation yang sama tampil **ringkas**: kedua sisi, slot 12 px, nomor U setiap 5 U, dan device yang dibahas bergaris tepi biru.
+
 ### Estimasi daya (US-RAK-03 AC2)
 
-Di bawah rack mini tampil *"Estimasi daya rack: 4.300 W → 5.100 W"*. Bila melebihi kapasitas rack, muncul peringatan **amber** (bukan merah) dan tombol Simpan tetap aktif: kapasitas daya hanya peringatan, karena estimasi memakai daya maksimum model, bukan pemakaian nyata.
+Di atas elevation tampil *"Estimasi daya rack: 4.300 W → 5.100 W"*. Bila melebihi kapasitas rack, muncul peringatan **amber** (bukan merah) dan tombol Simpan tetap aktif: kapasitas daya hanya peringatan, karena estimasi memakai daya maksimum model, bukan pemakaian nyata.
 
 ### Status dan dampaknya (US-DEV-03, area rawan R3)
 
@@ -118,7 +134,7 @@ Seed membuat 34 device sekaligus (sekitar 9 detik). RK-A01 berisi 6 device di sl
 
 ## 4. Keputusan yang diambil dan alasannya
 
-Empat pertanyaan dibahas dengan pilihan ganda di plan mode, semuanya memilih rekomendasi, lalu dicatat di PRD v0.11, design.md v0.10, tech.md v0.8, dan devlog.
+Empat pertanyaan (P1-P4) dibahas dengan pilihan ganda di plan mode, dan tiga lagi (P5-P7) saat tim meninjau preview; semuanya memilih rekomendasi, lalu dicatat di PRD v0.11, design.md v0.11, tech.md v0.8, dan devlog.
 
 | Keputusan | Alasan |
 |---|---|
@@ -127,6 +143,9 @@ Empat pertanyaan dibahas dengan pilihan ganda di plan mode, semuanya memilih rek
 | Hapus device juga menghapus maintenance plan-nya (P3) | Plan tanpa riwayat WO boleh dihapus permanen (BR-14), dan device yang salah input berarti plan-nya juga salah. Jumlahnya disebut di dialog. PRD US-DEV-05 AC1 diperbarui. |
 | Seed mengikuti PRD, wireframe 02 disamakan dengan seed (P4) | PRD prioritas pertama. Dosen yang membandingkan wireframe dan aplikasi kini melihat angka yang sama. |
 | Pratinjau posisi dihitung di browser dengan fungsi yang sama dengan server | Admin langsung melihat tabrakan tanpa menunggu server; data rack kecil (20 rack, 500 device). Server tetap memeriksa ulang. |
+| Sisi tetap dipilih untuk full-depth, berlabel "Sisi panel depan" (P5, tinjauan preview) | Sesuai PRD Lampiran C dan KOM-32: sisi menyatakan arah panel depan. Menyembunyikannya akan menghilangkan data switch yang dipasang terbalik. |
+| Pratinjau memakai elevation besar dua sisi yang bisa diklik (P6, tinjauan preview) | Tim menilai rack mini satu sisi terlalu kecil dan tidak menampilkan device di sisi lain. Kini Admin melihat isi rack saat memilih posisi, memakai ruang kosong di kanan form. |
+| Detail device memakai elevation dua sisi ukuran ringkas (P7, tinjauan preview) | Letak device dan kedua sisi terlihat tanpa membuat tab Ringkasan didominasi rack 42U. |
 | Status Stok, Aktif, Pensiun boleh saling berpindah | PRD tidak membatasi; Pensiun → Aktif berguna untuk device yang dipasang ulang. |
 | Model 0U boleh di rack tanpa sisi dan posisi | PDU vertikal tercatat di rack-nya dan tampil di "Terpasang 0U". |
 | Seed device sekaligus, bukan satu per satu | Seed satu per satu butuh lebih dari 30 detik karena latensi ke database; sekaligus sekitar 9 detik. |
@@ -152,7 +171,7 @@ Empat pertanyaan dibahas dengan pilihan ganda di plan mode, semuanya memilih rek
 
 | Jenis | Alat | Jumlah baru di PR 6 | Yang dibuktikan |
 |---|---|---|---|
-| Unit | Vitest | 71 tes (total 523) | Posisi rack (setiap AC US-DEV-02, batas U1 dan U tertinggi, irisan atas dan bawah, half/full-depth, pindah ke posisi yang beririsan dengan posisi lama), tanggal WIB dan akhir bulan, garansi 30/31 hari, penempatan per status (BR-05), penolakan karena WO Dikerjakan, kalimat pesan, skema form, lokasi singkat |
+| Unit | Vitest | 73 tes (total 524) | Posisi rack (setiap AC US-DEV-02, batas U1 dan U tertinggi, irisan atas dan bawah, half/full-depth, pindah ke posisi yang beririsan dengan posisi lama), tanggal WIB dan akhir bulan, garansi 30/31 hari, penempatan per status (BR-05), penolakan karena WO Dikerjakan, kalimat pesan, skema form, lokasi singkat |
 | Integrasi | Vitest + database Neon | 48 tes (total 162) | Keempat action device: Admin berhasil dengan audit; Teknisi dan Viewer ditolak; port tersalin; asset tag berurutan tanpa lompatan; nama dan serial ganda; tabrakan dan batas rack di server; rack di room lain; dampak lengkap pindah ke Stok/Pensiun (cable, plan, WO, BR-09); ditolak bila WO Dikerjakan; hapus beserta plan dan ditolak dengan riwayat WO; query daftar, filter, dan detail; seed 34 device dan angka RK-A01 |
 | E2E | Playwright (desktop + HP 375 px) | 8 skenario (16 run: desktop dan HP) | Tambah dari slot elevation dengan pratinjau tabrakan, kapasitas daya dan device 0U/tanpa rack, ubah dan pindah ke Stok, pensiunkan, hapus dan hapus ditolak, daftar dengan cari dan filter untuk Viewer, "Buang perubahan?", elevation RK-A01 data demo |
 
@@ -170,7 +189,7 @@ Video E2E skenario baru (`us-dev-...`, `hal-08-...`, desktop dan HP) dengan jeda
 | Nomor asset tag | `src/server/counters.ts` (`nextAssetTag`, `nextAssetTags`) |
 | Query halaman | `src/server/queries/devices.ts` |
 | Halaman | `src/app/(app)/devices/` (daftar, `new`, `[id]`, `[id]/edit`) |
-| Komponen device | `src/components/sirama/device-form.tsx`, `device-actions.tsx`, `device-port-table.tsx`, `rack-mini.tsx`, `location-card.tsx`, `warranty-badge.tsx` |
+| Komponen device | `src/components/sirama/device-form.tsx`, `device-actions.tsx`, `device-port-table.tsx`, `rack-elevation.tsx` (mode pratinjau dan ringkas), `location-card.tsx`, `warranty-badge.tsx` |
 | Komponen dasar | `src/components/ui/tabs.tsx`, `date-input.tsx` |
 | Seed | `db/seed/devices.ts` |
 | Tes | `tests/unit/` (rack-placement, device-rules, device-messages, device-schemas, dates), `tests/integration/device-actions.test.ts`, `device-queries.test.ts`, `seed.test.ts`, `tests/e2e/devices.spec.ts`, `tests/e2e/fixtures/devices.ts`, `tests/e2e/rack-detail.spec.ts` |
@@ -183,9 +202,10 @@ Video E2E skenario baru (`us-dev-...`, `hal-08-...`, desktop dan HP) dengan jeda
 2. **Domain**: posisi rack, tanggal WIB, aturan status, pesan, skema; unit test.
 3. **Server**: action dan query device, dampak pindah status; tes integrasi.
 4. **Seed** 34 device sekaligus; angka RK-A01 dicocokkan dengan PRD.
-5. **Komponen** tab, isian tanggal, rack mini, kartu lokasi, lalu halaman HAL-08 s.d. HAL-10.
+5. **Komponen** tab, isian tanggal, kartu lokasi, lalu halaman HAL-08 s.d. HAL-10.
 6. **E2E** device dan pembaruan tes elevation ke data demo; tangkapan layar desktop dan HP sebelum commit.
 7. **Dokumen**: PRD v0.11, design.md v0.10, tech.md v0.8, wireframe 02, penjelasan ini, bukti testing.
+8. **Tinjauan preview** oleh tim: rack mini dinilai terlalu kecil dan satu sisi, dan arti sisi untuk full-depth belum jelas. Diputuskan P5-P7 (lihat §4); elevation dua sisi di form dan detail, design.md v0.11, tes dan bukti testing dijalankan ulang.
 
 ---
 
@@ -193,7 +213,7 @@ Video E2E skenario baru (`us-dev-...`, `hal-08-...`, desktop dan HP) dengan jeda
 
 1. Buka preview, login sebagai Andi (Admin). Database preview disalin dari produksi, yang belum punya device sampai produksi di-seed ulang setelah merge; di lokal (`pnpm db:seed`) ada 34 device.
 2. **Inventaris → Lokasi** → buka sebuah rack → klik "+ Pasang di sini" di slot kosong. Form terbuka dengan room, rack, sisi, dan posisi terisi.
-3. Pilih model **Dell PowerEdge R750** (2U) dan device function **Server**. Ganti posisi ke U yang tepat di bawah device lain: rack mini menandai merah dan menyebut device yang bertabrakan. Ganti posisi lagi sampai biru, lalu simpan.
+3. Pilih model **Dell PowerEdge R750** (2U, full-depth) dan device function **Server**. Kolom sisi berubah menjadi "Sisi panel depan", dan elevation di kanan menyorot slot di kedua sisi. Klik slot tepat di bawah device lain: sorotan bergaris merah dan pesan menyebut device yang bertabrakan. Klik slot kosong lain sampai biru, lalu simpan.
 4. Di detail device, buka tab **Port & cable**: port tersalin dari model.
 5. **Ubah** → model tampil sebagai teks tetap; asset tag tidak bisa diubah. Ganti status ke **Stok** lalu simpan: dialog menyebut penempatan yang dikosongkan.
 6. Menu titik tiga → **Hapus**: dialog menyebut jumlah port yang ikut terhapus.
@@ -213,5 +233,7 @@ Video E2E skenario baru (`us-dev-...`, `hal-08-...`, desktop dan HP) dengan jeda
 **Kenapa asset tag tidak bisa diubah?** Asset tag tertempel di label fisik perangkat (QR di PR 12). Bila bisa diubah, label di lapangan tidak lagi cocok dengan data. Server bahkan tidak menerima kolom asset tag pada aksi ubah.
 
 **Bagaimana nomor asset tag tidak melompat bila penyimpanan gagal?** Nomor diambil dari tabel counter di dalam transaksi yang sama dengan penyimpanan device. Bila penyimpanan gagal, transaksi dibatalkan dan penambahan counter ikut dibatalkan, jadi nomor yang sama dipakai lagi oleh penyimpanan berikutnya.
+
+**Kalau device full-depth memakai kedua sisi, kenapa sisinya tetap dipilih?** Sisi menyatakan arah panel depan device. Untuk tabrakan, full-depth selalu dihitung di kedua sisi; sisi hanya menentukan sisi mana yang digambar sebagai muka device dan sisi mana yang berarsir. Ini berguna untuk perangkat yang dipasang terbalik, misalnya switch yang menghadap belakang.
 
 **Kenapa full-depth dan half-depth dibedakan?** Rack punya dua sisi. Switch yang dangkal bisa dipasang di belakang U42 sementara patch panel dangkal di depan U42. Server yang dalam memenuhi kedalaman rack, jadi tidak ada device lain yang bisa masuk di U yang sama, dari sisi mana pun.

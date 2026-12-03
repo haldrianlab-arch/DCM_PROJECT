@@ -18,7 +18,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Server: `server/devices.ts` (`insertDeviceWithPorts`, `leaveService`, kunci rack `FOR UPDATE` berurutan id, model `FOR SHARE`), empat action device dengan audit, `server/queries/devices.ts`, `nextAssetTags`.
 - UI: HAL-08 daftar, HAL-09 form dengan pratinjau posisi dan daya (KOM-33), HAL-10 detail (tab Ringkasan dan Port & cable; KOM-43 di HP), MOD-06 pindah status dan hapus; komponen Tab (KOM-20) dan isian tanggal (KOM-07).
 - Seed 34 device dan 657 port sekaligus; RK-A01 = 4.300 / 5.000 W (86%), 5,5U; `dev` sudah di-seed ulang.
-- Tes: 71 unit (total 523), 48 integrasi (total 162), 8 skenario E2E baru (desktop + HP); `rack-detail.spec.ts` kini memakai RK-A01 hasil seed.
+- Tes: 73 unit (total 524), 48 integrasi (total 162), 8 skenario E2E baru (desktop + HP); `rack-detail.spec.ts` kini memakai RK-A01 hasil seed.
 - Dokumen: PRD v0.11, design.md v0.10, tech.md v0.8, wireframe 02 disamakan dengan seed, `docs/penjelasan/pr-06-device.md`, `CLAUDE.md`.
 
 **Keputusan**
@@ -35,6 +35,10 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Rack uji E2E di Gedung A merusak hitungan 4 rack di tes lokasi; tes device memakai site, room, dan rack uji sendiri.
 - `pnpm test:evidence` pertama: satu tes E2E simpan device flaky (toast tidak muncul dalam 5 detik saat banyak worker berjalan); tes kini menunggu toast sampai 20 detik setelah Simpan.
 - Tangkapan layar sebelum commit: penanda garansi di daftar terpotong, dan nama device di kolom pertama tabel HP terpotong di setiap tanda hubung; keduanya diperbaiki.
+
+**Setelah tinjauan preview (sebelum merge)**
+- Tim menilai pratinjau posisi di form terlalu kecil dan hanya satu sisi, dan mempertanyakan arti sisi untuk model full-depth. Keputusan P5-P8 (semuanya rekomendasi, `plans/06-device.md`): sisi tetap dipilih untuk full-depth dengan label "Sisi panel depan"; form memakai elevation dua sisi ukuran penuh di kolom kanan yang bisa diklik (HP: "Lihat isi rack"); detail device memakai elevation dua sisi ringkas; dikerjakan di PR 6.
+- design.md v0.11 (KOM-33, HAL-09, HAL-10); `rack-mini.tsx` dihapus; tes dan bukti testing dijalankan ulang.
 
 **Berikutnya**
 - Tinjau preview, merge, lalu seed produksi (menunggu persetujuan tim; seed mengosongkan semua tabel produksi).

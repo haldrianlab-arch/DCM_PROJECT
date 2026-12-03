@@ -7,7 +7,7 @@ Playbook menghasilkan satu file `spec.md` yang menggabungkan kebutuhan dan desai
 | File | Menjawab | Status | Dipakai untuk |
 |---|---|---|---|
 | [`PRD.md`](PRD.md) | **Apa** yang dibangun dan bagaimana tahu sudah benar | v0.11 | Bab I, analisis kebutuhan, test case blackbox |
-| [`design.md`](design.md) | **Bagaimana user mengalaminya** | v0.10 | Mockup Claude Design, build tampilan, manual book |
+| [`design.md`](design.md) | **Bagaimana user mengalaminya** | v0.11 | Mockup Claude Design, build tampilan, manual book |
 | [`design-system/`](design-system/) | **Token visual dan aturan komponen** | Salinan dari Claude Design | Mockup (dipilih sebagai design system), build (sumber token CSS) |
 | [`tech.md`](tech.md) | **Bagaimana dibangun** | v0.8 (diperbarui selama Build) | Architecture & topology diagram, plan mode |
 

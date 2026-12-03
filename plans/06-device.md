@@ -142,6 +142,17 @@ Jumlah: 28 di rack, 3 tanpa rack, 3 tanpa penempatan = 34 (Lampiran A). Device f
   8. Form device yang diubah lalu Batal memunculkan "Buang perubahan?".
 - **E2E lama diperbarui:** `rack-detail.spec.ts` kini memakai RK-A01 hasil seed (5,5U, 4.300 / 5.000 W 86%) dan rack uji untuk skenario lain; `fixtures/rack-devices.ts` tetap untuk device uji yang disisipkan langsung.
 
+## Tinjauan preview (4 Des 2026, sebelum merge)
+
+Tim meninjau preview dan menilai pratinjau posisi kurang: rack mini hanya satu sisi, slot 6 px tanpa nomor U selain U42 dan U1, dan arti sisi untuk model full-depth tidak jelas. Device di sisi lain (misalnya switch half-depth di belakang) tidak terlihat walau menjadi penyebab tabrakan. Empat pertanyaan dibahas dengan pilihan ganda; jawaban **P5 = A, P6 = A, P7 = A, P8 = A**.
+
+- **P5. Sisi untuk model full-depth:** tetap dipilih (PRD Lampiran C, KOM-32: sisi = arah panel depan), berlabel *"Sisi panel depan"* dengan keterangan *"Device full-depth memakai kedua sisi rack; pilih arah panel depannya."* Half-depth: *"Sisi"*, *"Device half-depth hanya memakai sisi ini."* Pilihan lain (disembunyikan, otomatis Depan) ditolak karena mengubah PRD dan menghilangkan data device yang dipasang terbalik.
+- **P6. Pratinjau di form:** elevation KOM-32 ukuran penuh dua sisi di kolom kanan form, sticky; klik slot kosong mengisi sisi dan posisi; full-depth disorot di kedua sisi; tabrakan hanya bergaris merah agar device penyebabnya terbaca. HP: di bawah kolom posisi, dibuka tombol "Lihat isi rack".
+- **P7. Detail device:** elevation dua sisi ukuran ringkas (slot 12 px, nomor U setiap 5 U), device yang dibahas bergaris tepi `air`.
+- **P8.** Dikerjakan di PR 6 sebelum merge.
+
+Berkas: `rack-elevation.tsx` (mode `onSelectSlot`, `preview`, `highlightId`, `size="compact"`), `device-form.tsx` (tata letak dua kolom), `devices/[id]/page.tsx`, `device-messages.ts` (`faceFieldText`), query isi rack membawa asset tag, status, dan model; `rack-mini.tsx` dihapus. design.md v0.11 (KOM-33, HAL-09, HAL-10). Tes: unit `faceFieldText`, ekspektasi query, langkah E2E klik slot dan sorotan dua sisi di skenario tambah device.
+
 ## Dokumen yang diperbarui
 
 - `specs/PRD.md` v0.11 (bila P3 = A: catatan maintenance plan di US-DEV-05 AC1).
