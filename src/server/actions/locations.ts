@@ -12,7 +12,6 @@
  * Kesalahan user dikembalikan sebagai `{ ok: false, ... }`, bukan dilempar.
  */
 import { and, count, eq, ne } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 
 import {
@@ -33,11 +32,12 @@ import {
   updateSiteSchema,
 } from "@/domain/schemas/locations";
 import { writeAudit } from "@/server/audit";
-import { authorize, type AppUser } from "@/server/authz";
+import type { AppUser } from "@/server/authz";
 import { getDb, type Tx } from "@/server/db/client";
-import { PG_FOREIGN_KEY_VIOLATION, PG_UNIQUE_VIOLATION, pgError } from "@/server/db/errors";
+import { PG_FOREIGN_KEY_VIOLATION, pgError } from "@/server/db/errors";
 import { devices, models, racks, rooms, sites } from "@/server/db/schema";
-import { fail, ok, validationFailure, type ActionFailure, type ActionResult } from "./result";
+import { adminMutation, duplicate, onDuplicate, type RevalidateTarget } from "./mutation";
+import { fail, ok, type ActionFailure, type ActionResult } from "./result";
 
 type Created = ActionResult<{ id: string }>;
 type Done = ActionResult<undefined>;
@@ -49,45 +49,19 @@ const NOT_FOUND = {
   rack: "Rack tidak ditemukan. Muat ulang halaman.",
 } satisfies Record<LocationKind, string>;
 
-/**
- * Langkah 1-3 dan 6 bersama: hak akses, validasi, `run` di dalam satu transaksi, lalu
- * segarkan halaman. `onConstraint` mengubah pelanggaran constraint database (terjadi bila dua
- * Admin menyimpan bersamaan) menjadi pesan yang sama dengan pemeriksaan di `run`.
- */
-async function adminMutation<S extends z.ZodType, T>(
+const LOCATION_PAGES = [
+  "/locations",
+  ["/racks/[id]", "page"],
+] as const satisfies readonly RevalidateTarget[];
+
+/** Kerangka bersama (mutation.ts) dengan halaman lokasi sebagai halaman yang disegarkan. */
+function locationMutation<S extends z.ZodType, T>(
   schema: S,
   input: unknown,
   run: (tx: Tx, data: z.output<S>, user: AppUser) => Promise<ActionResult<T>>,
   onConstraint: (error: unknown, data: z.output<S>) => Promise<ActionFailure | null>,
 ): Promise<ActionResult<T>> {
-  const auth = await authorize("admin");
-  if (!auth.ok) return fail(auth.code, auth.message);
-
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) return validationFailure(parsed.error);
-
-  try {
-    const result = await getDb().transaction((tx) => run(tx, parsed.data, auth.user));
-    if (result.ok) {
-      revalidatePath("/locations");
-      revalidatePath("/racks/[id]", "page");
-    }
-    return result;
-  } catch (error) {
-    const mapped = await onConstraint(error, parsed.data);
-    if (mapped) return mapped;
-    throw error;
-  }
-}
-
-function duplicate(message: string): ActionFailure {
-  return fail("conflict", message, { name: message });
-}
-
-/** Nama ganda yang lolos pemeriksaan karena balapan: pesan yang sama dengan pemeriksaan. */
-function onDuplicate<D>(message: (data: D) => Promise<string>) {
-  return async (error: unknown, data: D) =>
-    pgError(error)?.code === PG_UNIQUE_VIOLATION ? duplicate(await message(data)) : null;
+  return adminMutation({ schema, input, revalidate: LOCATION_PAGES, run, onConstraint });
 }
 
 /** Isi yang ditambahkan bersamaan saat menghapus: pesan penolakan dengan jumlah terbaru. */
@@ -148,7 +122,7 @@ async function siteNameTaken(tx: Tx, name: string, exceptId?: string) {
 }
 
 export async function createSite(input: unknown): Promise<Created> {
-  return adminMutation(
+  return locationMutation(
     siteSchema,
     input,
     async (tx, data, user) => {
@@ -169,7 +143,7 @@ export async function createSite(input: unknown): Promise<Created> {
 }
 
 export async function updateSite(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     updateSiteSchema,
     input,
     async (tx, data, user) => {
@@ -199,7 +173,7 @@ export async function updateSite(input: unknown): Promise<Done> {
 }
 
 export async function deleteSite(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     deleteLocationSchema,
     input,
     async (tx, data, user) => {
@@ -244,7 +218,7 @@ const roomDuplicateMessage = async (data: { siteId: string }) =>
   duplicateNameMessage("room", await siteName(getDb(), data.siteId));
 
 export async function createRoom(input: unknown): Promise<Created> {
-  return adminMutation(
+  return locationMutation(
     roomSchema,
     input,
     async (tx, data, user) => {
@@ -277,7 +251,7 @@ export async function createRoom(input: unknown): Promise<Created> {
  * posisi rack dan device tidak tersentuh.
  */
 export async function updateRoom(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     updateRoomSchema,
     input,
     async (tx, data, user) => {
@@ -309,7 +283,7 @@ export async function updateRoom(input: unknown): Promise<Done> {
 }
 
 export async function deleteRoom(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     deleteLocationSchema,
     input,
     async (tx, data, user) => {
@@ -354,7 +328,7 @@ const rackDuplicateMessage = async (data: { roomId: string }) =>
   duplicateNameMessage("rack", await roomName(getDb(), data.roomId));
 
 export async function createRack(input: unknown): Promise<Created> {
-  return adminMutation(
+  return locationMutation(
     rackSchema,
     input,
     async (tx, data, user) => {
@@ -396,7 +370,7 @@ export async function createRack(input: unknown): Promise<Created> {
  *   (keputusan PR 4).
  */
 export async function updateRack(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     updateRackSchema,
     input,
     async (tx, data, user) => {
@@ -473,7 +447,7 @@ export async function updateRack(input: unknown): Promise<Done> {
 }
 
 export async function deleteRack(input: unknown): Promise<Done> {
-  return adminMutation(
+  return locationMutation(
     deleteLocationSchema,
     input,
     async (tx, data, user) => {

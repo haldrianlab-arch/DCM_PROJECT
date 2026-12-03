@@ -1,6 +1,6 @@
 /**
  * `pnpm db:seed`: kembalikan database ke data demo (tech.md §11, NFR-08).
- * PR 3: akun demo + lokasi (site, room, rack). PR berikutnya menambah katalog, device,
+ * PR 3: akun demo + lokasi (site, room, rack). PR 5: katalog. PR berikutnya menambah device,
  * cable, dan maintenance.
  *
  * PERINGATAN: mengosongkan SEMUA tabel terlebih dahulu. Pastikan DATABASE_URL menunjuk
@@ -24,7 +24,9 @@ async function main() {
     const summary = await resetDemoData(db, password);
     console.log(
       `Seed selesai: ${summary.users} akun demo (${DEMO_USERS.map((u) => u.email).join(", ")}), ` +
-        `${summary.sites} site, ${summary.rooms} room, ${summary.racks} rack.`,
+        `${summary.sites} site, ${summary.rooms} room, ${summary.racks} rack, ` +
+        `${summary.manufacturers} manufacturer, ${summary.deviceFunctions} device function, ` +
+        `${summary.models} model.`,
     );
   } finally {
     await db.$client.end();

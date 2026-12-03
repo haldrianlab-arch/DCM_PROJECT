@@ -12,6 +12,7 @@ import {
 } from "react-hook-form";
 
 import { FormDialog } from "@/components/sirama/form-dialog";
+import { errorProps, useActionSubmit } from "@/components/sirama/use-action-submit";
 import { Combobox } from "@/components/ui/combobox";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,6 @@ import {
   roomSchema,
   siteSchema,
 } from "@/domain/schemas/locations";
-import type { ActionResult } from "@/server/actions/result";
 import {
   createRack,
   createRoom,
@@ -61,38 +61,13 @@ export type RackTarget = {
 
 type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
-/** Kirim isi form ke server action, lalu tampilkan pesan error di kolomnya. */
+/** Kolom yang dikenali form: pesan server untuk kolom lain tampil di tingkat form. */
 function useSubmit<T extends FieldValues>(
   form: Pick<UseFormReturn<T>, "setError">,
   fields: readonly Path<T>[],
 ) {
-  const [error, setError] = React.useState<string>();
-  const [pending, startTransition] = React.useTransition();
-
-  const run = <R,>(action: () => Promise<ActionResult<R>>, onSuccess: (data: R) => void) => {
-    setError(undefined);
-    startTransition(async () => {
-      const result = await action();
-      if (result.ok) {
-        onSuccess(result.data);
-        return;
-      }
-      let shown = false;
-      for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
-        if ((fields as readonly string[]).includes(field)) {
-          form.setError(field as Path<T>, { message }, { shouldFocus: !shown });
-          shown = true;
-        }
-      }
-      if (!shown) setError(result.message);
-    });
-  };
-
-  return { error, pending, run };
+  return useActionSubmit(form, (key) => (fields as readonly string[]).includes(key));
 }
-
-const errorProps = (id: string, message?: string) =>
-  message ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {};
 
 // ---------------------------------------------------------------------------
 // MOD-01 Site

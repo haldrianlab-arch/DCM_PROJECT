@@ -65,6 +65,8 @@ checks.push(
   run("E2E (Playwright)", "pnpm exec playwright test --reporter=list,html,json", {
     CI: "1",
     PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightJson,
+    // Jeda di langkah penting agar alur modal dan form mudah diikuti di video (tests/e2e/pace.ts).
+    E2E_JEDA: "1",
   }),
 );
 run("Seed ulang akun demo", "pnpm db:seed");
@@ -86,13 +88,32 @@ const STATUS = {
 };
 const label = (s) => STATUS[s] ?? s;
 
-/** "US-AUTH-01 AC1, HAL-30" dari judul tes, untuk kolom "Mencakup". */
+/**
+ * "US-AUTH-01 AC1, HAL-30" dari judul tes, untuk kolom "Mencakup". Setiap AC milik user story
+ * terdekat sebelumnya ("US-CAT-02 AC1, AC2 dan US-CAT-03 AC1"). User story yang berurutan tanpa
+ * AC di antaranya ("US-LOC-01 dan US-RAK-01 ... AC1") berbagi AC berikutnya. AC sebelum user
+ * story pertama milik kelompok pertama. AC yang sama tidak ditulis dua kali.
+ */
 function coverage(...titles) {
   const text = titles.join(" ");
+  const stories = new Map();
+  let group = [];
+  let lastWasStory = false;
+  const early = [];
+  for (const [token] of text.matchAll(/US-[A-Z]+-\d+|\bAC\d+\b/g)) {
+    if (token.startsWith("US-")) {
+      if (!lastWasStory) group = [];
+      group.push(token);
+      if (!stories.has(token)) stories.set(token, new Set(early));
+      lastWasStory = true;
+    } else {
+      if (group.length) for (const story of group) stories.get(story).add(token);
+      else early.push(token);
+      lastWasStory = false;
+    }
+  }
   const ids = new Set();
-  const story = text.match(/US-[A-Z]+-\d+/g) ?? [];
-  const ac = text.match(/\bAC\d+\b/g) ?? [];
-  for (const s of story) ids.add(ac.length ? `${s} ${ac.join(", ")}` : s);
+  for (const [story, acs] of stories) ids.add(acs.size ? `${story} ${[...acs].join(", ")}` : story);
   for (const id of text.match(/\b(?:HAL|KOM|MOD|BR|NFR)-\d+\b/g) ?? []) ids.add(id);
   return [...ids].join("; ") || "—";
 }

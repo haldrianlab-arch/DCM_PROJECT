@@ -22,8 +22,12 @@ import { RackSummaryLine } from "@/components/sirama/rack-summary";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { DataTable, TablePagination } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
+import { CatalogShowcase } from "./catalog-showcase";
 import { InteractiveShowcase } from "./interactive-showcase";
 
 // Kelas ditulis lengkap (bukan dirangkai) agar terdeteksi Tailwind.
@@ -192,6 +196,46 @@ export function ComponentShowcase() {
 
       <Section title="Modal, konfirmasi, menu, combobox, input angka, toast">
         <InteractiveShowcase />
+      </Section>
+
+      <Section title="Bar cari dan filter (KOM-18), tabel data (KOM-19), pemberitahuan">
+        <div className="flex flex-col gap-4">
+          <FilterBar
+            searchLabel="Cari model"
+            filters={[
+              {
+                key: "manufacturer",
+                label: "Manufacturer",
+                options: [
+                  { value: "dell", label: "Dell" },
+                  { value: "cisco", label: "Cisco" },
+                ],
+              },
+            ]}
+          />
+          <DataTable
+            label="Contoh tabel model"
+            columns={[
+              { key: "maker", header: "Manufacturer" },
+              { key: "name", header: "Nama" },
+              { key: "ports", header: "Port", numeric: true },
+            ]}
+            rows={[
+              { key: "1", cells: ["Dell", "PowerEdge R650", "4"] },
+              { key: "2", cells: ["Cisco", "Catalyst C9300-48T", "54"] },
+            ]}
+          />
+          <TablePagination summary="Menampilkan 1-2 dari 2 model" />
+          <Notice>Salinan dari Dell PowerEdge R650. Ganti nama sebelum menyimpan.</Notice>
+          <Notice variant="warning">
+            Perubahan port template hanya berlaku untuk device yang dibuat setelah ini. 8 device
+            yang sudah ada tidak berubah.
+          </Notice>
+        </div>
+      </Section>
+
+      <Section title="Kotak centang (KOM-08), pilihan tersegmen (KOM-09), port template (KOM-39)">
+        <CatalogShowcase />
       </Section>
 
       <Section title="Elevation rack (KOM-32) dengan data contoh">

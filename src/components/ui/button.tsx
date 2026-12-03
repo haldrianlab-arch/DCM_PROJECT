@@ -60,7 +60,20 @@ function Button({
   children,
   ...props
 }: ButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
+  // asChild (misalnya tautan berbentuk tombol): Slot hanya menerima satu anak, jadi ikon
+  // memuat tidak ditambahkan.
+  if (asChild) {
+    return (
+      <Slot.Root
+        data-slot="button"
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+      >
+        {children}
+      </Slot.Root>
+    );
+  }
+  const Comp = "button";
   return (
     <Comp
       data-slot="button"

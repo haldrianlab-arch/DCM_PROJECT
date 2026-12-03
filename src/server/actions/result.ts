@@ -30,11 +30,15 @@ export function fail(
   return fieldErrors ? { ok: false, code, message, fieldErrors } : { ok: false, code, message };
 }
 
-/** Isian ditolak skema Zod: pesan pertama tiap kolom. */
+/**
+ * Isian ditolak skema Zod: pesan pertama tiap kolom. Kunci = path lengkap yang digabung titik
+ * (`name`, `portTemplates.3.name`), sama dengan nama field react-hook-form, sehingga error
+ * baris dalam daftar tampil di barisnya.
+ */
 export function validationFailure(error: ZodError): ActionFailure {
   const fieldErrors: Record<string, string> = {};
   for (const issue of error.issues) {
-    const field = String(issue.path[0] ?? "form");
+    const field = issue.path.length > 0 ? issue.path.map(String).join(".") : "form";
     fieldErrors[field] ??= issue.message;
   }
   return fail("validation", "Periksa kembali isian yang ditandai.", fieldErrors);

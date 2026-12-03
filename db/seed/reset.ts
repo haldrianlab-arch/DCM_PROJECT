@@ -3,6 +3,7 @@ import { PgTable } from "drizzle-orm/pg-core";
 
 import type { Db } from "../../src/server/db/client";
 import * as schema from "../../src/server/db/schema";
+import { seedCatalog } from "./catalog";
 import { seedLocations } from "./locations";
 import { seedUsers } from "./users";
 
@@ -14,11 +15,19 @@ export const APP_TABLES: readonly string[] = (Object.values(schema) as unknown[]
   (value) => (is(value, PgTable) ? [getTableName(value)] : []),
 );
 
-export type SeedSummary = { users: number; sites: number; rooms: number; racks: number };
+export type SeedSummary = {
+  users: number;
+  sites: number;
+  rooms: number;
+  racks: number;
+  manufacturers: number;
+  deviceFunctions: number;
+  models: number;
+};
 
 /**
  * Kembalikan database ke data demo (tech.md §11, NFR-08) dalam satu transaksi: kosongkan
- * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo dan lokasi. Gagal di tengah jalan
+ * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, dan katalog. Gagal di tengah jalan
  * berarti tidak ada yang berubah. Satu `TRUNCATE` untuk semua tabel tidak terhalang foreign
  * key (urutan hapus tidak perlu diatur) dan ikut mengosongkan counter, sehingga asset tag
  * dan nomor WO mulai lagi dari 0001.
@@ -32,13 +41,23 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
 
     const users = await seedUsers(tx, password);
     const racks = await seedLocations(tx);
+    const catalog = await seedCatalog(tx);
 
     const [counts] = (
-      await tx.execute<{ sites: number; rooms: number }>(
+      await tx.execute<{ sites: number; rooms: number; manufacturers: number }>(
         sql`select (select count(*) from ${schema.sites})::int as sites,
-                   (select count(*) from ${schema.rooms})::int as rooms`,
+                   (select count(*) from ${schema.rooms})::int as rooms,
+                   (select count(*) from ${schema.manufacturers})::int as manufacturers`,
       )
     ).rows;
-    return { users: users.size, sites: counts.sites, rooms: counts.rooms, racks: racks.size };
+    return {
+      users: users.size,
+      sites: counts.sites,
+      rooms: counts.rooms,
+      racks: racks.size,
+      manufacturers: counts.manufacturers,
+      deviceFunctions: catalog.functions.size,
+      models: catalog.models.size,
+    };
   });
 }
