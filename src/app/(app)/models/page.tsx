@@ -103,7 +103,16 @@ export default async function ModelsPage({ searchParams }: PageProps<"/models">)
                       formatNumber(row.portCount),
                       formatNumber(row.deviceCount),
                     ],
-                    menu: canManage ? <ModelRowMenu model={{ id: row.id, label }} /> : null,
+                    menu: canManage ? (
+                      <ModelRowMenu
+                        model={{
+                          id: row.id,
+                          label,
+                          deviceCount: row.deviceCount,
+                          portCount: row.portCount,
+                        }}
+                      />
+                    ) : null,
                   };
                 })}
               />

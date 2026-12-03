@@ -234,19 +234,14 @@ export function DeviceFunctionRowMenu({
   );
 }
 
-/** Menu titik tiga HAL-24: Duplikat model (Should) dan Hapus (MOD-06, berhasil → HAL-22). */
-export function ModelDetailMenu({
-  model,
-}: {
-  model: { id: string; label: string; deviceCount: number; portCount: number };
-}) {
+type ModelMenuTarget = { id: string; label: string; deviceCount: number; portCount: number };
+
+/** Isi menu model: Duplikat model (Should, US-CAT-03 AC2) dan Hapus (MOD-06, US-CAT-02 AC5). */
+function ModelMenuItems({ model, redirectTo }: { model: ModelMenuTarget; redirectTo?: string }) {
   const router = useRouter();
   const { requestDelete } = useCatalogManager();
   return (
-    <RowMenu
-      label={`Aksi lain untuk ${model.label}`}
-      className="border border-line bg-surface shadow-xs"
-    >
+    <>
       <RowMenuItem onSelect={() => router.push(`/models/new?from=${model.id}`)}>
         <Copy aria-hidden />
         Duplikat model
@@ -260,26 +255,37 @@ export function ModelDetailMenu({
             name: model.label,
             usedBy: model.deviceCount,
             description: deleteModelDescription(model.portCount),
-            redirectTo: "/models",
+            redirectTo,
           })
         }
       >
         <Trash2 aria-hidden />
         Hapus
       </RowMenuItem>
+    </>
+  );
+}
+
+/** Menu titik tiga HAL-24: Duplikat model dan Hapus (berhasil → kembali ke HAL-22). */
+export function ModelDetailMenu({ model }: { model: ModelMenuTarget }) {
+  return (
+    <RowMenu
+      label={`Aksi lain untuk ${model.label}`}
+      className="border border-line bg-surface shadow-xs"
+    >
+      <ModelMenuItems model={model} redirectTo="/models" />
     </RowMenu>
   );
 }
 
-/** Menu baris HAL-22 (Should, US-CAT-03 AC2): "Duplikat model" membuka HAL-23 berisi salinan. */
-export function ModelRowMenu({ model }: { model: { id: string; label: string } }) {
-  const router = useRouter();
+/**
+ * Menu baris HAL-22: Duplikat model dan Hapus, sama seperti tabel katalog lain, agar model
+ * bisa dihapus tanpa membuka detailnya dulu (keputusan tim saat meninjau PR 5).
+ */
+export function ModelRowMenu({ model }: { model: ModelMenuTarget }) {
   return (
     <RowMenu label={`Aksi untuk ${model.label}`}>
-      <RowMenuItem onSelect={() => router.push(`/models/new?from=${model.id}`)}>
-        <Copy aria-hidden />
-        Duplikat model
-      </RowMenuItem>
+      <ModelMenuItems model={model} />
     </RowMenu>
   );
 }
