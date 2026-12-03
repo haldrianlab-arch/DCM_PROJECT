@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.5 |
+| Versi | 0.6 |
 | Tanggal | 3 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 4) |
-| Acuan | [`PRD.md`](PRD.md) v0.9 (apa yang dibangun), [`design.md`](design.md) v0.8 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 5) |
+| Acuan | [`PRD.md`](PRD.md) v0.10 (apa yang dibangun), [`design.md`](design.md) v0.9 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -87,6 +87,9 @@ src/
     dates.ts                    hari ini WIB, tambah interval, garansi, terlambat
     power-estimate.ts           BR-19
     location-messages.ts        kalimat pesan lokasi (hapus ditolak, ikut pindah, nama ganda)
+    port-pattern.ts             pola rentang port template `port[1-48]` (US-CAT-03)
+    catalog-rules.ts            kunci spesifikasi model, nama port ganda, duplikat model
+    catalog-messages.ts         kalimat pesan katalog
     schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
@@ -96,10 +99,11 @@ src/
     authz.ts                    requireUser, requireRole, canWorkOn
     audit.ts                    writeAudit(tx, ...)
     counters.ts                 nextAssetTag, nextWoNumber
-    actions/                    server action per entitas; result.ts = tipe ActionResult dan helper
+    actions/                    server action per entitas; result.ts = tipe ActionResult dan helper;
+                                mutation.ts = adminMutation (pola §7 untuk action khusus Admin)
     queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter
     cron/daily.ts               langkah-langkah cron (dipanggil route dan tes)
-  lib/                          util kecil (format angka Indonesia, dsb.)
+  lib/                          util kecil (format angka Indonesia, parameter halaman daftar, dsb.)
 db/
   migrations/                   hasil drizzle-kit generate
   seed/                         data demo PRD Lampiran A
@@ -330,6 +334,11 @@ export async function placeDevice(input: unknown) {
 - Query baca di `server/queries` menerima `db` sebagai parameter (`Db` atau `Tx`), sehingga tes integrasi bisa menjalankannya di dalam transaksi yang dibatalkan (`withRollback`).
 - `writeAudit` menyimpan `before` dan `after` sebagai JSON hanya dengan field bisnis (tanpa `updated_at`, tanpa hash password).
 - Tes integrasi setiap action memastikan satu baris audit tertulis (mitigasi risiko audit terlewat, T7).
+- Action khusus Admin memakai `adminMutation({ schema, input, revalidate, run, onConstraint })` di `server/actions/mutation.ts`, yang menjalankan langkah 1-3 dan 6; `run` berisi langkah 4-5.
+- Kunci `fieldErrors` memakai path lengkap dari Zod: kolom datar `name`, kolom dalam daftar `portTemplates.3.name`, agar error tampil di baris yang tepat.
+- **Port template disimpan ganti-semua:** ubah model menghapus lalu menyisipkan ulang port template dalam transaksi yang sama. Aman karena port device tidak punya FK ke port template (BR-20, US-CAT-02 AC4). Audit model menyimpan daftar port template di `before`/`after`.
+- **Kunci model:** `updateModel` mengunci baris model (`FOR UPDATE`) sebelum menghitung device pemakainya (US-CAT-02 AC6). Pembuatan device di PR 6 membaca model dengan `FOR SHARE`, agar tidak lolos bersamaan dengan perubahan tinggi.
+- **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
 
@@ -360,6 +369,8 @@ export async function placeDevice(input: unknown) {
 - Token design system (`specs/design-system/tokens.json`) dipetakan ke variabel CSS di `globals.css` dan ke tema Tailwind v4 (`@theme`). Komponen shadcn diubah agar memakai token itu; tidak ada warna atau ukuran di luar token.
 - Komponen khusus KOM-32 s.d. KOM-46 (elevation rack, panel dampak, dan lainnya) dibuat di `components/sirama/` dengan Storybook-lite: satu halaman `/dev/components` yang hanya aktif di development untuk meninjau setiap komponen dengan data contoh.
 - Data halaman dibaca di Server Component; interaksi (form, filter, modal) di Client Component.
+- **Halaman daftar (TPL-01)** membaca cari, filter, dan halaman dari parameter URL (`?q=&page=&manufacturer=`); query memfilter dan memotong 25 baris di database (`lib/list-params.ts`). URL bisa dibagikan dan tombol kembali browser bekerja.
+- **Form halaman penuh** (HAL-23 dst.) memakai `useUnsavedGuard`: "Buang perubahan?" saat Batal, klik tautan di dalam aplikasi, atau menutup tab.
 - Format angka dan tanggal Indonesia lewat `Intl` (`id-ID`), terpusat di `lib/format.ts`.
 
 ---
@@ -370,6 +381,7 @@ export async function placeDevice(input: unknown) {
 - Tanggal ditulis relatif terhadap `today` (misalnya `today - 3` untuk WO terlambat), sehingga demo kapan pun menghasilkan kondisi yang sama dengan mockup.
 - Seed memakai server action/fungsi domain yang sama dengan aplikasi bila memungkinkan, agar data demo juga lolos aturan bisnis.
 - Akun demo (Andi, Rina, Joko, Sari) memakai password dari environment variable `SEED_PASSWORD`, tidak ditulis di repo.
+- Katalog demo (`db/seed/catalog.ts`, PR 5): 6 manufacturer, 8 device function, 11 model; port template dibuat dengan `expandPortPattern` yang sama dengan form.
 
 ---
 
@@ -382,6 +394,8 @@ export async function placeDevice(input: unknown) {
 | E2E | Playwright | Satu alur per epic Must: login per peran, tambah device dengan bentrok, sambung cable, buat WO dan lihat dampak, kerjakan WO di viewport 375 px, pindai QR tanpa login | Setiap PR (preview) dan sebelum rilis |
 
 **Definisi selesai sebuah fitur:** semua AC user story terkait punya tes otomatis yang lulus, aturan BR terkait punya unit test, `tsc` dan lint bersih, dan sudah ditinjau di preview.
+
+Video E2E: Playwright mengisi form seketika, sehingga modal hanya tampak sekejap. Tes dengan alur modal atau form memanggil `jeda(page)` (`tests/e2e/pace.ts`) di langkah penting; jeda hanya aktif bila `E2E_JEDA=1`, yang diset `pnpm test:evidence`, sehingga CI dan `pnpm test:e2e` tetap cepat.
 
 Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-commit setiap PR): README berisi hasil setiap pemeriksaan, tabel setiap tes unit, integrasi, dan E2E beserta AC yang dicakup dan PR asalnya, serta video setiap skenario E2E (desktop dan HP). Tabel E2E menjadi bahan tabel blackbox Bab IV (PRD M5). Laporan HTML Playwright lengkap tetap tersedia sebagai artefak CI.
 
@@ -471,3 +485,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.3 | 17 Nov 2026 | `scripts/` (§3) dan bukti testing `docs/testing/` (§12). Keputusan PR 2: T16 Cache Components tidak dipakai; T17 branch Neon per preview + migrasi saat build Vercel (§4.4, §13); PR 2 membawa tabel auth, seed akun demo, dan CI Neon (§15) |
 | 0.4 | 3 Des 2026 | Keputusan PR 3: skema dipecah ke `db/schema/` (§3); daftar `audit_action` tetap + enum `audit_entity` (§4.1); CHECK tambahan dan counter upsert (§4.2); port template ikut terhapus bersama model (§4.3); seed reset dengan satu `TRUNCATE` (§11); seed lokasi dengan room Gedung B kosong (§15) |
 | 0.5 | 3 Des 2026 | Keputusan PR 4: `cmdk` dan paket `radix-ui` (§2); `domain/schemas/`, `rack-elevation.ts`, `device-status.ts`, `location-messages.ts`, `server/db/errors.ts`, `server/actions/result.ts` (§3); U terpakai per sisi, tinggi rack minimal dengan kunci baris, dan pindah induk lokasi (§5.1); `ActionResult`, `authorize`, pemetaan error constraint, dan query yang menerima `db` (§7) |
+| 0.6 | 3 Des 2026 | Keputusan PR 5: berkas katalog di `domain/` dan `server/actions/mutation.ts` (§3); `adminMutation`, kunci `fieldErrors` bertingkat, port template ganti-semua, kunci model untuk PR 6, pola rentang di skema (§7); halaman daftar dengan parameter URL dan `useUnsavedGuard` (§10); seed katalog (§11); `jeda()` dan `E2E_JEDA` untuk video E2E (§12) |

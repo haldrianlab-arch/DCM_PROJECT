@@ -92,6 +92,12 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | `BETTER_AUTH_SECRET`, `SEED_PASSWORD`, `CRON_SECRET` | Nilai acak baru setiap job, disamarkan (`***`) di log |
 | `BETTER_AUTH_URL` | `http://localhost:3100`, alamat server tes di dalam CI |
 
+### Diset oleh skrip tes (tidak perlu diisi)
+
+| Nama | Isi |
+|---|---|
+| `E2E_JEDA` | `1` hanya saat `pnpm test:evidence` (`scripts/test-evidence.mjs`). Tes E2E lalu berhenti sekitar 1 detik di langkah penting (modal terbuka, sebelum Simpan, setelah toast) agar video bukti mudah diikuti (`tests/e2e/pace.ts`, sejak PR 5). Tidak diisi di `.env.local`, Vercel, maupun CI, sehingga `pnpm test:e2e` dan CI tetap cepat |
+
 ---
 
 ## 6. Ringkasan: nilai mana yang harus sama

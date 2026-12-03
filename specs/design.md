@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.8 (teks pesan lokasi dan rack) |
+| Versi | 0.9 (teks katalog, kunci spesifikasi model) |
 | Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -551,6 +551,10 @@ Menyusun port template sebuah model. Dipakai di HAL-23.
 
 *(Should, US-CAT-03)* **Pola rentang:** kolom nama menerima pola seperti `port[1-48]` atau `eth[0-3]`. Saat pola diketik, di bawah baris tampil keterangan *"Akan menjadi 48 port: port1 sampai port48"*. Saat disimpan atau saat kolom ditinggalkan, satu baris pola dijabarkan menjadi baris-baris terpisah dengan jenis dan tipe konektor yang sama. Teks bantuan di atas tabel menjelaskan cara penulisan pola.
 
+**Teks:** bantuan *"Tulis pola seperti port[1-48] untuk membuat banyak port sekaligus."*; kosong *"Belum ada port template."*; total di bawah tabel *"Total: 54 port template."* (pola yang belum dijabarkan sudah dihitung). **Pesan:** *"Isi nama port."*; ganda *"Nama sudah dipakai di model ini."*; pola *"Pola tidak valid. Contoh: port[1-48]."*; *"Satu pola paling banyak 256 port."* Baris baru meniru jenis dan tipe konektor baris terakhir. Mengganti jenis dari Data mematikan Uplink.
+
+**HP:** setiap port tampil sebagai blok bertumpuk (nama, jenis, konektor, Uplink dan tombol hapus), bukan tabel lebar.
+
 #### KOM-40 Pemilih port
 
 Memilih satu ujung cable. Dipakai di HAL-12 (dua kali: Ujung A dan Ujung B).
@@ -793,14 +797,16 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 ### HAL-20 Daftar manufacturer
 - **URL:** `/manufacturers`. **Template:** TPL-01. **Peran:** semua.
-- **Kolom:** nama, jumlah model.
+- **Kolom:** nama, jumlah model. Baris tidak bisa diklik (tidak ada halaman detail); aksi lewat menu titik tiga.
 - **Aksi Admin:** "Tambah manufacturer" (MOD-04); per baris: Ubah (MOD-04), Hapus (MOD-06).
+- **Kosong:** *"Belum ada manufacturer tercatat."*; hasil cari kosong *"Tidak ada manufacturer yang cocok."*
 - **Referensi:** US-CAT-01.
 
 ### HAL-21 Daftar device function
 - **URL:** `/device-functions`. **Template:** TPL-01. **Peran:** semua.
-- **Kolom:** nama, kategori (IT/Fasilitas), contoh warna elevation (§4.3), jumlah device.
+- **Kolom:** nama, kategori (IT/Fasilitas), contoh warna elevation (§4.3; nama yang tidak dikenal, misalnya CRAC, memakai "Lainnya"), jumlah device. Baris tidak bisa diklik.
 - **Aksi Admin:** "Tambah device function" (MOD-05); per baris: Ubah (MOD-05), Hapus (MOD-06).
+- **Kosong:** *"Belum ada device function tercatat."*; hasil cari kosong *"Tidak ada device function yang cocok."*
 - **Referensi:** US-CAT-01.
 
 ### HAL-22 Daftar model
@@ -808,21 +814,25 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Kolom:** manufacturer, nama, tinggi (U), full-depth, daya maksimum, jumlah port, jumlah device.
 - **Filter:** manufacturer.
 - **Aksi Admin:** "Tambah model" (HAL-23); *(Should)* per baris di menu titik tiga: "Duplikat model".
+- **Cari:** nama model atau manufacturer, per kata ("dell r650" menemukan Dell PowerEdge R650).
+- **Kosong:** *"Belum ada model tercatat."*; hasil cari kosong *"Tidak ada model yang cocok."*
 - **Referensi:** US-CAT-02, US-CAT-03.
 
 ### HAL-23 Form model
 - **URL:** `/models/new`, `/models/[id]/edit`. **Template:** TPL-03. **Peran:** Admin.
 - **Pintu masuk:** HAL-22 "Tambah model" (kosong); "Ubah" dari HAL-24 (mode ubah); *(Should)* "Duplikat model" dari HAL-22 atau HAL-24 (mode tambah berisi salinan spesifikasi dan port template, nama terisi *"[nama asal] (salinan)"* dan disorot agar diganti, dengan pemberitahuan *"Salinan dari [nama model]. Ganti nama sebelum menyimpan."*).
-- **Bagian 1, Spesifikasi:** manufacturer; nama; tinggi (KOM-05, U; 0 untuk device 0U); full-depth (KOM-08; disembunyikan bila tinggi 0); daya maksimum (opsional, watt).
+- **Bagian 1, Spesifikasi:** manufacturer; nama; tinggi (KOM-05, U; 0 untuk device 0U) dengan bantuan *"Isi 0 untuk device 0U, misalnya PDU vertikal."*; full-depth (KOM-08; disembunyikan bila tinggi 0); daya maksimum (opsional, watt).
+- **Pesan:** *"Pilih manufacturer."*; *"Isi nama model."*; ganda *"Nama model sudah dipakai untuk manufacturer Dell. Pakai nama lain."*; *"Tinggi harus 0 sampai 60U."*; *"Daya maksimum tidak boleh negatif. Kosongkan bila tidak diketahui."* Toast *"Model tersimpan"*, lalu membuka HAL-24.
+- **Pada mode ubah, bila model sudah dipakai device (US-CAT-02 AC6):** tinggi dan full-depth tampil sebagai teks tetap (*"2U, full-depth"*) dengan keterangan *"Tinggi dan full-depth tidak dapat diubah karena model ini dipakai 8 device."*
 - **Bagian 2, Port template:** KOM-39.
 - **Pada mode ubah, bila model sudah dipakai device:** pemberitahuan di atas bagian 2: *"Perubahan port template hanya berlaku untuk device yang dibuat setelah ini. [n] device yang sudah ada tidak berubah."*
-- **Tombol:** "Simpan model", "Batal".
+- **Tombol:** "Simpan model", "Batal". Meninggalkan form yang sudah diubah (Batal, tautan di aplikasi, atau menutup tab) memunculkan "Buang perubahan?" (§6.2).
 - **Referensi:** US-CAT-02, US-CAT-03; PRD Lampiran C (Model, Port template).
 
 ### HAL-24 Detail model
 - **URL:** `/models/[id]`. **Template:** TPL-02 (seksi berurutan). **Peran:** semua.
-- **Isi:** spesifikasi; tabel port template; daftar device yang memakai model ini (tautan).
-- **Aksi Admin:** Ubah (HAL-23), *(Should)* Duplikat model (HAL-23), Hapus (MOD-06).
+- **Isi:** spesifikasi (manufacturer; tinggi *"1U, half-depth"*; daya maksimum atau *"Tidak diketahui"*); tabel port template berjudul *"Port template (54)"* (nama dengan keterangan "uplink", jenis, konektor); *"Device dengan model ini (8)"* berisi tautan device, atau *"Belum ada device dengan model ini."*
+- **Aksi Admin:** Ubah (HAL-23); menu titik tiga berisi *(Should)* Duplikat model (HAL-23) dan Hapus (MOD-06).
 - **Referensi:** US-CAT-02, US-CAT-03.
 
 ### HAL-25 Daftar user
@@ -891,10 +901,12 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### MOD-04 Manufacturer
 - **Template:** TPL-04. **Dibuka dari:** HAL-20.
 - **Field:** nama.
+- **Pesan:** *"Isi nama manufacturer."*; ganda *"Nama manufacturer sudah dipakai. Pakai nama lain."* Toast *"Manufacturer tersimpan"*.
 
 ### MOD-05 Device function
 - **Template:** TPL-04. **Dibuka dari:** HAL-21.
-- **Field:** nama; kategori (KOM-09: IT, Fasilitas), dengan teks bantuan *"Menentukan teknisi yang dapat ditugaskan."*
+- **Field:** nama; kategori (KOM-09: IT, Fasilitas), dengan teks bantuan *"Menentukan teknisi yang dapat ditugaskan."* Kategori tidak dipilih otomatis.
+- **Pesan:** *"Isi nama device function."*; *"Pilih kategori."*; ganda *"Nama device function sudah dipakai. Pakai nama lain."* Toast *"Device function tersimpan"*.
 
 ### MOD-06 Dialog konfirmasi
 - **Template:** TPL-05. Satu komponen dengan varian berikut. Angka dalam kalimat diisi dari data nyata.
@@ -907,9 +919,9 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | Nonaktifkan / aktifkan maintenance plan | *"Nonaktifkan [judul]?"* | Tidak ada WO baru yang dibuat; n WO terbuka tetap ada | Nonaktifkan / Aktifkan |
 | Hapus maintenance plan | *"Hapus [judul]?"* | Dihapus permanen (hanya bila belum punya riwayat WO) | Hapus |
 | Nonaktifkan / aktifkan user | *"Nonaktifkan Rina?"* | User tidak dapat login dan sesinya berakhir; n WO terbuka miliknya perlu ditugaskan ulang | Nonaktifkan / Aktifkan |
-| Hapus master data | *"Hapus room Ruang Server Gedung B?"* | Dihapus permanen | Hapus |
+| Hapus master data | *"Hapus room Ruang Server Gedung B?"* | Dihapus permanen. Untuk model: *"Model dan 4 port template-nya dihapus permanen."* Toast *"Model dihapus"* (juga *"Manufacturer dihapus"*, *"Device function dihapus"*) | Hapus |
 | Hapus port (Should) | *"Hapus port eth2 dari srv-db-01?"* | Port dihapus permanen dari device ini; model dan device lain tidak berubah | Hapus port |
-| **Informasi** (ditolak aturan) | *"srv-web-01 tidak dapat dihapus"* | Alasan dan langkah yang bisa dilakukan, misalnya *"Device ini punya riwayat work order. Ubah statusnya menjadi Pensiun."* atau *"Room ini masih berisi 4 rack dan 31 device. Hapus atau pindahkan isinya terlebih dahulu."* (juga *"Site ini masih berisi 2 room. Hapus atau pindahkan room-nya terlebih dahulu."* dan *"Rack ini masih berisi 9 device. Pindahkan atau hapus device-nya terlebih dahulu."*) atau *"Port eth0 masih tersambung cable C-0012. Lepas cable terlebih dahulu."* | Mengerti |
+| **Informasi** (ditolak aturan) | *"srv-web-01 tidak dapat dihapus"* | Alasan dan langkah yang bisa dilakukan, misalnya *"Device ini punya riwayat work order. Ubah statusnya menjadi Pensiun."* atau *"Room ini masih berisi 4 rack dan 31 device. Hapus atau pindahkan isinya terlebih dahulu."* (juga *"Site ini masih berisi 2 room. Hapus atau pindahkan room-nya terlebih dahulu."* dan *"Rack ini masih berisi 9 device. Pindahkan atau hapus device-nya terlebih dahulu."*) atau *"Port eth0 masih tersambung cable C-0012. Lepas cable terlebih dahulu."* Katalog: *"Manufacturer ini masih dipakai 2 model. Hapus model-nya terlebih dahulu."*, *"Device function ini masih dipakai 12 device. Ganti device function device tersebut terlebih dahulu."*, *"Model ini masih dipakai 8 device. Hapus device-nya terlebih dahulu."* | Mengerti |
 
 - Tombol "Aktifkan" pada varian aktifkan berwarna utama (`air`), bukan merah, karena tidak berbahaya.
 
@@ -1035,3 +1047,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.6 | 10 Nov 2026 | Mengikuti PRD v0.7: KOM-36 menelusuri dampak daya dan data secara berantai dengan keterangan "lewat [device]" dan label jalur cadangan untuk kedua kelompok; checkbox Uplink di port template (KOM-39) dan MOD-11; keterangan "uplink" di tabel port HAL-10. |
 | 0.7 | 3 Des 2026 | Keputusan PR 3: kolom aksi HAL-27 memuat aksi bermakna (Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password) selain Buat, Ubah, Hapus. |
 | 0.8 | 3 Des 2026 | Keputusan PR 4: angka contoh MOD-02 dan MOD-06 memakai semua device di room (31 device); teks pesan MOD-01 s.d. MOD-03, MOD-06 (hapus lokasi ditolak), dan "Buang perubahan?"; ringkasan KOM-32 boleh pecahan U (BR-04 per sisi). |
+| 0.9 | 3 Des 2026 | Keputusan PR 5: teks MOD-04, MOD-05, HAL-20 s.d. HAL-24, KOM-39 (termasuk tata letak HP), dan MOD-06 katalog; tinggi dan full-depth model terkunci bila dipakai device (PRD US-CAT-02 AC6); "Buang perubahan?" juga untuk form halaman penuh. |

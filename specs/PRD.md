@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.9 (U terpakai dihitung per sisi) |
+| Versi | 0.10 (spesifikasi model terkunci bila dipakai device; katalog demo dirinci) |
 | Tanggal | 3 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -207,6 +207,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** When membuat device function, Then wajib memilih kategori IT atau Fasilitas.
 - **AC2:** Given manufacturer atau device function masih dipakai, When dihapus, Then ditolak dengan pesan yang menyebut jumlah model atau device yang masih memakainya.
 - **AC3:** Given device function dipakai beberapa device, When namanya diubah, Then semua device tersebut menampilkan nama baru.
+- Catatan: kategori device function boleh diubah walaupun sudah dipakai device. Kategori baru berlaku untuk penugasan berikutnya; WO dan maintenance plan yang sudah ada tidak berubah (BR-12 dicek saat menugaskan).
 
 **US-CAT-02 (Must)** Sebagai Admin, saya ingin membuat model beserta port template agar tidak perlu mengisi spesifikasi berulang kali.
 - **AC1:** When membuat model dengan manufacturer, nama, tinggi U (0 untuk 0U), full-depth ya/tidak, dan daya maksimum, Then model tersimpan.
@@ -214,6 +215,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC3:** Given nama port template sudah ada pada model yang sama, When menambahkan nama itu lagi, Then ditolak.
 - **AC4:** Given model sudah dipakai device, When port template-nya diubah, Then hanya device yang dibuat setelahnya yang terpengaruh; port device yang sudah ada tidak berubah.
 - **AC5:** Given model masih dipakai device, When dihapus, Then ditolak dengan pesan yang menyebut jumlah device.
+- **AC6:** Given model sudah dipakai device, When diubah, Then tinggi U dan full-depth tidak dapat diubah (posisi device di rack dihitung dari keduanya); nama, manufacturer, daya maksimum, dan port template tetap dapat diubah.
 
 **US-CAT-03 (Should)** Sebagai Admin, saya ingin mengisi port template dengan cepat.
 - **AC1:** When mengisi nama port template dengan pola rentang `port[1-48]`, Then terbentuk 48 port template `port1` sampai `port48` dengan jenis dan tipe konektor yang sama; jumlahnya ditampilkan sebelum disimpan.
@@ -505,7 +507,23 @@ Area berikut paling mungkin salah tanpa terlihat, sehingga wajib diuji paling le
 
 **Rack:** `RK-A01` diberi kapasitas daya 5.000 W (estimasi daya 4.300 W, 86%) agar persentase dan peringatan daya dapat diperlihatkan. Rack lain tanpa kapasitas daya.
 
-**Katalog:** 6 manufacturer (APC, Cisco, Dell, Fortinet, Panduit, Vertiv), 11 model, dan 8 device function (Server, Switch, Firewall, Storage, Patch panel, PDU, UPS, CRAC).
+**Katalog:** 6 manufacturer (APC, Cisco, Dell, Fortinet, Panduit, Vertiv), 11 model, dan 8 device function: Server, Switch, Firewall, Storage, Patch panel (IT); PDU, UPS, CRAC (Fasilitas).
+
+| Manufacturer | Model | Tinggi | Full-depth | Daya maks. | Port template |
+|---|---|---|---|---|---|
+| Dell | PowerEdge R650 | 1U | Ya | 800 W | `eth[0-1]` data RJ45 uplink; `PSU[1-2]` power inlet C14 (4) |
+| Dell | PowerEdge R750 | 2U | Ya | 1.100 W | sama dengan R650 (4) |
+| Dell | PowerEdge R640 | 1U | Ya | 750 W | sama dengan R650 (4) |
+| Dell | PowerVault ME5024 | 2U | Ya | 580 W | `data[1-4]` data SFP+ uplink; `PSU[1-2]` C14 (6) |
+| Cisco | Catalyst C9300-48T | 1U | Tidak | 350 W | `port[1-48]` data RJ45; `uplink[1-4]` data SFP+ uplink; `PSU[1-2]` C14 (54) |
+| Cisco | Nexus 93180YC-FX | 1U | Ya | 1.100 W | `eth[1-48]` data SFP28; `PSU[1-2]` C14 (50) |
+| Fortinet | FortiGate 600F | 1U | Ya | 450 W | `port[1-16]` data RJ45; `PSU[1-2]` C14 (18) |
+| APC | AP8941 (PDU) | 0U | - | - | `inlet` power inlet IEC 60309; `outlet[1-24]` power outlet C13 (25) |
+| APC | Smart-UPS SRT10K | 6U | Ya | - | `inlet` power inlet; `outlet[1-6]` power outlet C19 (7) |
+| Vertiv | Liebert CRV (CRAC) | 42U | Ya | 4.500 W | `inlet` power inlet (1) |
+| Panduit | CP48BLY (patch panel) | 1U | Tidak | - | `port[1-48]` data RJ45 (48) |
+
+Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) + FortiGate (450 W) = 4.300 W; kedua PDU tanpa data daya dilaporkan terpisah (BR-19).
 
 **Device (34):**
 - Setiap rack: 1 switch ToR (half-depth, sisi belakang, U42), 2 PDU 0U (PDU-A dan PDU-B), dan 3 server full-depth.
@@ -738,3 +756,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.7 | 10 Nov 2026 | **Impact analysis data berantai:** US-IMP-05 dan BR-22 baru; BR-21 berlaku untuk daya dan data; field Uplink pada port template dan port (Lampiran C); M4 dan MoSCoW diperbarui; keputusan 44. |
 | 0.8 | 3 Des 2026 | **Lampiran A:** room "Ruang Server Gedung B" kosong ditambahkan, mengikuti wireframe dan design.md (pemilih room, contoh hapus room). Keputusan PR 3. |
 | 0.9 | 3 Des 2026 | **BR-04:** U terpakai dihitung per sisi (half-depth 1U = 0,5U), agar rack yang sisi belakangnya masih kosong tidak tampak penuh. Keputusan PR 4. |
+| 0.10 | 3 Des 2026 | **US-CAT-02 AC6:** tinggi U dan full-depth model terkunci bila model dipakai device. **US-CAT-01:** catatan bahwa kategori device function boleh diubah dan berlaku untuk penugasan berikutnya. **Lampiran A:** daftar 11 model katalog demo dengan tinggi, daya, dan port template. Keputusan PR 5. |
