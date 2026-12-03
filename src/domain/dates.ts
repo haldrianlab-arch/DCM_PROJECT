@@ -1,0 +1,74 @@
+/**
+ * Tanggal bisnis (T9, tech.md §5.4; BR-13): tenggat, jadwal, dan garansi bertipe `date`
+ * tanpa jam, ditulis `YYYY-MM-DD`, dan "hari ini" selalu dihitung di zona WIB (Asia/Jakarta).
+ * Setiap fungsi menerima `today` sebagai parameter, sehingga tes dapat memakai tanggal tetap;
+ * logika bisnis tidak boleh memanggil `new Date()` langsung (CLAUDE.md).
+ *
+ * Murni: tanpa database, Next.js, atau React.
+ */
+import { TZDate } from "@date-fns/tz";
+import { addDays as addCalendarDays, addMonths, addWeeks, format, isValid, parse } from "date-fns";
+
+import type { IntervalUnit } from "./enums";
+
+export const WIB = "Asia/Jakarta";
+
+/** Tanggal tanpa jam, `YYYY-MM-DD`. */
+export type IsoDate = string;
+
+const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_FORMAT = "yyyy-MM-dd";
+
+/** Baca `YYYY-MM-DD` sebagai tanggal kalender (jam 00.00 waktu lokal, hanya untuk dihitung). */
+function toCalendar(date: IsoDate): Date {
+  return parse(date, ISO_FORMAT, new Date(2000, 0, 1));
+}
+
+/** `true` bila teks berbentuk `YYYY-MM-DD` dan tanggalnya ada (2026-02-30 ditolak). */
+export function isIsoDate(text: string): boolean {
+  if (!ISO_PATTERN.test(text)) return false;
+  const date = toCalendar(text);
+  return isValid(date) && format(date, ISO_FORMAT) === text;
+}
+
+/** Hari ini di WIB. Pukul 23.30 UTC tanggal 3 = tanggal 4 WIB. */
+export function todayWIB(now: Date = new Date()): IsoDate {
+  return format(new TZDate(now.getTime(), WIB), ISO_FORMAT);
+}
+
+/** Tambah (atau kurangi, bila negatif) sejumlah hari kalender. */
+export function addDays(date: IsoDate, days: number): IsoDate {
+  return format(addCalendarDays(toCalendar(date), days), ISO_FORMAT);
+}
+
+/**
+ * Tambah interval maintenance plan (BR-09): hari, minggu, atau bulan. Bulan mengikuti
+ * `addMonths`: 31 Jan + 1 bulan = 28 Feb (atau 29 Feb pada tahun kabisat).
+ */
+export function addInterval(date: IsoDate, value: number, unit: IntervalUnit): IsoDate {
+  const start = toCalendar(date);
+  const next =
+    unit === "day"
+      ? addCalendarDays(start, value)
+      : unit === "week"
+        ? addWeeks(start, value)
+        : addMonths(start, value);
+  return format(next, ISO_FORMAT);
+}
+
+/** Batas "Garansi segera habis" (US-DEV-04 AC2): 30 hari atau kurang. */
+export const WARRANTY_SOON_DAYS = 30;
+
+export type WarrantyState = "expired" | "soon" | "ok";
+
+/**
+ * Penanda garansi (US-DEV-04 AC2): `expired` bila akhir garansi sebelum hari ini; `soon` bila
+ * tinggal 30 hari atau kurang (termasuk hari ini); `ok` selebihnya; `null` bila akhir garansi
+ * kosong (tidak ada penanda).
+ */
+export function warrantyState(end: IsoDate | null, today: IsoDate): WarrantyState | null {
+  if (!end) return null;
+  if (end < today) return "expired";
+  if (end <= addDays(today, WARRANTY_SOON_DAYS)) return "soon";
+  return "ok";
+}

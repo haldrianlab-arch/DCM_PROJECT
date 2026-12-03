@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.9 (teks katalog, kunci spesifikasi model) |
-| Tanggal | 3 Desember 2026 |
+| Versi | 0.11 (elevation dua sisi di form dan detail device) |
+| Tanggal | 4 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -444,7 +444,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 
 #### KOM-32 Elevation rack
 
-Menampilkan isi satu rack seperti tampak fisiknya. Dipakai di HAL-07.
+Menampilkan isi satu rack seperti tampak fisiknya. Dipakai di HAL-07, dan lewat KOM-33 di HAL-09 dan HAL-10.
 
 **Wajib**
 - Dua kolom berdampingan: **Depan di kiri, Belakang di kanan**, masing-masing berjudul.
@@ -461,15 +461,19 @@ Menampilkan isi satu rack seperti tampak fisiknya. Dipakai di HAL-07.
 
 Referensi: US-RAK-02, US-DEV-02.
 
-#### KOM-33 Elevation mini
+#### KOM-33 Elevation pratinjau dan ringkas
 
-Versi kecil elevation untuk menunjukkan posisi. Dipakai di HAL-09 (pratinjau), HAL-10 (tab Ringkasan), dan KOM-34.
+Varian KOM-32 untuk menunjukkan posisi device. Selalu **dua kolom (Depan dan Belakang)** dengan nomor U, agar device full-depth dan device di sisi lain ikut terlihat (keputusan PR 6, P6-P7; menggantikan elevation mini satu kolom di v0.10). Dipakai di HAL-09 (pratinjau), HAL-10 (ringkas), dan KOM-34 (ringkas).
 
-**Wajib**
-- Satu kolom (sisi yang relevan), slot setinggi 4-6 px, tanpa teks di dalam blok, hanya warna device function.
-- Device yang sedang dibahas disorot dengan garis tepi `air`.
-- **Mode pratinjau** (di form device): slot yang akan ditempati disorot `air` bila kosong; merah bila bertabrakan atau melebihi tinggi rack, disertai teks di bawahnya yang menyebut device yang bertabrakan atau alasannya. Pratinjau diperbarui setiap kali rack, sisi, posisi, atau model berubah.
-- *(Should, US-RAK-03)* Di bawah pratinjau: estimasi daya rack setelah device dipasang. Bila melebihi kapasitas daya rack, tampil peringatan amber (bukan merah) *"Estimasi daya menjadi 5.250 W, melebihi kapasitas 5.000 W. Device tetap dapat disimpan."*
+**Wajib, mode pratinjau** (HAL-09)
+- Ukuran penuh KOM-32 (slot 22 px, nama device dan lencana di blok), di dalam panel berjudul *"Isi rack RK-A01 · 42U"*. Di desktop panel berada di kolom kanan form dan tetap terlihat saat halaman digulir; elevation di dalamnya digulir sendiri dan otomatis menggulir ke slot sasaran. Di HP panel berada di bawah kolom posisi; elevation tersembunyi sampai tombol *"Lihat isi rack"* diketuk (*"Sembunyikan isi rack"* untuk menutup).
+- Slot sasaran disorot di sisi yang ditempati device: device full-depth di **kedua kolom** (sisi panel depan sebagai blok biasa berisi nama device yang diisi atau *"Device baru"*, sisi lain berarsir), half-depth hanya di sisinya. Sorotan `air` bila kosong. Bila bertabrakan atau melebihi tinggi rack, sorotan hanya **garis merah tanpa isi** agar device penyebabnya tetap terbaca, dan kalimat alasan tampil di atas elevation. Pratinjau diperbarui setiap kali rack, sisi, posisi, atau model berubah.
+- Klik slot kosong (teks *"Pilih U11"* saat disorot) mengisi sisi dan posisi U form. Blok device hanya menampilkan keterangan, tidak membuka halaman lain agar isian form tidak hilang.
+- *(Should, US-RAK-03)* Di atas elevation: estimasi daya rack sebelum dan sesudah device dipasang, *"Estimasi daya rack: 2.100 W → 2.900 W"*, ditambah *"(tanpa kapasitas daya)"* bila rack tidak punya kapasitas. Bila melebihi kapasitas daya rack, tampil peringatan amber (bukan merah) *"Estimasi daya menjadi 5.250 W, melebihi kapasitas 5.000 W. Device tetap dapat disimpan."*
+
+**Wajib, mode ringkas** (HAL-10, KOM-34)
+- Slot 12 px, tanpa teks di dalam blok (nama device di keterangan saat disorot), nomor U setiap 5 U ditambah U teratas dan U1. Di atasnya nama rack dan tingginya (*"RK-A01 · 42U"*). KOM-34 boleh memakai slot lebih pendek (4-6 px).
+- Device yang sedang dibahas disorot dengan garis tepi `air` di kedua sisi bila full-depth.
 
 #### KOM-34 Peta room
 
@@ -687,6 +691,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Kolom:** nama, asset tag, device function, model, lokasi singkat (§6.5), status, akhir garansi (lencana Garansi segera habis atau Garansi habis sesuai §4.2; kosong bila tidak diisi).
 - **Filter:** status, device function, room, rack (termasuk pilihan "Tanpa rack"), garansi (segera habis, habis).
 - **Aksi Admin:** "Tambah device" (HAL-09 kosong); *(Should)* centang baris lalu "Cetak label" (HAL-28).
+- **Teks:** kolom cari *"Cari nama, asset tag, atau serial"*; filter garansi *"Segera habis"*, *"Habis"*; ringkasan *"Menampilkan 1-25 dari 34 device"*; kosong *"Belum ada device tercatat."* [Tambah device]; cari tanpa hasil *"Tidak ada device yang cocok."*
 - **Referensi:** US-DEV-01, US-SRCH-01, US-QR-03.
 
 ### HAL-09 Form device
@@ -700,13 +705,14 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | HAL-10 "Ubah" | Data device (mode ubah) |
 
 - **Bagian 1, Identitas:** nama; model (KOM-06; terkunci pada mode ubah dengan keterangan *"Model tidak dapat diubah karena port sudah terbentuk"*); device function; serial number (opsional); status (KOM-09: Stok, Aktif, Pensiun). Pada mode ubah, asset tag tampil sebagai teks tetap di bawah judul. Bila device berstatus Maintenance, status tampil sebagai teks tetap *"Maintenance (diatur oleh work order)"* dan tidak bisa diubah.
-- **Bagian 2, Penempatan** (hanya tampil bila status Aktif atau Maintenance): room (KOM-06); rack (opsional, KOM-06, hanya rack di room terpilih; pilihan paling atas *"Tanpa rack (berdiri di lantai room)"*); sisi (KOM-09) dan posisi U (KOM-06 berisi U1 sampai tinggi rack), keduanya hanya tampil bila rack dipilih dan model bukan 0U. Bila model 0U dan rack dipilih, tampil keterangan *"Device 0U dipasang tanpa posisi U."* Di samping kolom (di HP: di bawahnya) tampil KOM-33 mode pratinjau, termasuk estimasi daya rack dan peringatan kapasitas daya (Should).
+- **Bagian 2, Penempatan** (hanya tampil bila status Aktif atau Maintenance): room (KOM-06); rack (opsional, KOM-06, hanya rack di room terpilih; pilihan paling atas *"Tanpa rack (berdiri di lantai room)"*); sisi (KOM-09) dan posisi U (KOM-06 berisi U1 sampai tinggi rack), keduanya hanya tampil bila rack dipilih dan model bukan 0U. Untuk model full-depth kolom sisi berlabel *"Sisi panel depan"* dengan keterangan *"Device full-depth memakai kedua sisi rack; pilih arah panel depannya."*; untuk half-depth berlabel *"Sisi"* dengan keterangan *"Device half-depth hanya memakai sisi ini."* (BR-03; keputusan PR 6, P5). Bila model 0U dan rack dipilih, tampil keterangan *"Device 0U dipasang tanpa posisi U."* Bila rack dipilih, KOM-33 mode pratinjau tampil di kolom kanan form (di HP: di bawah kolom posisi), termasuk estimasi daya rack dan peringatan kapasitas daya (Should).
 - **Bagian 3, Pembelian & garansi:** tanggal beli, vendor, akhir garansi, semuanya opsional, dengan teks bantuan *"Boleh dikosongkan bila data pembelian tidak tersedia."*
 - **Saat menyimpan:**
   - Mengubah status dari Aktif ke Stok atau Pensiun memunculkan MOD-06 (varian pindah status) sebelum disimpan.
   - Tabrakan atau melebihi tinggi rack sudah terlihat di pratinjau; bila tetap disimpan, pesan muncul di kolom posisi.
   - Melebihi kapasitas daya rack hanya peringatan; penyimpanan tetap berjalan.
-- **Tombol:** "Simpan device", "Batal".
+- **Pesan:** *"Isi nama device."*; *"Pilih model."*; *"Pilih device function."*; *"Pilih room."*; *"Pilih sisi."*; *"Pilih posisi U."*; ganda *"Nama device sudah dipakai. Pakai nama lain."* dan *"Serial number sudah dipakai srv-web-01."*; tabrakan *"Posisi U10-U11 bertabrakan dengan sw-tor-01. Pilih posisi lain."* (lebih dari satu: *"... dengan srv-a dan srv-b. ..."*); melebihi rack *"Device 2U di U42 melebihi tinggi rack 42U. Pilih posisi U41 atau lebih rendah."*; device lebih tinggi dari rack *"Device 42U lebih tinggi dari rack 24U. Pilih rack lain atau tanpa rack."*; dari server: *"Rack tidak berada di room terpilih."*, *"Device berstatus Stok atau Pensiun tidak punya penempatan."*, dan *"Status tidak dapat diubah karena WO-0012 sedang dikerjakan. Selesaikan atau batalkan WO tersebut terlebih dahulu."* Toast *"Device tersimpan"*, lalu membuka HAL-10; setelah MOD-06 pindah status, toast varian MOD-06.
+- **Tombol:** "Simpan device", "Batal". Meninggalkan form yang sudah diubah memunculkan "Buang perubahan?" (§6.2).
 - **Referensi:** US-DEV-01, 02, 03, US-RAK-03; PRD Lampiran C (Device).
 
 ### HAL-10 Detail device [HP]
@@ -716,12 +722,14 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 | Tab | Isi |
 |---|---|
-| Ringkasan | Lokasi lengkap (site, room, rack, U, sisi) dengan KOM-33 bila di rack; model, device function, serial number; tanggal beli, vendor, akhir garansi; QR code |
+| Ringkasan | Lokasi lengkap (site, room, rack, U, sisi) dengan KOM-33 mode ringkas bila di rack; model, device function, serial number; tanggal beli, vendor, akhir garansi; QR code |
 | Port & cable | Tabel port: nama, jenis, tipe konektor, tersambung ke (device · port, tautan), label cable. Port yang ditambahkan manual diberi keterangan kecil *"manual"*; port uplink diberi keterangan kecil *"uplink"*. Aksi Admin per baris: port kosong → "Sambungkan" (HAL-12 dengan Ujung A terisi); port tersambung → menu titik tiga berisi "Ubah cable" (HAL-12) dan "Lepas cable" (MOD-06). *(Should, US-DEV-06)* Tombol "Tambah port" di atas tabel (MOD-11), dan menu titik tiga setiap port berisi "Ubah port" (MOD-11) dan "Hapus port" (MOD-06; varian informasi bila port tersambung). Di bawah tabel: KOM-36 |
 | Maintenance | WO terbuka (KOM-42), maintenance plan aktif (judul, interval, tenggat berikutnya), riwayat WO (nomor, judul, jenis, teknisi, tenggat, status). Aksi Admin: "Tambah maintenance plan" (HAL-17 dengan device terisi) |
 | Riwayat | Audit log khusus device ini (waktu, pelaku, aksi); klik baris membuka MOD-09 |
 
 - **HP (tanpa tab), dari atas:** header; KOM-43 kartu lokasi; **tugas aktif** (KOM-42 untuk setiap WO terbuka, atau *"Tidak ada tugas aktif"*); lalu blok buka-tutup tertutup: Detail, Port & cable, Maintenance, Riwayat.
+- **Bagian per PR (keputusan PR 6):** PR 6 membuat header, tab Ringkasan (tanpa QR), dan tab Port & cable (kolom sambungan berisi "—"); di HP kartu lokasi dan blok Detail serta Port & cable. Tab Maintenance dan tugas aktif ditambah PR 9-10, kolom sambungan dan aksi cable PR 7, tab Riwayat PR 8, QR dan Unduh label PR 12, Buat WO korektif PR 10.
+- **Teks:** penempatan kosong *"Tidak ditempatkan (status Stok)"*; port kosong *"Device ini tidak punya port."*; kartu lokasi berisi tautan *"Lihat rack RK-A01"*.
 - **Referensi:** US-DEV-04, 05, 06, US-IMP-01, US-QR-01, 02, US-AUD-01 AC4.
 
 ### HAL-11 Daftar cable
@@ -913,8 +921,8 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 | Varian | Judul | Isi dampak | Tombol |
 |---|---|---|---|
-| Pensiunkan / pindah ke stok device | *"Pensiunkan srv-web-01?"* / *"Pindahkan srv-web-01 ke stok?"* | Penempatan dikosongkan (sebut rack dan U), n cable dilepas, n maintenance plan dinonaktifkan, n WO Terjadwal dibatalkan (sebut nomornya) | Pensiunkan / Pindahkan ke stok |
-| Hapus device | *"Hapus srv-web-01?"* | Device, n port, dan n cable dihapus permanen | Hapus |
+| Pensiunkan / pindah ke stok device | *"Pensiunkan srv-web-01?"* / *"Pindahkan srv-web-01 ke stok?"* | Penempatan dikosongkan (sebut rack dan U), n cable dilepas, n maintenance plan dinonaktifkan, n WO Terjadwal dibatalkan (sebut nomornya), misalnya *"Penempatan RK-A01 · U40 dikosongkan, 3 cable dilepas, 1 maintenance plan dinonaktifkan, dan 1 WO Terjadwal dibatalkan (WO-0013)."* Bagian bernilai 0 tidak disebut. Toast *"Device dipensiunkan"* / *"Device dipindahkan ke stok"*. Ditolak server (WO Dikerjakan): varian informasi *"Status tidak dapat diubah"* | Pensiunkan / Pindahkan ke stok |
+| Hapus device | *"Hapus srv-web-01?"* | Device, n port, n cable, dan n maintenance plan dihapus permanen (bagian bernilai 0 tidak disebut, PRD v0.11). Toast *"Device dihapus"*, lalu kembali ke HAL-08 | Hapus |
 | Lepas cable | *"Lepas cable C-0042?"* | Sambungan [device · port] dan [device · port] diputus; kedua port menjadi kosong | Lepas cable |
 | Nonaktifkan / aktifkan maintenance plan | *"Nonaktifkan [judul]?"* | Tidak ada WO baru yang dibuat; n WO terbuka tetap ada | Nonaktifkan / Aktifkan |
 | Hapus maintenance plan | *"Hapus [judul]?"* | Dihapus permanen (hanya bila belum punya riwayat WO) | Hapus |
@@ -1048,3 +1056,5 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.7 | 3 Des 2026 | Keputusan PR 3: kolom aksi HAL-27 memuat aksi bermakna (Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password) selain Buat, Ubah, Hapus. |
 | 0.8 | 3 Des 2026 | Keputusan PR 4: angka contoh MOD-02 dan MOD-06 memakai semua device di room (31 device); teks pesan MOD-01 s.d. MOD-03, MOD-06 (hapus lokasi ditolak), dan "Buang perubahan?"; ringkasan KOM-32 boleh pecahan U (BR-04 per sisi). |
 | 0.9 | 3 Des 2026 | Keputusan PR 5: teks MOD-04, MOD-05, HAL-20 s.d. HAL-24, KOM-39 (termasuk tata letak HP), dan MOD-06 katalog; tinggi dan full-depth model terkunci bila dipakai device (PRD US-CAT-02 AC6); "Buang perubahan?" juga untuk form halaman penuh; Hapus di menu baris HAL-22 (diminta tim saat meninjau preview). |
+| 0.10 | 4 Des 2026 | Keputusan PR 6: teks HAL-08, HAL-09 (pesan posisi, status, dan server), HAL-10 (penempatan kosong, port kosong), MOD-06 device (contoh dampak, toast, varian status ditolak, maintenance plan ikut dihapus sesuai PRD v0.11); KOM-33 slot 6 px dan estimasi daya sebelum → sesudah; bagian HAL-10 dibangun bertahap per PR. |
+| 0.11 | 4 Des 2026 | Tinjauan preview PR 6 (P5-P7): KOM-33 selalu dua sisi dengan nomor U; mode pratinjau HAL-09 memakai ukuran penuh KOM-32 di kolom kanan form (HP: tombol "Lihat isi rack"), klik slot mengisi sisi dan posisi, full-depth disorot di kedua sisi, tabrakan hanya bergaris merah; mode ringkas 12 px untuk HAL-10; kolom sisi full-depth berlabel "Sisi panel depan" dengan keterangan. |

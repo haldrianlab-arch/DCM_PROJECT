@@ -6,6 +6,8 @@ import {
   formatPercent,
   formatU,
   formatUnitRange,
+  formatShortLocation,
+  formatDate,
   formatWatt,
   parseIdNumber,
 } from "@/lib/format";
@@ -73,5 +75,26 @@ describe("warna device function (design.md §4.3)", () => {
     for (const classes of Object.values(FUNCTION_COLOR_CLASS)) {
       expect(classes).toMatch(/^bg-fn-\w+-fill border-l-fn-\w+-edge$/);
     }
+  });
+});
+
+describe("lokasi singkat dan tanggal device (design.md §6.5)", () => {
+  it("lokasi singkat: di rack, 0U, tanpa rack, dan tanpa penempatan", () => {
+    const base = { rackName: "RK-A01", roomName: "Ruang Server Gedung A" };
+    expect(formatShortLocation({ ...base, positionU: 39, heightU: 2 })).toBe("RK-A01 · U39-U40");
+    expect(formatShortLocation({ ...base, positionU: 42, heightU: 1 })).toBe("RK-A01 · U42");
+    expect(formatShortLocation({ ...base, positionU: null, heightU: 0 })).toBe("RK-A01 · 0U");
+    expect(formatShortLocation({ ...base, rackName: null, positionU: null, heightU: 6 })).toBe(
+      "Ruang Server Gedung A · tanpa rack",
+    );
+    expect(
+      formatShortLocation({ rackName: null, roomName: null, positionU: null, heightU: 1 }),
+    ).toBe("—");
+  });
+
+  it("tanggal: 5 Okt 2026; kosong → —", () => {
+    expect(formatDate("2026-10-05")).toBe("5 Okt 2026");
+    expect(formatDate("2028-03-12")).toBe("12 Mar 2028");
+    expect(formatDate(null)).toBe("—");
   });
 });

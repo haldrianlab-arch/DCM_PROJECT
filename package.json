@@ -24,12 +24,14 @@
     "db:seed": "tsx db/seed/index.ts"
   },
   "dependencies": {
+    "@date-fns/tz": "1.5.0",
     "@hookform/resolvers": "7.0.10",
     "@neondatabase/serverless": "1.2.0",
     "better-auth": "1.7.25",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
+    "date-fns": "4.4.0",
     "drizzle-orm": "0.45.4",
     "geist": "1.9.2",
     "lucide-react": "1.70.0",

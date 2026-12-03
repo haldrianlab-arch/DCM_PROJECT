@@ -5,8 +5,8 @@ import { ANDI, login, PASSWORD, SARI } from "./helpers";
 
 /**
  * E2E Detail rack dan elevation (HAL-07, KOM-32, US-RAK-02, US-RAK-03). Rack seed RK-A01
- * (kosong, kapasitas 5.000 W) dan rack uji RK-E2E berisi device yang disisipkan langsung ke
- * database (form device di PR 6). Setiap tes direkam video.
+ * (8 device demo sejak PR 6, kapasitas 5.000 W) dan rack uji RK-E2E berisi device yang
+ * disisipkan langsung ke database. Setiap tes direkam video.
  */
 test.skip(!PASSWORD, "SEED_PASSWORD kosong: jalankan pnpm db:seed dan isi .env.local.");
 
@@ -14,8 +14,8 @@ test.afterEach(async ({ page }) => {
   if (page.url() !== "about:blank") await page.waitForTimeout(500);
 });
 
-test.describe("US-RAK-02 elevation rack kosong (data demo)", () => {
-  test("AC1, AC3: RK-A01 tampil 42 slot per sisi dari U42 ke U1, ringkasan 0U terpakai; US-RAK-03 AC1: 0 / 5.000 W (0%)", async ({
+test.describe("US-RAK-02 elevation rack data demo", () => {
+  test("AC1, AC3: RK-A01 tampil 42 nomor U dari U42 ke U1, ringkasan 5,5U terpakai; US-RAK-03 AC1: 4.300 / 5.000 W (86%)", async ({
     page,
   }) => {
     await login(page, SARI);
@@ -27,8 +27,9 @@ test.describe("US-RAK-02 elevation rack kosong (data demo)", () => {
     );
 
     const summary = page.getByTestId("rack-summary");
-    await expect(summary).toContainText("42U · 0U terpakai · 42U kosong · 0%");
-    await expect(summary).toContainText("Estimasi daya 0 / 5.000 W (0%)");
+    await expect(summary).toContainText("42U · 5,5U terpakai · 36,5U kosong · 13%");
+    await expect(summary).toContainText("Estimasi daya 4.300 / 5.000 W (86%)");
+    await expect(summary).toContainText("(2 device tanpa data daya)");
     await expect(
       summary.getByRole("progressbar", { name: "Estimasi daya terhadap kapasitas" }),
     ).toBeVisible();
@@ -37,7 +38,10 @@ test.describe("US-RAK-02 elevation rack kosong (data demo)", () => {
     await expect(labels).toHaveCount(42);
     await expect(labels.first()).toHaveText("U42");
     await expect(labels.last()).toHaveText("U1");
-    await expect(page.getByTestId("zero-u")).toContainText("Tidak ada");
+    await expect(page.getByTestId("elevation-front")).toContainText("srv-web-01");
+    await expect(page.getByTestId("elevation-rear")).toContainText("sw-tor-01");
+    await expect(page.getByTestId("zero-u")).toContainText("pdu-a01-a");
+    await expect(page.getByTestId("zero-u")).toContainText("pdu-a01-b");
   });
 
   test("US-AUTH-03 AC2: Viewer tidak mendapat tombol Ubah, Hapus, maupun slot Pasang di sini", async ({

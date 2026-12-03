@@ -1,0 +1,242 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { DeviceActions } from "@/components/sirama/device-actions";
+import { DevicePortTable } from "@/components/sirama/device-port-table";
+import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
+import { LocationCard } from "@/components/sirama/location-card";
+import { PageBody, PageHeader } from "@/components/sirama/page-header";
+import { RackElevation } from "@/components/sirama/rack-elevation";
+import { WarrantyBadge } from "@/components/sirama/warranty-badge";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { todayWIB, warrantyState } from "@/domain/dates";
+import { formatDate, formatUnitRange, formatU } from "@/lib/format";
+import { DEVICE_STATUS_LABEL, RACK_FACE_LABEL } from "@/lib/labels";
+import { requireUser } from "@/server/authz";
+import type { DeviceDetail } from "@/server/queries/devices";
+import { loadDevice } from "../load";
+
+export async function generateMetadata({ params }: PageProps<"/devices/[id]">): Promise<Metadata> {
+  const device = await loadDevice((await params).id);
+  return { title: device?.name ?? "Halaman tidak ditemukan" };
+}
+
+const linkClass =
+  "rounded-control text-air outline-none hover:underline focus-visible:shadow-ring-focus";
+
+/** "U39-U40 · Depan", "0U", atau `null` bila tanpa rack. */
+function positionText(device: DeviceDetail): string | null {
+  if (!device.rack) return null;
+  if (device.positionU === null || device.model.heightU <= 0) return "0U";
+  const range = formatUnitRange(device.positionU, device.positionU + device.model.heightU - 1);
+  return device.face ? `${range} · ${RACK_FACE_LABEL[device.face]}` : range;
+}
+
+/** Site dan room, atau keterangan device tanpa penempatan (BR-05). */
+function placeText(device: DeviceDetail): string {
+  if (!device.room) return `Tidak ditempatkan (status ${DEVICE_STATUS_LABEL[device.status]})`;
+  return `${device.site?.name ?? ""} / ${device.room.name}`;
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="min-w-0 text-ink">{children}</dd>
+    </>
+  );
+}
+
+/** Tab Ringkasan (desktop) dan blok Detail (HP): lokasi, identitas, pembelian dan garansi. */
+function DeviceSummary({ device, today }: { device: DeviceDetail; today: string }) {
+  const position = positionText(device);
+  return (
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="device-location" className="flex flex-col gap-3">
+        <h2 id="device-location" className="text-section-title text-ink">
+          Lokasi
+        </h2>
+        <div className="flex flex-col gap-6 md:flex-row md:items-start">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-body">
+            {device.room ? (
+              <>
+                <Field label="Site">{device.site?.name}</Field>
+                <Field label="Room">{device.room.name}</Field>
+                <Field label="Rack">
+                  {device.rack ? (
+                    <Link href={`/racks/${device.rack.id}`} className={`sr-id ${linkClass}`}>
+                      {device.rack.name}
+                    </Link>
+                  ) : (
+                    "Tanpa rack (berdiri di lantai room)"
+                  )}
+                </Field>
+                {position ? (
+                  <Field label="Posisi">
+                    <span className="sr-id">{position}</span>
+                  </Field>
+                ) : null}
+              </>
+            ) : (
+              <Field label="Penempatan">{placeText(device)}</Field>
+            )}
+          </dl>
+          {device.rack ? (
+            // Keputusan PR 6, P7: kedua sisi dengan slot ringkas; device ini bergaris tepi
+            // `air`, device lain menampilkan keterangan saat disorot.
+            <div className="flex flex-col gap-2 md:w-80">
+              <p className="text-label-xs text-ink-muted">
+                <span className="sr-id">{device.rack.name}</span> · {device.rack.heightU}U
+              </p>
+              <RackElevation
+                rackId={device.rack.id}
+                heightU={device.rack.heightU}
+                devices={device.rackResidents.map((r) => ({ ...r, id: r.deviceId }))}
+                highlightId={device.id}
+                size="compact"
+              />
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section aria-labelledby="device-identity" className="flex flex-col gap-3">
+        <h2 id="device-identity" className="text-section-title text-ink">
+          Identitas
+        </h2>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-body">
+          <Field label="Model">
+            <Link href={`/models/${device.model.id}`} className={linkClass}>
+              {device.model.label}
+            </Link>
+            <span className="text-ink-muted"> · {formatU(device.model.heightU)}</span>
+          </Field>
+          <Field label="Device function">{device.function.name}</Field>
+          <Field label="Serial number">
+            <span className="sr-id">{device.serial ?? "—"}</span>
+          </Field>
+        </dl>
+      </section>
+
+      <section aria-labelledby="device-purchase" className="flex flex-col gap-3">
+        <h2 id="device-purchase" className="text-section-title text-ink">
+          Pembelian &amp; garansi
+        </h2>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-body">
+          <Field label="Tanggal beli">{formatDate(device.purchaseDate)}</Field>
+          <Field label="Vendor">{device.vendor ?? "—"}</Field>
+          <Field label="Akhir garansi">
+            <span className="flex flex-wrap items-center gap-2">
+              {formatDate(device.warrantyEnd)}
+              <WarrantyBadge state={warrantyState(device.warrantyEnd, today)} />
+            </span>
+          </Field>
+        </dl>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * HAL-10 Detail device (design.md §9, TPL-02; US-DEV-04, US-DEV-05, US-RAK-02 AC5). Desktop:
+ * tab Ringkasan dan Port & cable. HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail
+ * dan Port & cable. Tab Maintenance, Riwayat, QR, dan tombol Unduh label serta Buat WO
+ * korektif ditambahkan oleh PR yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan
+ * menu Pindah ke stok, Pensiunkan, Hapus.
+ */
+export default async function DeviceDetailPage({ params }: PageProps<"/devices/[id]">) {
+  const user = await requireUser();
+  const device = await loadDevice((await params).id);
+  if (!device) notFound();
+  const today = todayWIB();
+  const canManage = user.role === "admin";
+
+  return (
+    <PageBody>
+      <div className="flex flex-col gap-3">
+        <Breadcrumb
+          items={[
+            { label: "Inventaris" },
+            { label: "Device", href: "/devices" },
+            { label: device.name },
+          ]}
+        />
+        <PageHeader
+          title={device.name}
+          actions={
+            canManage ? (
+              <DeviceActions
+                device={{
+                  id: device.id,
+                  name: device.name,
+                  storedStatus: device.storedStatus,
+                  maintenance: device.status === "maintenance",
+                  leaveImpact: {
+                    location: device.room ? device.location : null,
+                    cables: device.impact.cables,
+                    activePlans: device.impact.activePlans,
+                    scheduledWos: device.impact.scheduledWos,
+                  },
+                  deleteImpact: {
+                    ports: device.ports.length,
+                    cables: device.impact.cables,
+                    plans: device.impact.plans,
+                    workOrders: device.impact.workOrders,
+                  },
+                }}
+              />
+            ) : null
+          }
+        >
+          <div className="flex flex-wrap items-center gap-2" data-testid="device-identity">
+            <span className="sr-id text-body text-ink-muted">{device.assetTag}</span>
+            <DeviceStatusBadge status={device.status} />
+            <WarrantyBadge state={warrantyState(device.warrantyEnd, today)} />
+          </div>
+        </PageHeader>
+      </div>
+
+      <div className="hidden md:block">
+        <Tabs defaultValue="summary">
+          <TabsList aria-label="Bagian detail device">
+            <TabsTrigger value="summary">Ringkasan</TabsTrigger>
+            <TabsTrigger value="ports" count={device.ports.length}>
+              Port &amp; cable
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="summary">
+            <DeviceSummary device={device} today={today} />
+          </TabsContent>
+          <TabsContent value="ports">
+            <DevicePortTable ports={device.ports} />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-4 md:hidden">
+        <LocationCard location={device.location} place={placeText(device)} rack={device.rack} />
+        <div className="flex flex-col divide-y divide-line border-y border-line">
+          <Collapsible className="py-1">
+            <CollapsibleTrigger className="w-full text-body-strong text-ink">
+              Detail
+            </CollapsibleTrigger>
+            <CollapsibleContent className="pt-2 pb-4">
+              <DeviceSummary device={device} today={today} />
+            </CollapsibleContent>
+          </Collapsible>
+          <Collapsible className="py-1">
+            <CollapsibleTrigger className="w-full text-body-strong text-ink">
+              Port &amp; cable ({device.ports.length})
+            </CollapsibleTrigger>
+            <CollapsibleContent className="pt-2 pb-4">
+              <DevicePortTable ports={device.ports} />
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+      </div>
+    </PageBody>
+  );
+}

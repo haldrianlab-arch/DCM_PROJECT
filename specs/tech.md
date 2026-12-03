@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.7 |
-| Tanggal | 3 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 5) |
-| Acuan | [`PRD.md`](PRD.md) v0.10 (apa yang dibangun), [`design.md`](design.md) v0.9 (bagaimana user mengalaminya) |
+| Versi | 0.8 |
+| Tanggal | 4 Des 2026 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 6) |
+| Acuan | [`PRD.md`](PRD.md) v0.11 (apa yang dibangun), [`design.md`](design.md) v0.10 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -49,7 +49,7 @@ Versi dikunci di `package.json` saat inisialisasi (versi stabil terbaru pada har
 | Validasi | `zod` (skema dipakai bersama oleh form dan server action) |
 | Form | `react-hook-form` + `@hookform/resolvers` |
 | UI | `tailwindcss` v4, komponen shadcn/ui (Radix, paket tunggal `radix-ui`), `cmdk` (pilihan dengan pencarian, KOM-06), `lucide-react`, font Geist dan Geist Mono |
-| Tanggal | `date-fns` + `@date-fns/tz` |
+| Tanggal | `date-fns` + `@date-fns/tz` (dipasang PR 6: `todayWIB`, `addInterval`, garansi) |
 | QR | `qrcode` (SVG di server) |
 | Tes | `vitest`, `@playwright/test` |
 | Mutu kode | ESLint, Prettier, `tsc --noEmit` di CI |
@@ -90,6 +90,8 @@ src/
     port-pattern.ts             pola rentang port template `port[1-48]` (US-CAT-03)
     catalog-rules.ts            kunci spesifikasi model, nama port ganda, duplikat model
     catalog-messages.ts         kalimat pesan katalog
+    device-rules.ts             penempatan per status (BR-05), dampak pindah status, hapus, daya setelah dipasang
+    device-messages.ts          kalimat pesan device (posisi, status, MOD-06 dampak)
     schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
@@ -98,7 +100,9 @@ src/
     auth.ts                     konfigurasi Better Auth
     authz.ts                    requireUser, requireRole, canWorkOn
     audit.ts                    writeAudit(tx, ...)
-    counters.ts                 nextAssetTag, nextWoNumber
+    counters.ts                 nextAssetTag, nextAssetTags (seed), nextWoNumber
+    devices.ts                  penulisan device bersama action dan seed: buat device + port, kunci rack,
+                                periksa posisi, dampak keluar layanan (bukan "use server")
     actions/                    server action per entitas; result.ts = tipe ActionResult dan helper;
                                 mutation.ts = adminMutation (pola §7 untuk action khusus Admin)
     queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter
@@ -233,6 +237,8 @@ Kasus uji minimal: semua AC US-DEV-02, ditambah U1, U tertinggi, irisan sebagian
 
 **Tinggi rack minimal (US-RAK-01 AC4):** `highestOccupiedU(occupants)` = U tertinggi yang ditempati (atau `null` bila kosong). `updateRack` mengunci baris rack (`SELECT ... FOR UPDATE`) sebelum memeriksanya, sehingga pemasangan device ke rack yang sama (PR 6, juga mengunci rack) menunggu.
 
+**Pemeriksaan posisi di form dan server (PR 6):** halaman form device memuat semua rack beserta device penghuninya (data kecil, Asumsi 2), lalu pratinjau KOM-33 memanggil `checkPlacement` yang sama setiap kali model, rack, sisi, atau posisi berubah. Server tetap memeriksa ulang di dalam transaksi: rack tujuan dikunci `FOR UPDATE` (pindah rack mengunci rack lama dan baru berurutan id agar tidak deadlock), model dibaca `FOR SHARE`, lalu `checkPlacement` dengan device lain di rack itu. Room rack harus sama dengan room device. Model 0U di rack disimpan tanpa sisi dan posisi; device tanpa rack (termasuk model setinggi rack seperti CRAC) tidak masuk perhitungan U (`normalizePlacement`).
+
 **Pindah induk (US-LOC-01 AC6, US-RAK-01 AC5):** room pindah site cukup mengubah `rooms.site_id` (rack dan device menunjuk ke room). Rack pindah room mengubah `racks.room_id` sekaligus `devices.room_id` semua device di rack itu dalam transaksi yang sama, posisi U dan sisi tetap; audit ditulis untuk rack dan setiap device.
 
 ### 5.2 Impact analysis
@@ -272,7 +278,10 @@ Kasus uji minimal:
 - **Hak mengerjakan:** `canWorkOn(user, wo)` = Admin, atau Teknisi yang `technician_id`-nya sama.
 - **Penutupan WO preventif (BR-09):** dalam transaksi yang sama, `plan.next_due = wo.due + interval`.
 - **Terlambat (BR-10):** `isOverdue(wo, today)` = `due < today` dan status terbuka; tidak disimpan.
-- **Perubahan status device ke Stok/Pensiun (US-DEV-03 AC3):** satu transaksi yang mengosongkan penempatan, menghapus cable, menonaktifkan plan, membatalkan WO `scheduled`, dan menulis audit untuk setiap perubahan.
+- **Perubahan status device ke Stok/Pensiun (US-DEV-03 AC3):** satu transaksi yang mengosongkan penempatan, menghapus cable, menonaktifkan plan, membatalkan WO `scheduled` dengan alasan *"Device dipindah ke status Stok/Pensiun"*, dan menulis audit untuk setiap perubahan (`leaveService` di `server/devices.ts`, dipakai form ubah dan menu HAL-10). Ditolak bila ada WO `in_progress`, dengan nomornya (AC5).
+- **Transisi status device (PR 6):** Stok, Aktif, dan Pensiun boleh saling berpindah (Pensiun → Aktif untuk device yang dipasang ulang). Dampak AC3 berlaku setiap kali tujuan Stok atau Pensiun; MOD-06 sebelum menyimpan hanya muncul bila dari Aktif. Penempatan boleh diubah walau device Maintenance; hanya status yang terkunci (BR-16).
+- **BR-09 saat pembatalan otomatis (PR 6):** WO preventif Terjadwal yang dibatalkan karena device pindah status tetap memajukan `next_due` maintenance plan-nya (tenggat WO + interval), lalu plan dinonaktifkan.
+- **Hapus device (US-DEV-05, BR-14):** ditolak bila device punya WO apa pun. Bila tidak: cable device dihapus (FK RESTRICT), maintenance plan beserta checklist-nya ikut dihapus (keputusan PR 6, PRD v0.11), lalu device (port ikut terhapus, CASCADE). Audit satu baris per cable, plan, dan device (daftar port di `before`).
 
 ### 5.4 Tanggal (T9)
 
@@ -338,6 +347,7 @@ export async function placeDevice(input: unknown) {
 - Kunci `fieldErrors` memakai path lengkap dari Zod: kolom datar `name`, kolom dalam daftar `portTemplates.3.name`, agar error tampil di baris yang tepat.
 - **Port template disimpan ganti-semua:** ubah model menghapus lalu menyisipkan ulang port template dalam transaksi yang sama. Aman karena port device tidak punya FK ke port template (BR-20, US-CAT-02 AC4). Audit model menyimpan daftar port template di `before`/`after`.
 - **Kunci model:** `updateModel` mengunci baris model (`FOR UPDATE`) sebelum menghitung device pemakainya (US-CAT-02 AC6). Pembuatan device di PR 6 membaca model dengan `FOR SHARE`, agar tidak lolos bersamaan dengan perubahan tinggi.
+- **Kunci device (PR 6):** `createDevice` membaca model `FOR SHARE` dan mengunci rack tujuan `FOR UPDATE` sebelum `checkPlacement`; `updateDevice` mengunci baris device lalu rack lama dan baru. Asset tag tidak ada di skema ubah, jadi tidak bisa diubah lewat action mana pun (US-DEV-01 AC4); model juga tidak ada di skema ubah.
 - **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
@@ -382,6 +392,7 @@ export async function placeDevice(input: unknown) {
 - Seed memakai server action/fungsi domain yang sama dengan aplikasi bila memungkinkan, agar data demo juga lolos aturan bisnis.
 - Akun demo (Andi, Rina, Joko, Sari) memakai password dari environment variable `SEED_PASSWORD`, tidak ditulis di repo.
 - Katalog demo (`db/seed/catalog.ts`, PR 5): 6 manufacturer, 8 device function, 11 model; port template dibuat dengan `expandPortPattern` yang sama dengan form.
+- Device demo (`db/seed/devices.ts`, PR 6): 34 device (28 di rack, 3 tanpa rack, 2 Stok, 1 Pensiun), RK-A01 = 4.300 / 5.000 W dan 5,5U. Aturan yang sama dengan aplikasi (`checkPlacement`, `normalizePlacement`, asset tag lewat `counters.ts`, port lewat `portsFromTemplates`), tetapi disimpan sekaligus: 34 × 7 perintah ke Neon us-east-2 membuat seed dan tes yang mereset data melewati batas 30 detik, sedangkan versi sekaligus selesai dalam beberapa perintah.
 
 ---
 
@@ -487,3 +498,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.5 | 3 Des 2026 | Keputusan PR 4: `cmdk` dan paket `radix-ui` (§2); `domain/schemas/`, `rack-elevation.ts`, `device-status.ts`, `location-messages.ts`, `server/db/errors.ts`, `server/actions/result.ts` (§3); U terpakai per sisi, tinggi rack minimal dengan kunci baris, dan pindah induk lokasi (§5.1); `ActionResult`, `authorize`, pemetaan error constraint, dan query yang menerima `db` (§7) |
 | 0.6 | 3 Des 2026 | Keputusan PR 5: berkas katalog di `domain/` dan `server/actions/mutation.ts` (§3); `adminMutation`, kunci `fieldErrors` bertingkat, port template ganti-semua, kunci model untuk PR 6, pola rentang di skema (§7); halaman daftar dengan parameter URL dan `useUnsavedGuard` (§10); seed katalog (§11); `jeda()` dan `E2E_JEDA` untuk video E2E (§12) |
 | 0.7 | 4 Des 2026 | Koreksi §13: branch Neon preview tidak terhapus otomatis setelah merge; dihapus manual agar kuota branch tidak penuh (temuan PR 5) |
+| 0.8 | 4 Des 2026 | Keputusan PR 6: paket tanggal dipasang (§2); `device-rules.ts`, `device-messages.ts`, `server/devices.ts`, `nextAssetTags` (§3); pemeriksaan posisi di form dan server dengan kunci rack (§5.1); transisi status, BR-09 saat pembatalan otomatis, hapus device beserta maintenance plan (§5.3); kunci device (§7); seed device sekaligus (§11) |

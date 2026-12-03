@@ -19,12 +19,13 @@ v Kampus Utama  · 2 room                                                       
     ┌──────────┬────────┬────────────┬──────────────────────────┬─────────────────────┬───────┐
     │ Nama     │ Tinggi │ U terpakai │ Utilisasi                │ Estimasi daya       │       │
     ├──────────┼────────┼────────────┼──────────────────────────┼─────────────────────┼───────┤
-    │ RK-A01   │ 42U    │ 9U         │ ████░░░░░░░░░░░░  21%    │ 3.450 / 5.000 W 69% │ [...] │
-    │ RK-A02   │ 42U    │ 7U         │ ███░░░░░░░░░░░░░  17%    │ 2.100 W             │ [...] │
-    │ RK-A03   │ 42U    │ 8U         │ ███░░░░░░░░░░░░░  19%    │ 2.600 W             │ [...] │
-    │ RK-A04   │ 42U    │ 10U        │ ████░░░░░░░░░░░░  24%    │ 3.000 W             │ [...] │
+    │ RK-A01   │ 42U    │ 5,5U       │ ██░░░░░░░░░░░░░░  13%    │ 4.300 / 5.000 W 86% │ [...] │
+    │ RK-A02   │ 42U    │ 5,5U       │ ██░░░░░░░░░░░░░░  13%    │ 3.350 W             │ [...] │
+    │ RK-A03   │ 42U    │ 4,5U       │ ██░░░░░░░░░░░░░░  11%    │ 3.050 W             │ [...] │
+    │ RK-A04   │ 42U    │ 7U         │ ███░░░░░░░░░░░░░  17%    │ 3.630 W             │ [...] │
     └──────────┴────────┴────────────┴──────────────────────────┴─────────────────────┴───────┘
-    "3.450 / 5.000 W 69%" bila rack punya kapasitas daya (Should); selain itu hanya estimasi.
+    "4.300 / 5.000 W 86%" bila rack punya kapasitas daya (Should); selain itu hanya estimasi.
+    Angka sama dengan data demo (seed PR 6, PRD Lampiran A); U terpakai dihitung per sisi (BR-04).
     Tanpa rack:  ups-01 {Aktif}   crac-01 {Aktif}   crac-02 {Aktif}      
 
   v Ruang Server Gedung B  · 0 rack                                              [...]
@@ -114,24 +115,24 @@ Inventaris > Lokasi > RK-A01
 RK-A01                                  [ Cetak label semua device ] [ Ubah ] [...]
 _Kampus Utama_ / _Ruang Server Gedung A_
 
-42U · 9U terpakai · 33U kosong · 21%
-Estimasi daya 3.450 / 5.000 W (69%)  ███████████░░░░░   (1 device tanpa data daya)
+42U · 5,5U terpakai · 36,5U kosong · 13%
+Estimasi daya 4.300 / 5.000 W (86%)  ██████████████░░   (2 device tanpa data daya)
 
             Depan                                  Belakang
      ┌──────────────────────────────┐      ┌──────────────────────────────┐
  U42 │ .....                        │      │▌sw-tor-01          {Aktif}   │
  U41 │ ..... + Pasang di sini ..... │ ←    │ .....                        │
- U40 │▌srv-web-01                   │ slot │▌//// srv-web-01 //////////// │
- U39 │▌                    {Aktif}  │ ko-  │▌//////////////////////////// │
- U38 │▌srv-db-01                    │ song │▌//// srv-db-01 ///////////// │
- U37 │▌              {Maintenance}  │ di-  │▌//////////////////////////// │
+ U40 │▌srv-web-01          {Aktif}  │ slot │▌//// srv-web-01 //////////// │
+ U39 │ .....                        │ ko-  │ .....                        │
+ U38 │▌srv-db-01     {Maintenance}  │ song │▌//// srv-db-01 ///////////// │
+ U37 │ .....                        │ di-  │ .....                        │
  U36 │ .....                        │ sorot│ .....                        │
- U35 │▌core-sw-01          {Aktif}  │      │ .....                        │
- U34 │▌fw-01               {Aktif}  │      │ .....                        │
+ U35 │▌core-sw-01          {Aktif}  │      │▌//// core-sw-01 //////////// │
+ U34 │▌fw-01               {Aktif}  │      │▌//// fw-01 ///////////////// │
  U33 │ .....                        │      │ .....                        │
  U32 │ .....                        │      │ .....                        │
- U31 │▌srv-web-02                   │      │▌//// srv-web-02 //////////// │
- U30 │▌                    {Aktif}  │      │▌//////////////////////////// │
+ U31 │▌srv-web-02          {Aktif}  │      │▌//// srv-web-02 //////////// │
+ U30 │ .....                        │      │ .....                        │
  U29 │ .....                        │      │ .....                        │
      │  ...                         │      │  ...                         │
  U2  │ .....                        │      │ .....                        │
@@ -142,7 +143,8 @@ Terpasang 0U:   pdu-a01-a {Aktif}    pdu-a01-b {Aktif}
 
   ▌ = garis kiri warna device function (server biru, switch/firewall cokelat, dst.)
   //// = sisi lain device full-depth (berarsir, tanpa lencana)
-  sw-tor-01 dan core-sw-01 half-depth: hanya tampil di satu sisi
+  sw-tor-01 half-depth: hanya tampil di sisi belakang. Server R650 1U; core-sw-01 dan fw-01 full-depth.
+  srv-db-01 tampil Maintenance setelah WO Dikerjakan di-seed (PR 10); sebelum itu Aktif.
 ```
 
 ### Keterangan saat blok disorot
@@ -164,16 +166,16 @@ Terpasang 0U:   pdu-a01-a {Aktif}    pdu-a01-b {Aktif}
 ┌──────────────────────────┐
 │ < Lokasi                 │
 │ RK-A01              [...]│
-│ 42U · 9U terpakai · 21%  │
+│ 42U · 5,5U terpakai · 13%│
 │                          │
 │      Depan    Belakang   │
 │    ┌────────┬────────┐   │
 │ U42│ ...    │▌sw-tor │   │
 │ U41│ ...    │ ...    │   │
-│ U40│▌srv-web│▌/////// │   │
-│ U39│▌   {v} │▌/////// │   │
-│ U38│▌srv-db │▌/////// │   │
-│ U37│▌   {~} │▌/////// │   │
+│ U40│▌srv {v}│▌/////// │   │
+│ U39│ ...    │ ...    │   │
+│ U38│▌srv {~}│▌/////// │   │
+│ U37│ ...    │ ...    │   │
 │    │  ...   │  ...   │   │
 │    └────────┴────────┘   │
 │ {v} {~} = lencana versi  │
@@ -201,13 +203,13 @@ Device                                                          [# Tambah device
 ┌───┬─────────────┬──────────┬───────────┬──────────────────┬───────────────────┬───────────────┬──────────────┬─────┐
 │[ ]│ Nama        │ Asset tag│ Function  │ Model            │ Lokasi            │ Status        │ Akhir garansi│     │
 ├───┼─────────────┼──────────┼───────────┼──────────────────┼───────────────────┼───────────────┼──────────────┼─────┤
-│[x]│ srv-web-01  │ DCM-0001 │ Server    │ Dell R650        │ RK-A01 · U39-U40  │ {Aktif}       │ 12 Mar 2028  │[...]│
+│[x]│ srv-web-01  │ DCM-0001 │ Server    │ Dell R650        │ RK-A01 · U40      │ {Aktif}       │ 12 Mar 2028  │[...]│
 │[x]│ sw-tor-01   │ DCM-0002 │ Switch    │ Cisco C9300-48T  │ RK-A01 · U42      │ {Aktif}       │ 1 Jun 2027   │[...]│
 │[ ]│ pdu-a01-a   │ DCM-0003 │ PDU       │ APC AP8941       │ RK-A01 · 0U       │ {Aktif}       │ —            │[...]│
-│[ ]│ srv-db-01   │ DCM-0007 │ Server    │ Dell R650        │ RK-A01 · U37-U38  │ {Maintenance} │ 2 Okt 2026 ▲ │[...]│
-│[ ]│ ups-01      │ DCM-0020 │ UPS       │ APC SRT10K       │ Gedung A · tanpa  │ {Aktif}       │ 5 Jan 2027   │[...]│
+│[ ]│ srv-db-01   │ DCM-0007 │ Server    │ Dell R650        │ RK-A01 · U38      │ {Maintenance} │ 2 Okt 2026 ▲ │[...]│
+│[ ]│ ups-01      │ DCM-0029 │ UPS       │ APC SRT10K       │ Gedung A · tanpa  │ {Aktif}       │ 5 Jan 2027   │[...]│
 │   │             │          │           │                  │ rack              │               │              │     │
-│[ ]│ srv-app-03  │ DCM-0021 │ Server    │ HPE DL380 Gen11  │ —                 │ {Stok}        │ 20 Agu 2029  │[...]│
+│[ ]│ srv-app-03  │ DCM-0032 │ Server    │ Dell R640        │ —                 │ {Stok}        │ 20 Agu 2029  │[...]│
 └───┴─────────────┴──────────┴───────────┴──────────────────┴───────────────────┴───────────────┴──────────────┴─────┘
 Menampilkan 1-25 dari 23 device                                          < 1 >
 
@@ -231,7 +233,7 @@ Identitas
   [ srv-app-04                         ]
 
   Model
-  [ Dell PowerEdge R650 (2U, full-depth)   v]
+  [ Dell PowerEdge R750 (2U, full-depth)   v]
 
   Device function
   [ Server                                 v]
@@ -246,10 +248,10 @@ Penempatan                                         Pratinjau RK-A02 · depan
   Room                                             ┌──────────────┐
   [ Ruang Server Gedung A               v]     U42 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ sw-tor-02
                                                U41 │XXXXXXXXXXXXXX│ ← merah
-  Rack (opsional)                              U40 │XXXXXXXXXXXXXX│ ← merah
-  [ RK-A02                              v]     U39 │              │
-                                               U38 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-  Sisi                                         U37 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+  Rack (opsional)                              U40 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ srv-app-01
+  [ RK-A02                              v]     U39 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+                                               U38 │              │
+  Sisi                                         U37 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ srv-app-02
   (•) Depan   ( ) Belakang                         │     ...      │
                                                    └──────────────┘
   Posisi U                                         (!) U41-U42 bertabrakan
@@ -259,7 +261,7 @@ Penempatan                                         Pratinjau RK-A02 · depan
                                                        di sisi belakang).
 
                                                    Estimasi daya rack:
-                                                   2.100 W → 2.900 W
+                                                   3.350 W → 4.450 W
                                                    (tanpa kapasitas daya)
 
 Pembelian & garansi
@@ -270,7 +272,7 @@ Pembelian & garansi
                                                      [ Batal ] [# Simpan device ]
 ```
 
-Setelah posisi diganti ke U39, sorotan pratinjau berubah warna `air` di U39-U40 dan pesan hilang.
+Setelah posisi diganti ke U32, sorotan pratinjau berubah warna `air` di U32-U33 dan pesan hilang (angka sama dengan data demo RK-A02, seed PR 6).
 
 Bila rack punya kapasitas daya dan pemasangan melewatinya (Should), di bawah pratinjau tampil peringatan amber, bukan merah, dan tombol Simpan tetap aktif:
 
@@ -329,11 +331,11 @@ DCM-0007 · {Maintenance} · {Garansi habis}                     [...]: Pindah k
 Lokasi                                            ┌──────┐
   Site        Kampus Utama                        │▓▓▓▓▓▓│
   Room        Ruang Server Gedung A           U38 │██████│ ← device ini (garis air)
-  Rack        _RK-A01_                        U37 │██████│
-  Posisi      U37-U38 · depan                     │▓▓▓▓▓▓│
+  Rack        _RK-A01_                        U37 │      │
+  Posisi      U38 · depan                         │▓▓▓▓▓▓│
                                                   └──────┘
 Spesifikasi
-  Model             Dell PowerEdge R650 (2U, full-depth)
+  Model             Dell PowerEdge R650 (1U, full-depth)
   Device function   Server (IT)
   Serial number     7XK92M3
 
@@ -403,7 +405,7 @@ WO terbuka
 ┌─────────────────────────────────────────────┐
 │ WO-0010                {Dikerjakan}{Terlambat}│
 │ Cek fisik srv-db-01                         │
-│ RK-A01 · U37-U38 · tenggat 6 Okt 2026       │
+│ RK-A01 · U38 · tenggat 6 Okt 2026           │
 │ Preventif                                   │
 └─────────────────────────────────────────────┘
 
@@ -427,7 +429,7 @@ Riwayat WO
 │ Waktu                │ Pelaku │ Aksi  │ Ringkasan                          │
 ├──────────────────────┼────────┼───────┼────────────────────────────────────┤
 │ 9 Okt 2026, 08.12    │ Sistem │ Ubah  │ Status: Aktif → Maintenance        │
-│ 3 Sep 2026, 10.40    │ Andi   │ Ubah  │ Posisi: U35-U36 → U37-U38          │
+│ 3 Sep 2026, 10.40    │ Andi   │ Ubah  │ Posisi: U36 → U38                  │
 │ 2 Okt 2023, 09.00    │ Andi   │ Buat  │ Device dibuat                      │
 └──────────────────────┴────────┴───────┴────────────────────────────────────┘
   klik baris → MOD-09 Detail audit
@@ -444,7 +446,7 @@ Riwayat WO
 │ {Garansi habis}          │
 │                          │
 │ ┌──────────────────────┐ │
-│ │ RK-A01 · U37-U38     │ │  ← KOM-43 kartu lokasi,
+│ │ RK-A01 · U38         │ │  ← KOM-43 kartu lokasi,
 │ │ · depan              │ │    teks besar
 │ │ Kampus Utama /       │ │
 │ │ Ruang Server Gedung A│ │
@@ -528,7 +530,7 @@ Tambah cable
 Sambungan
   Ujung A                                     Ujung B
   Device                                      Device
-  [ srv-db-01  (RK-A01 · U37-U38)      v]     [ sw-tor-01  (RK-A01 · U42)       v]
+  [ srv-db-01  (RK-A01 · U38)          v]     [ sw-tor-01  (RK-A01 · U42)       v]
   Port                                        Port
   [ eth1 · Data · RJ45                 v]     [ Pilih port                       v]
                                               ┌──────────────────────────────────┐

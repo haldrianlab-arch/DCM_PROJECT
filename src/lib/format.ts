@@ -52,3 +52,36 @@ export function parseIdNumber(text: string): number | null {
   if (!/^-?\d+(\.\d+)?$/.test(normalized)) return Number.NaN;
   return Number(normalized);
 }
+
+/**
+ * Lokasi singkat device (design.md §6.5): *RK-A01 · U39-U40* (di rack), *RK-A01 · 0U* (0U),
+ * *Ruang Server Gedung A · tanpa rack* (tanpa rack), *—* (Stok/Pensiun).
+ */
+export function formatShortLocation(location: {
+  rackName: string | null;
+  roomName: string | null;
+  positionU: number | null;
+  heightU: number;
+}): string {
+  const { rackName, roomName, positionU, heightU } = location;
+  if (rackName) {
+    if (positionU === null || heightU <= 0) return `${rackName} · 0U`;
+    return `${rackName} · ${formatUnitRange(positionU, positionU + heightU - 1)}`;
+  }
+  if (roomName) return `${roomName} · tanpa rack`;
+  return "—";
+}
+
+const DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Tanggal `YYYY-MM-DD` → "5 Okt 2026" (design.md §6.5); kosong → "—". */
+export function formatDate(date: string | null): string {
+  if (!date) return "—";
+  const [year, month, day] = date.split("-").map(Number);
+  return DATE_FORMAT.format(new Date(Date.UTC(year, month - 1, day))).replace(".", "");
+}

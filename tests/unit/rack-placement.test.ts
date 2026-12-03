@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  checkPlacement,
   highestOccupiedU,
   occupiedFaces,
   occupiedRange,
   rackUsage,
+  type PlacedOccupant,
   type RackOccupant,
 } from "@/domain/rack-placement";
 
@@ -109,5 +111,168 @@ describe("US-RAK-01 tinggi rack tidak boleh di bawah U tertinggi terpakai", () =
 
   it("AC4: device 0U tidak menentukan tinggi minimal", () => {
     expect(highestOccupiedU([device({ positionU: 1, heightU: 0 })])).toBeNull();
+  });
+});
+
+const placed = (deviceId: string, overrides: Partial<RackOccupant>): PlacedOccupant => ({
+  deviceId,
+  ...device(overrides),
+});
+
+describe("US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1)", () => {
+  const halfRearU10 = placed("half-rear", { positionU: 10, face: "rear" });
+  const fullU10 = placed("full", { positionU: 10, fullDepth: true });
+
+  it("AC1: U10 sisi depan kosong → device half-depth 1U di U10 depan berhasil", () => {
+    expect(checkPlacement(42, device({ positionU: 10 }), [])).toEqual({ ok: true });
+  });
+
+  it("AC2: full-depth di U10 → device apa pun di U10 sisi mana pun ditolak, menyebut device-nya", () => {
+    const collision = { ok: false, reason: "collision", withDeviceIds: ["full"] };
+    expect(checkPlacement(42, device({ positionU: 10, face: "front" }), [fullU10])).toEqual(
+      collision,
+    );
+    expect(checkPlacement(42, device({ positionU: 10, face: "rear" }), [fullU10])).toEqual(
+      collision,
+    );
+    expect(checkPlacement(42, device({ positionU: 10, fullDepth: true }), [fullU10])).toEqual(
+      collision,
+    );
+  });
+
+  it("AC2: full-depth yang dipasang dari sisi belakang juga menahan sisi depan", () => {
+    const fullFromRear = placed("full-rear", { positionU: 10, fullDepth: true, face: "rear" });
+    expect(checkPlacement(42, device({ positionU: 10, face: "front" }), [fullFromRear])).toEqual({
+      ok: false,
+      reason: "collision",
+      withDeviceIds: ["full-rear"],
+    });
+  });
+
+  it("AC3: half-depth di U10 belakang → half-depth di U10 depan berhasil", () => {
+    expect(checkPlacement(42, device({ positionU: 10, face: "front" }), [halfRearU10])).toEqual({
+      ok: true,
+    });
+  });
+
+  it("AC3: half-depth di U10 belakang → half-depth lain di U10 belakang ditolak", () => {
+    expect(checkPlacement(42, device({ positionU: 10, face: "rear" }), [halfRearU10])).toEqual({
+      ok: false,
+      reason: "collision",
+      withDeviceIds: ["half-rear"],
+    });
+  });
+
+  it("AC4: half-depth di U10 belakang → full-depth di U10 ditolak (dari sisi depan maupun belakang)", () => {
+    for (const face of ["front", "rear"] as const) {
+      expect(
+        checkPlacement(42, device({ positionU: 10, fullDepth: true, face }), [halfRearU10]),
+      ).toEqual({ ok: false, reason: "collision", withDeviceIds: ["half-rear"] });
+    }
+  });
+
+  it("AC5: rack 42U → device 2U di U42 ditolak karena melebihi tinggi rack", () => {
+    expect(checkPlacement(42, device({ positionU: 42, heightU: 2 }), [])).toEqual({
+      ok: false,
+      reason: "over_height",
+      withDeviceIds: [],
+    });
+  });
+
+  it("AC5: device 2U di U41 (U teratas = U42) masih muat; device 1U di U42 juga muat", () => {
+    expect(checkPlacement(42, device({ positionU: 41, heightU: 2 }), [])).toEqual({ ok: true });
+    expect(checkPlacement(42, device({ positionU: 42 }), [])).toEqual({ ok: true });
+  });
+
+  it("AC5: device lebih tinggi dari rack ditolak di posisi mana pun", () => {
+    expect(checkPlacement(4, device({ positionU: 1, heightU: 6 }), [])).toMatchObject({
+      ok: false,
+      reason: "over_height",
+    });
+  });
+
+  it("BR-02: posisi di bawah U1 ditolak; U1 sendiri berhasil", () => {
+    expect(checkPlacement(42, device({ positionU: 0 }), [])).toMatchObject({
+      ok: false,
+      reason: "below_1",
+    });
+    expect(checkPlacement(42, device({ positionU: -3, heightU: 2 }), [])).toMatchObject({
+      reason: "below_1",
+    });
+    expect(checkPlacement(42, device({ positionU: 1, heightU: 2 }), [])).toEqual({ ok: true });
+  });
+
+  it("AC7: device 2U di U5 menempati U5 dan U6, jadi bertabrakan dengan device di U6 tetapi tidak di U7 atau U4", () => {
+    const candidate = device({ positionU: 5, heightU: 2 });
+    expect(checkPlacement(42, candidate, [placed("u6", { positionU: 6 })])).toMatchObject({
+      reason: "collision",
+      withDeviceIds: ["u6"],
+    });
+    expect(
+      checkPlacement(42, candidate, [
+        placed("u7", { positionU: 7 }),
+        placed("u4", { positionU: 4 }),
+      ]),
+    ).toEqual({ ok: true });
+  });
+
+  it("irisan sebagian dari bawah dan dari atas sama-sama ditolak", () => {
+    const existing = placed("2u-at-20", { positionU: 20, heightU: 2 });
+    expect(checkPlacement(42, device({ positionU: 19, heightU: 2 }), [existing])).toMatchObject({
+      reason: "collision",
+    });
+    expect(checkPlacement(42, device({ positionU: 21, heightU: 3 }), [existing])).toMatchObject({
+      reason: "collision",
+    });
+    expect(checkPlacement(42, device({ positionU: 22, heightU: 3 }), [existing])).toEqual({
+      ok: true,
+    });
+    expect(checkPlacement(42, device({ positionU: 18, heightU: 2 }), [existing])).toEqual({
+      ok: true,
+    });
+  });
+
+  it("device 4U yang menutupi dua device 1U menyebut keduanya", () => {
+    const result = checkPlacement(42, device({ positionU: 10, heightU: 4, fullDepth: true }), [
+      placed("a", { positionU: 11 }),
+      placed("b", { positionU: 13, face: "rear" }),
+      placed("c", { positionU: 14 }),
+    ]);
+    expect(result).toEqual({ ok: false, reason: "collision", withDeviceIds: ["a", "b"] });
+  });
+
+  it("AC9: device yang dipindah tidak bertabrakan dengan posisi lamanya sendiri (tidak ada di `others`)", () => {
+    // Device 2U di U10-U11 digeser satu U ke atas (U11-U12): beririsan dengan posisi lama.
+    const others = [placed("neighbour", { positionU: 20 })];
+    expect(
+      checkPlacement(42, device({ positionU: 11, heightU: 2, fullDepth: true }), others),
+    ).toEqual({
+      ok: true,
+    });
+  });
+
+  it("AC9: aturan AC2-AC5 tetap berlaku saat memindah device", () => {
+    const others = [fullU10];
+    expect(checkPlacement(42, device({ positionU: 9, heightU: 2 }), others)).toMatchObject({
+      reason: "collision",
+    });
+    expect(checkPlacement(42, device({ positionU: 42, heightU: 2 }), others)).toMatchObject({
+      reason: "over_height",
+    });
+  });
+
+  it("AC6, BR-04: device 0U tidak diperiksa posisinya dan tidak menahan device lain", () => {
+    expect(checkPlacement(42, device({ positionU: 10, heightU: 0 }), [fullU10])).toEqual({
+      ok: true,
+    });
+    expect(
+      checkPlacement(42, device({ positionU: 10 }), [placed("pdu", { positionU: 10, heightU: 0 })]),
+    ).toEqual({ ok: true });
+  });
+
+  it("batas rack dicek lebih dulu daripada tabrakan", () => {
+    expect(
+      checkPlacement(42, device({ positionU: 42, heightU: 2 }), [placed("top", { positionU: 42 })]),
+    ).toMatchObject({ reason: "over_height" });
   });
 });
