@@ -337,6 +337,27 @@ test.describe("Model dan port template (Admin)", () => {
     });
   });
 
+  test("US-CAT-02 AC5: model yang tidak dipakai dihapus langsung dari menu baris daftar", async ({
+    page,
+  }, info) => {
+    test.setTimeout(120_000);
+    const { manufacturer, label } = await createTestModel(catalogPrefix(info));
+    await login(page, ANDI);
+    await page.goto("/models");
+    await search(page, "Cari model", manufacturer.name);
+    await expect(page.getByRole("row", { name: /Model Uji/ })).toBeVisible();
+
+    await rowAction(page, label, "Hapus");
+    const dialog = page.getByRole("alertdialog", { name: `Hapus model ${label}?` });
+    await expect(dialog).toContainText("Model dan 2 port template-nya dihapus permanen.");
+    await jeda(page);
+    await dialog.getByRole("button", { name: "Hapus" }).click();
+    await expect(toast(page, "Model dihapus")).toBeVisible();
+    await expect(page).toHaveURL(/\/models\?q=/);
+    await expect(page.getByText("Tidak ada model yang cocok.")).toBeVisible();
+    await jeda(page);
+  });
+
   test("US-CAT-02, design.md §6.2: meninggalkan form model yang sudah diubah meminta konfirmasi", async ({
     page,
   }) => {
