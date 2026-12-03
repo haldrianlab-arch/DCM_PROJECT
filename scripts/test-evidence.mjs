@@ -65,6 +65,8 @@ checks.push(
   run("E2E (Playwright)", "pnpm exec playwright test --reporter=list,html,json", {
     CI: "1",
     PLAYWRIGHT_JSON_OUTPUT_FILE: playwrightJson,
+    // Jeda di langkah penting agar alur modal dan form mudah diikuti di video (tests/e2e/pace.ts).
+    E2E_JEDA: "1",
   }),
 );
 run("Seed ulang akun demo", "pnpm db:seed");
