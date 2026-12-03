@@ -9,6 +9,7 @@ Penjelasan setiap PR dengan bahasa presentasi: tujuan, apa yang dibangun, keputu
 | [PR 3: Skema database dan seed lokasi](pr-03-skema-seed.md) | Semua tabel dan aturan penjaganya, nomor berurutan, audit log, seed lokasi |
 | [PR 4: Lokasi dan rack](pr-04-lokasi-rack.md) | Halaman Lokasi dan Detail rack, elevation, U terpakai per sisi, estimasi daya, pola server action dan form |
 | [PR 5: Katalog](pr-05-katalog.md) | Manufacturer, device function, model dan port template (pola rentang, duplikat model), kunci spesifikasi model, tabel daftar dengan cari dan filter, seed katalog |
+| [PR 6: Device](pr-06-device.md) | Device dari model (port tersalin, asset tag berurutan), pratinjau posisi rack dan estimasi daya, status Stok/Aktif/Pensiun beserta dampaknya, hapus vs pensiun, detail device, seed 34 device |
 | [Environment variable](environment-variable.md) | Setiap variabel `.env`, Vercel, dan GitHub: untuk apa dan didapat dari mana |
 
 Bukti testing (hasil setiap tes, PR asalnya, dan video E2E): [`docs/testing/`](../testing/README.md).

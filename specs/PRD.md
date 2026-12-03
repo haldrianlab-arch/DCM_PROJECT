@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.10 (spesifikasi model terkunci bila dipakai device; katalog demo dirinci) |
-| Tanggal | 3 Desember 2026 |
+| Versi | 0.11 (hapus device ikut menghapus maintenance plan-nya) |
+| Tanggal | 4 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -253,7 +253,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC2:** Given akhir garansi tinggal 30 hari atau kurang, Then tampil penanda "Garansi segera habis"; jika sudah lewat, tampil "Garansi habis"; jika akhir garansi kosong, tidak ada penanda.
 
 **US-DEV-05 (Must)** Sebagai Admin, saya ingin menghapus device yang salah input tanpa menghilangkan riwayat.
-- **AC1:** Given device belum pernah punya WO, When dihapus, Then device beserta port dan cable-nya terhapus permanen setelah konfirmasi.
+- **AC1:** Given device belum pernah punya WO, When dihapus, Then device beserta port dan cable-nya terhapus permanen setelah konfirmasi. Maintenance plan device itu (yang belum pernah menghasilkan WO) ikut terhapus, dan jumlahnya disebut di konfirmasi.
 - **AC2:** Given device sudah punya riwayat WO, When dihapus, Then ditolak dengan saran mengubah statusnya menjadi Pensiun.
 
 **US-DEV-06 (Should)** Sebagai Admin, saya ingin menyesuaikan port sebuah device tanpa mengubah model, misalnya saat server ditambah kartu jaringan.
@@ -757,3 +757,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.8 | 3 Des 2026 | **Lampiran A:** room "Ruang Server Gedung B" kosong ditambahkan, mengikuti wireframe dan design.md (pemilih room, contoh hapus room). Keputusan PR 3. |
 | 0.9 | 3 Des 2026 | **BR-04:** U terpakai dihitung per sisi (half-depth 1U = 0,5U), agar rack yang sisi belakangnya masih kosong tidak tampak penuh. Keputusan PR 4. |
 | 0.10 | 3 Des 2026 | **US-CAT-02 AC6:** tinggi U dan full-depth model terkunci bila model dipakai device. **US-CAT-01:** catatan bahwa kategori device function boleh diubah dan berlaku untuk penugasan berikutnya. **Lampiran A:** daftar 11 model katalog demo dengan tinggi, daya, dan port template. Keputusan PR 5. |
+| 0.11 | 4 Des 2026 | **US-DEV-05 AC1:** maintenance plan device yang dihapus ikut terhapus (plan tanpa riwayat WO boleh dihapus permanen, BR-14). Keputusan PR 6. |

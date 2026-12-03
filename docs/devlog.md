@@ -10,6 +10,38 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 18: PR 6 Device (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/06-device.md` disetujui di plan mode (empat pertanyaan dibahas dengan pilihan ganda; semuanya memilih rekomendasi).
+- Domain: `rack-placement.ts` (`checkPlacement`, area rawan R1), `dates.ts` (WIB, garansi, `addInterval`), `device-rules.ts` (penempatan per status BR-05, penolakan WO Dikerjakan, dampak, daya), `device-messages.ts`, skema `domain/schemas/devices.ts`. Paket `date-fns` dan `@date-fns/tz` (tech.md §2).
+- Server: `server/devices.ts` (`insertDeviceWithPorts`, `leaveService`, kunci rack `FOR UPDATE` berurutan id, model `FOR SHARE`), empat action device dengan audit, `server/queries/devices.ts`, `nextAssetTags`.
+- UI: HAL-08 daftar, HAL-09 form dengan pratinjau posisi dan daya (KOM-33), HAL-10 detail (tab Ringkasan dan Port & cable; KOM-43 di HP), MOD-06 pindah status dan hapus; komponen Tab (KOM-20) dan isian tanggal (KOM-07).
+- Seed 34 device dan 657 port sekaligus; RK-A01 = 4.300 / 5.000 W (86%), 5,5U; `dev` sudah di-seed ulang.
+- Tes: 71 unit, 47 integrasi, 8 skenario E2E baru (desktop + HP); `rack-detail.spec.ts` kini memakai RK-A01 hasil seed.
+- Dokumen: PRD v0.11, design.md v0.10, tech.md v0.8, wireframe 02 disamakan dengan seed, `docs/penjelasan/pr-06-device.md`, `CLAUDE.md`.
+
+**Keputusan**
+- P1: detail device hanya menampilkan bagian yang datanya sudah ada; tab Maintenance, Riwayat, QR, dan tombol WO menyusul di PR pembawanya.
+- P2: dampak pindah ke Stok/Pensiun lengkap sekarang (penempatan, cable, plan, WO Terjadwal, BR-09), diuji integrasi dengan data sisipan.
+- P3: hapus device ikut menghapus maintenance plan-nya dan menyebut jumlahnya (PRD US-DEV-05 AC1 v0.11).
+- P4: seed mengikuti PRD Lampiran A; wireframe 02 diperbarui mengikuti seed ("Perlu dicek" dihapus).
+- Tanpa pertanyaan (tech.md v0.8): transisi Stok/Aktif/Pensiun bebas; model 0U di rack tanpa sisi dan posisi; pratinjau posisi di browser memakai fungsi yang sama dengan server.
+
+**Temuan saat build**
+- Tes yang memanggil `resetDemoData` di tengah berkas menghapus sesi login tes lain (27 tes gagal "Sesi berakhir"); dicatat di `CLAUDE.md`.
+- Seed device satu per satu melewati batas waktu tes (lebih dari 30 detik karena latensi Neon); kini satu insert sekaligus (sekitar 9 detik).
+- Tes counter mengosongkan tabel counter tanpa mengembalikannya, sehingga asset tag seed bentrok; isinya kini disimpan dan dikembalikan.
+- Rack uji E2E di Gedung A merusak hitungan 4 rack di tes lokasi; tes device memakai site, room, dan rack uji sendiri.
+- Tangkapan layar sebelum commit: penanda garansi di daftar terpotong, dan nama device di kolom pertama tabel HP terpotong di setiap tanda hubung; keduanya diperbaiki.
+
+**Berikutnya**
+- Tinjau preview, merge, lalu seed produksi (menunggu persetujuan tim; seed mengosongkan semua tabel produksi).
+- Hapus branch Neon `preview/...` PR 6 setelah merge.
+- PR 7: cable dan port (US-CBL), memakai port device dari PR 6.
+
+---
+
 ## Sesi 17: PR 5 Katalog (Tahap Build)
 
 **Dikerjakan**
