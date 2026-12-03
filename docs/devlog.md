@@ -6,7 +6,44 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1, PR 2 (auth), dan PR 3 (skema lengkap + seed lokasi, PR #6, 3 Des 2026) di-merge ke `main`. Produksi https://dcmproject.vercel.app: migrasi 0001 sudah berjalan, login dan menu berjalan dengan 4 akun demo; tabel lokasi produksi masih kosong (seed produksi ditunda sampai PR 4). Berikutnya: PR 4 (lokasi dan rack) di sesi baru. Target UAS R1 + R2.
+**Status saat ini:** Tahap Build. PR 1 sampai PR 4 di-merge ke `main` (PR 4 lokasi dan rack, PR #8, 3 Des 2026). Produksi https://dcmproject.vercel.app sudah di-seed setelah PR 4: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong; halaman Lokasi dan Detail rack berjalan. Berikutnya: PR 5 (katalog: manufacturer, device function, model + port template) di sesi baru. Target UAS R1 + R2.
+
+---
+
+## Sesi 16: PR 4 Lokasi dan rack (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/04-lokasi-rack.md` disetujui di plan mode (tujuh celah dibahas dengan pilihan ganda).
+- Paket baru: `react-hook-form` 7.92.0, `@hookform/resolvers` 7.0.10, `cmdk` 1.1.1.
+- Domain: `rack-placement.ts` (rentang U, sisi, U terpakai per sisi, U tertinggi terpakai), `rack-elevation.ts`, `power-estimate.ts`, `device-status.ts`, `location-messages.ts`, skema Zod di `domain/schemas/`; `lib/format.ts` dan `lib/function-colors.ts`.
+- Server: `server/actions/result.ts` (`ActionResult`), `server/db/errors.ts` (23505/23503 ke pesan yang sama), `server/queries/locations.ts` (menerima `db`), sembilan action lokasi dengan audit.
+- UI: komponen dasar (dialog, menu titik tiga, combobox, input angka, toast, breadcrumb, tooltip, progress, collapsible, keadaan kosong), `FormDialog` dengan "Buang perubahan?", halaman Lokasi (HAL-06) dan Detail rack (HAL-07) dengan elevation (KOM-32).
+- Tes: 89 unit, 30 integrasi, 15 skenario E2E baru (desktop + HP) dengan device uji yang disisipkan langsung ke database. Video baru `locations` dan `rack-detail` di `docs/testing/e2e/`.
+- Dokumen: PRD v0.9, design.md v0.8, tech.md v0.5, `CLAUDE.md`, `docs/penjelasan/pr-04-lokasi-rack.md`.
+
+**Keputusan**
+- U terpakai dihitung per sisi: (slot depan terisi + slot belakang terisi) / 2; half-depth 1U = 0,5U (PRD BR-04 v0.9).
+- Rack pindah room memperbarui room setiap device di dalamnya, dengan audit untuk rack dan setiap device.
+- Jumlah device di pesan hapus room = semua device di room (di rack maupun tanpa rack).
+- US-RAK-03 AC1 dan AC3 di PR 4; AC2 (peringatan saat memasang device) di PR 6.
+- Tautan ke halaman device (klik blok, "+ Pasang di sini") dipasang sekarang; sementara HAL-30 sampai PR 6.
+- Teks UI baru di design.md v0.8 disetujui tim saat meninjau preview ("Buang perubahan?", toast "{Kind} dihapus", pesan isi room).
+- `.env.production.local` disimpan di laptop Haldrian dengan dua pengaman: Claude Code selalu bertanya dulu, dan host serta isi database dicocokkan sebelum seed atau migrasi (`environment-variable.md` §3, `CLAUDE.md`).
+
+**Temuan saat build**
+- Di HP, teks pembaca layar di kepala tabel membuat halaman melebar ke samping; kotak geser diberi `relative`.
+- Ketukan pertama pada blok elevation di HP langsung membuka detail; diperbaiki dengan penanda `touchstart` dan keterangan di atas blok.
+- E2E desktop dan HP berbagi database: nama data uji memuat nama proyek, dan setiap worker hanya membersihkan datanya sendiri (dicatat di `CLAUDE.md`).
+- Jumlah tes unit naik 123, tetapi 34 di antaranya pemeriksaan token PR 1 yang otomatis bertambah per berkas sumber baru; bukti testing mencatat 89 untuk PR 4.
+- Di video alur tambah site, room, dan rack, setiap modal hanya tampak sekitar 2 detik karena Playwright mengisi form seketika.
+
+**Setelah merge PR #8**
+- Tim meninjau preview: semua berjalan sesuai harapan.
+- Seed produksi dijalankan atas persetujuan tim. Sebelumnya dicek: host bukan branch `dev`, isi cocok dengan produksi (4 akun, 0 site, 0 rack, audit kosong). Hasil: 4 akun demo, 1 site, 2 room, 4 rack. `/locations` tanpa login dialihkan ke login.
+
+**Berikutnya**
+- PR 5: katalog (manufacturer, device function, model + port template).
+- Daftar "Perlu dicek" di `DOKUMEN.md` (wireframe 02: estimasi daya dan U terpakai RK-A01 dicocokkan saat seed device di PR 6).
 
 ---
 

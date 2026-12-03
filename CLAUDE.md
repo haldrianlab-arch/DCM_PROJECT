@@ -80,6 +80,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 - Jangan menambah dependensi baru tanpa menyebut alasannya di rencana PR.
 - Sebelum menambah atau menaikkan paket, pastikan versinya dirilis lebih dari 24 jam (`minimumReleaseAge` pnpm menolak yang lebih baru dan CI gagal); bila belum, pakai versi sebelumnya.
 - Jangan menulis secret ke repo. Pakai `.env.local` (tidak di-commit) dan perbarui `.env.example`.
+- `.env.production.local` (akses database produksi) disimpan di laptop Haldrian. Selalu tanya tim sebelum menjalankan perintah apa pun dengan berkas ini. Sebelum seed atau migrasi produksi, pastikan host-nya bukan host branch `dev` dan cocokkan isi database (perintah baca saja) dengan keadaan produksi di devlog.
 
 ## Perintah
 
