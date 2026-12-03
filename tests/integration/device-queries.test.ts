@@ -160,6 +160,9 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
       expect(a01?.residents.find((d) => d.name === "srv-web-01")).toEqual({
         deviceId: expect.any(String),
         name: "srv-web-01",
+        assetTag: "DCM-0001",
+        status: "active",
+        modelName: "Dell PowerEdge R650",
         functionName: "Server",
         positionU: 40,
         face: "front",

@@ -152,6 +152,22 @@ export function powerOverCapacityText(afterW: string, capacityW: string): string
   return `Estimasi daya menjadi ${afterW}, melebihi kapasitas ${capacityW}. Device tetap dapat disimpan.`;
 }
 
+/**
+ * Label dan keterangan kolom sisi di HAL-09 (keputusan PR 6, P5; BR-03). Untuk device
+ * full-depth sisi menyatakan arah panel depan device: device tetap memakai kedua sisi, sisi
+ * terpilih tampil sebagai blok biasa dan sisi lain berarsir (KOM-32). Tanpa model: tanpa
+ * keterangan.
+ */
+export function faceFieldText(fullDepth: boolean | null): { label: string; hint?: string } {
+  if (fullDepth === null) return { label: "Sisi" };
+  return fullDepth
+    ? {
+        label: "Sisi panel depan",
+        hint: "Device full-depth memakai kedua sisi rack; pilih arah panel depannya.",
+      }
+    : { label: "Sisi", hint: "Device half-depth hanya memakai sisi ini." };
+}
+
 /** Keterangan 0U di bagian Penempatan (design.md HAL-09). */
 export const ZERO_U_NOTE = "Device 0U dipasang tanpa posisi U.";
 

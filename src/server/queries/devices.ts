@@ -195,6 +195,11 @@ export type ModelOption = {
 export type RackResident = {
   deviceId: string;
   name: string;
+  assetTag: string;
+  /** Status tampil (Maintenance dari WO Dikerjakan, T14) untuk keterangan di elevation. */
+  status: EffectiveDeviceStatus;
+  /** Manufacturer dan nama model, untuk keterangan di elevation. */
+  modelName: string;
   functionName: string;
   positionU: number | null;
   face: RackFace | null;
@@ -216,13 +221,18 @@ export type DeviceFormOptions = {
   racks: RackForForm[];
 };
 
-/** Device di dalam rack beserta model dan device function (KOM-33 di form dan detail). */
+/** Device di dalam rack beserta model dan device function (KOM-32/KOM-33 di form dan detail). */
 async function rackResidents(db: DbLike, rackId?: string) {
-  return db
+  const rows = await db
     .select({
       rackId: devices.rackId,
       deviceId: devices.id,
       name: devices.name,
+      assetTag: devices.assetTag,
+      storedStatus: devices.status,
+      hasInProgressWo: inProgressExists,
+      manufacturerName: manufacturers.name,
+      modelName: models.name,
       functionName: deviceFunctions.name,
       positionU: devices.positionU,
       face: devices.face,
@@ -232,8 +242,23 @@ async function rackResidents(db: DbLike, rackId?: string) {
     })
     .from(devices)
     .innerJoin(models, eq(models.id, devices.modelId))
+    .innerJoin(manufacturers, eq(manufacturers.id, models.manufacturerId))
     .innerJoin(deviceFunctions, eq(deviceFunctions.id, devices.functionId))
     .where(rackId ? eq(devices.rackId, rackId) : sql`${devices.rackId} is not null`);
+  return rows.map((row) => ({
+    rackId: row.rackId,
+    deviceId: row.deviceId,
+    name: row.name,
+    assetTag: row.assetTag,
+    status: effectiveStatus(row.storedStatus, row.hasInProgressWo),
+    modelName: `${row.manufacturerName} ${row.modelName}`,
+    functionName: row.functionName,
+    positionU: row.positionU,
+    face: row.face,
+    heightU: row.heightU,
+    fullDepth: row.fullDepth,
+    maxPowerW: row.maxPowerW,
+  }));
 }
 
 /** Buang kolom `rackId` (hanya dipakai untuk mengelompokkan). */
@@ -241,6 +266,9 @@ function withoutRackId(row: RackResident & { rackId: string | null }): RackResid
   return {
     deviceId: row.deviceId,
     name: row.name,
+    assetTag: row.assetTag,
+    status: row.status,
+    modelName: row.modelName,
     functionName: row.functionName,
     positionU: row.positionU,
     face: row.face,

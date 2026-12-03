@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   deleteDeviceDescription,
+  faceFieldText,
   joinList,
   leaveServiceCancelReason,
   leaveServiceConfirmLabel,
@@ -140,5 +141,22 @@ describe("pesan status, hapus, dan daya device", () => {
     expect(powerOverCapacityText("5.250 W", "5.000 W")).toBe(
       "Estimasi daya menjadi 5.250 W, melebihi kapasitas 5.000 W. Device tetap dapat disimpan.",
     );
+  });
+});
+
+describe("kolom sisi di form device (BR-03, keputusan PR 6 P5)", () => {
+  it("full-depth: sisi berarti arah panel depan, device tetap memakai kedua sisi", () => {
+    expect(faceFieldText(true)).toEqual({
+      label: "Sisi panel depan",
+      hint: "Device full-depth memakai kedua sisi rack; pilih arah panel depannya.",
+    });
+  });
+
+  it("half-depth: hanya sisi terpilih yang dipakai; tanpa model tanpa keterangan", () => {
+    expect(faceFieldText(false)).toEqual({
+      label: "Sisi",
+      hint: "Device half-depth hanya memakai sisi ini.",
+    });
+    expect(faceFieldText(null)).toEqual({ label: "Sisi" });
   });
 });

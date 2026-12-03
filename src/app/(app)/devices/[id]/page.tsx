@@ -7,7 +7,7 @@ import { DevicePortTable } from "@/components/sirama/device-port-table";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
 import { LocationCard } from "@/components/sirama/location-card";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
-import { RackMini } from "@/components/sirama/rack-mini";
+import { RackElevation } from "@/components/sirama/rack-elevation";
 import { WarrantyBadge } from "@/components/sirama/warranty-badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -85,13 +85,20 @@ function DeviceSummary({ device, today }: { device: DeviceDetail; today: string 
             )}
           </dl>
           {device.rack ? (
-            <RackMini
-              rackName={device.rack.name}
-              heightU={device.rack.heightU}
-              face={device.face ?? "front"}
-              devices={device.rackResidents}
-              highlightId={device.id}
-            />
+            // Keputusan PR 6, P7: kedua sisi dengan slot ringkas; device ini bergaris tepi
+            // `air`, device lain menampilkan keterangan saat disorot.
+            <div className="flex flex-col gap-2 md:w-80">
+              <p className="text-label-xs text-ink-muted">
+                <span className="sr-id">{device.rack.name}</span> · {device.rack.heightU}U
+              </p>
+              <RackElevation
+                rackId={device.rack.id}
+                heightU={device.rack.heightU}
+                devices={device.rackResidents.map((r) => ({ ...r, id: r.deviceId }))}
+                highlightId={device.id}
+                size="compact"
+              />
+            </div>
           ) : null}
         </div>
       </section>
