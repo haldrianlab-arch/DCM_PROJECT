@@ -86,7 +86,9 @@ function DataTable({
                     {index === 0 ? (
                       // Di HP kolom pertama menempel; lebarnya dibatasi dan teks panjang turun
                       // baris agar tidak menutupi kolom lain dan menu baris saat digeser.
-                      <div className="max-w-56 py-2 break-words whitespace-normal md:max-w-none md:py-0 md:whitespace-nowrap">
+                      // Lebar minimum mencegah nama pendek seperti srv-app-02 terpotong di
+                      // setiap tanda hubung.
+                      <div className="max-w-56 min-w-28 py-2 break-words whitespace-normal md:max-w-none md:min-w-0 md:py-0 md:whitespace-nowrap">
                         {cell}
                       </div>
                     ) : (
