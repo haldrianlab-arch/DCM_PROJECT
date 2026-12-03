@@ -47,6 +47,12 @@ async function fillIdentity(page: Page, name: string, model: RegExp, fn: string)
   await pick(page, "Device function", fn);
 }
 
+/**
+ * Simpan device mengunci rack, mengambil asset tag, dan menyalin port dalam satu transaksi
+ * ke Neon; saat banyak worker E2E berjalan bersamaan bisa lebih dari 5 detik (batas bawaan).
+ */
+const SAVE_TIMEOUT = 20_000;
+
 async function save(page: Page) {
   await jeda(page);
   await page.getByRole("button", { name: "Simpan device" }).click();
@@ -114,7 +120,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
       await pick(page, "Posisi U", "U11");
       await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "free");
       await save(page);
-      await expect(toast(page, "Device tersimpan")).toBeVisible();
+      await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
       await expect(page.getByTestId("device-identity")).toContainText(/DCM-\d{4,}/);
       await expect(page.getByTestId("device-identity")).toContainText("Aktif");
@@ -164,7 +170,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
         ),
       ).toBeVisible();
       await save(page);
-      await expect(toast(page, "Device tersimpan")).toBeVisible();
+      await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(page.getByRole("heading", { level: 1, name: server })).toBeVisible();
     });
 
@@ -176,7 +182,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
       await expect(page.getByText("Device 0U dipasang tanpa posisi U.")).toBeVisible();
       await expect(page.getByRole("combobox", { name: "Posisi U" })).toHaveCount(0);
       await save(page);
-      await expect(toast(page, "Device tersimpan")).toBeVisible();
+      await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(page.getByRole("heading", { level: 1, name: pdu })).toBeVisible();
     });
 
@@ -196,7 +202,7 @@ test.describe("US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin
       );
       await expect(page.getByTestId("rack-mini")).toHaveCount(0);
       await save(page);
-      await expect(toast(page, "Device tersimpan")).toBeVisible();
+      await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(visible(page.getByText(/tanpa rack/i))).toBeVisible();
     });
   });
@@ -231,7 +237,7 @@ test.describe("US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (A
       await pick(page, "Posisi U", "U11");
       await expect(page.getByTestId("rack-mini-target")).toHaveAttribute("data-state", "free");
       await save(page);
-      await expect(toast(page, "Device tersimpan")).toBeVisible();
+      await expect(toast(page, "Device tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(visible(page.getByText("U11-U12"))).toBeVisible();
     });
 
@@ -244,7 +250,9 @@ test.describe("US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (A
       await expect(dialog).toContainText(`Penempatan ${rack.name} · U11-U12 dikosongkan.`);
       await jeda(page);
       await dialog.getByRole("button", { name: "Pindahkan ke stok" }).click();
-      await expect(toast(page, "Device dipindahkan ke stok")).toBeVisible();
+      await expect(toast(page, "Device dipindahkan ke stok")).toBeVisible({
+        timeout: SAVE_TIMEOUT,
+      });
       await expect(page.getByTestId("device-identity")).toContainText("Stok");
       await expect(visible(page.getByText("Tidak ditempatkan (status Stok)"))).toBeVisible();
       await jeda(page);
@@ -272,7 +280,7 @@ test.describe("US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (A
     await expect(dialog).toContainText(`Penempatan ${rack.name} · U5 dikosongkan.`);
     await jeda(page);
     await dialog.getByRole("button", { name: "Pensiunkan" }).click();
-    await expect(toast(page, "Device dipensiunkan")).toBeVisible();
+    await expect(toast(page, "Device dipensiunkan")).toBeVisible({ timeout: SAVE_TIMEOUT });
     await expect(page.getByTestId("device-identity")).toContainText("Pensiun");
     await expect(visible(page.getByText("Tidak ditempatkan (status Pensiun)"))).toBeVisible();
     await jeda(page);
@@ -301,7 +309,7 @@ test.describe("US-DEV-05 hapus device (Admin)", () => {
       await expect(dialog).toContainText("Device dan 4 port dihapus permanen.");
       await jeda(page);
       await dialog.getByRole("button", { name: "Hapus" }).click();
-      await expect(toast(page, "Device dihapus")).toBeVisible();
+      await expect(toast(page, "Device dihapus")).toBeVisible({ timeout: SAVE_TIMEOUT });
       await expect(page).toHaveURL(/\/devices$/);
       await page.goto(`/devices/${fresh.id}`);
       await expect(page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
