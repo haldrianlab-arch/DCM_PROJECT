@@ -20,6 +20,12 @@ export function formatU(value: number): string {
   return `${formatNumber(value)}U`;
 }
 
+/** Tinggi dan kedalaman model: "2U, full-depth", "1U, half-depth", "0U" (HAL-23, HAL-24). */
+export function formatModelSpec(heightU: number, fullDepth: boolean): string {
+  if (heightU === 0) return formatU(0);
+  return `${formatU(heightU)}, ${fullDepth ? "full-depth" : "half-depth"}`;
+}
+
 /** 21 → "21%". */
 export function formatPercent(value: number): string {
   return `${formatNumber(value)}%`;

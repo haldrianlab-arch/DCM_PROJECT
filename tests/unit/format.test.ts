@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatModelSpec,
   formatNumber,
   formatPercent,
   formatU,
@@ -27,6 +28,12 @@ describe("format angka Indonesia (design.md §6.5)", () => {
   it("nomor U tanpa nol di depan, rentang U12-U13", () => {
     expect(formatUnitRange(12, 12)).toBe("U12");
     expect(formatUnitRange(12, 13)).toBe("U12-U13");
+  });
+
+  it("tinggi dan kedalaman model (HAL-23, HAL-24)", () => {
+    expect(formatModelSpec(2, true)).toBe("2U, full-depth");
+    expect(formatModelSpec(1, false)).toBe("1U, half-depth");
+    expect(formatModelSpec(0, false)).toBe("0U");
   });
 
   it.each([
