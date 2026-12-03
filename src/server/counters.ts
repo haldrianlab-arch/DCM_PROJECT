@@ -13,13 +13,13 @@ import { counters } from "@/server/db/schema";
  * nomor berbeda; bila transaksi gagal, kenaikan ikut dibatalkan dan nomor tidak melompat.
  * Karena itu fungsi ini wajib dipanggil dengan `tx` dari transaksi yang menyimpan device/WO.
  */
-async function nextValue(tx: Tx, name: CounterName): Promise<number> {
+async function nextValue(tx: Tx, name: CounterName, count = 1): Promise<number> {
   const [row] = await tx
     .insert(counters)
-    .values({ name, value: 1 })
+    .values({ name, value: count })
     .onConflictDoUpdate({
       target: counters.name,
-      set: { value: sql`${counters.value} + 1`, updatedAt: sql`now()` },
+      set: { value: sql`${counters.value} + ${count}`, updatedAt: sql`now()` },
     })
     .returning({ value: counters.value });
   return row.value;
@@ -28,6 +28,16 @@ async function nextValue(tx: Tx, name: CounterName): Promise<number> {
 /** Asset tag berikutnya: `DCM-0001`, `DCM-0002`, ... */
 export async function nextAssetTag(tx: Tx): Promise<string> {
   return formatAssetTag(await nextValue(tx, "asset_tag"));
+}
+
+/**
+ * `count` asset tag berurutan sekaligus dengan satu upsert (seed data demo, tech.md §11):
+ * hasilnya sama dengan memanggil `nextAssetTag` `count` kali di transaksi yang sama.
+ */
+export async function nextAssetTags(tx: Tx, count: number): Promise<string[]> {
+  if (count <= 0) return [];
+  const last = await nextValue(tx, "asset_tag", count);
+  return Array.from({ length: count }, (_, i) => formatAssetTag(last - count + 1 + i));
 }
 
 /** Nomor WO berikutnya: `WO-0001`, `WO-0002`, ... */

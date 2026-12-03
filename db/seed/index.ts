@@ -1,7 +1,7 @@
 /**
  * `pnpm db:seed`: kembalikan database ke data demo (tech.md §11, NFR-08).
- * PR 3: akun demo + lokasi (site, room, rack). PR 5: katalog. PR berikutnya menambah device,
- * cable, dan maintenance.
+ * PR 3: akun demo + lokasi (site, room, rack). PR 5: katalog. PR 6: device. PR berikutnya
+ * menambah cable dan maintenance.
  *
  * PERINGATAN: mengosongkan SEMUA tabel terlebih dahulu. Pastikan DATABASE_URL menunjuk
  * branch yang benar (lokal: branch Neon `dev`).
@@ -26,7 +26,7 @@ async function main() {
       `Seed selesai: ${summary.users} akun demo (${DEMO_USERS.map((u) => u.email).join(", ")}), ` +
         `${summary.sites} site, ${summary.rooms} room, ${summary.racks} rack, ` +
         `${summary.manufacturers} manufacturer, ${summary.deviceFunctions} device function, ` +
-        `${summary.models} model.`,
+        `${summary.models} model, ${summary.devices} device (${summary.ports} port).`,
     );
   } finally {
     await db.$client.end();

@@ -137,7 +137,7 @@ describe.skipIf(!canRunAuthTests)("server action lokasi", () => {
   });
 
   describe("US-RAK-02 data demo lokasi", () => {
-    it("AC1: Gedung A berisi RK-A01 s.d. RK-A04 (42U), Gedung B kosong; RK-A01 0 / 5.000 W", async () => {
+    it("AC1: Gedung A berisi RK-A01 s.d. RK-A04 (42U), Gedung B kosong; RK-A01 4.300 / 5.000 W (device seed PR 6)", async () => {
       const tree = await getLocationTree(db);
       const kampus = tree.find((s) => s.name === "Kampus Utama");
       expect(kampus?.rooms.map((r) => r.name)).toEqual([
@@ -152,8 +152,8 @@ describe.skipIf(!canRunAuthTests)("server action lokasi", () => {
       ]);
       expect(kampus?.rooms[0].racks[0]).toMatchObject({
         powerCapacityW: 5000,
-        usage: { usedU: 0, freeU: 42, percent: 0 },
-        capacity: { percent: 0, over: false },
+        usage: { usedU: 5.5, freeU: 36.5, percent: 13 },
+        capacity: { percent: 86, over: false },
       });
       expect(kampus?.rooms[0].racks[1].capacity).toBeNull();
       expect(kampus?.rooms[1].racks).toEqual([]);

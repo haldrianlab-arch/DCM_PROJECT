@@ -2,13 +2,16 @@ import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { DEMO_MODELS } from "../../db/seed/catalog";
+import { DEMO_DEVICES } from "../../db/seed/devices";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
 import { DEMO_USERS } from "../../db/seed/users";
+import { addDays, todayWIB, warrantyState } from "@/domain/dates";
 import { nextAssetTag } from "@/server/counters";
 import { getDb } from "@/server/db/client";
 import {
   auditLogs,
   deviceFunctions,
+  devices,
   manufacturers,
   models,
   portTemplates,
@@ -17,6 +20,7 @@ import {
   sites,
   user,
 } from "@/server/db/schema";
+import { getRackDetail } from "@/server/queries/locations";
 import { canRunAuthTests, SEED_PASSWORD } from "./helpers";
 
 const EXPECTED_SUMMARY = {
@@ -27,6 +31,8 @@ const EXPECTED_SUMMARY = {
   manufacturers: 6,
   deviceFunctions: 8,
   models: 11,
+  devices: 34,
+  ports: 657,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -86,12 +92,58 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     ]);
   });
 
-  it("NFR-08: dijalankan dua kali hasilnya sama, dan counter mulai lagi dari 0001", async () => {
+  it("NFR-08: dijalankan dua kali hasilnya sama, dan counter lanjut dari device seed terakhir", async () => {
     await resetDemoData(db, SEED_PASSWORD);
     await db.transaction(async (tx) => nextAssetTag(tx));
     const again = await resetDemoData(db, SEED_PASSWORD);
     expect(again).toEqual(EXPECTED_SUMMARY);
-    expect(await db.transaction(async (tx) => nextAssetTag(tx))).toBe("DCM-0001");
+    expect(await db.transaction(async (tx) => nextAssetTag(tx))).toBe("DCM-0035");
+  });
+
+  it("NFR-08: 34 device demo (PRD Lampiran A): 28 di rack, 3 tanpa rack, 2 Stok, 1 Pensiun; asset tag DCM-0001 s.d. DCM-0034", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const rows = await db.select().from(devices);
+    expect(rows).toHaveLength(DEMO_DEVICES.length);
+    expect(rows.filter((d) => d.rackId !== null)).toHaveLength(28);
+    expect(rows.filter((d) => d.status === "active" && d.rackId === null)).toHaveLength(3);
+    expect(rows.filter((d) => d.status === "stock").map((d) => d.name).sort()).toEqual([
+      "srv-app-03",
+      "sw-spare-01",
+    ]);
+    expect(rows.filter((d) => d.status === "retired").map((d) => d.name)).toEqual(["srv-old-01"]);
+    for (const d of rows.filter((d) => d.status !== "active")) {
+      expect([d.roomId, d.rackId, d.face, d.positionU]).toEqual([null, null, null, null]);
+    }
+    expect(rows.map((d) => d.assetTag).sort()).toEqual(
+      Array.from({ length: 34 }, (_, i) => `DCM-${String(i + 1).padStart(4, "0")}`),
+    );
+    expect(rows.find((d) => d.name === "srv-web-01")?.assetTag).toBe("DCM-0001");
+  });
+
+  it("NFR-08: RK-A01 = 5,5U terpakai (13%), 4.300 / 5.000 W (86%), 2 PDU 0U tanpa data daya (wireframe 02)", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const [rack] = await db.select().from(racks).where(eq(racks.name, "RK-A01"));
+    const detail = await getRackDetail(db, rack.id);
+    expect(detail?.usage).toEqual({ usedU: 5.5, freeU: 36.5, percent: 13 });
+    expect(detail?.power).toMatchObject({ totalW: 4300, withoutPowerData: 2 });
+    expect(detail?.capacity).toEqual({ percent: 86, over: false });
+    const byName = new Map(detail?.devices.map((d) => [d.name, d]));
+    expect(byName.get("sw-tor-01")).toMatchObject({ face: "rear", positionU: 42 });
+    expect(byName.get("srv-web-01")).toMatchObject({ face: "front", positionU: 40 });
+    expect(byName.get("pdu-a01-a")).toMatchObject({ positionU: null, heightU: 0 });
+  });
+
+  it("NFR-08: garansi demo relatif terhadap hari ini: srv-db-01 habis, 3 device segera habis (30 hari)", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const today = todayWIB();
+    const rows = await db.select().from(devices);
+    const state = (name: string) => warrantyState(rows.find((d) => d.name === name)!.warrantyEnd, today);
+    expect(state("srv-db-01")).toBe("expired");
+    expect(rows.find((d) => d.name === "srv-db-01")?.warrantyEnd).toBe(addDays(today, -7));
+    expect(
+      rows.filter((d) => warrantyState(d.warrantyEnd, today) === "soon").map((d) => d.name).sort(),
+    ).toEqual(["srv-app-02", "srv-mail-01", "sw-tor-03"]);
+    expect(rows.filter((d) => warrantyState(d.warrantyEnd, today) === "expired")).toHaveLength(1);
   });
 
   it("NFR-08: tetap berhasil walau audit log mereferensikan akun demo", async () => {

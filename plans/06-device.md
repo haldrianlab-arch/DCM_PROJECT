@@ -107,7 +107,7 @@ Rancangan seed lengkap ada di bagian "Seed" di bawah. Status Maintenance srv-db-
 | RK-A01 (kapasitas 5.000 W) | sw-tor-01 (C9300, belakang U42), srv-web-01 (R650, U40), srv-db-01 (R650, U38), core-sw-01 (Nexus, U35), fw-01 (FortiGate, U34), srv-web-02 (R650, U31), pdu-a01-a dan pdu-a01-b (AP8941, 0U). **4.300 W, 2 tanpa data daya, 5,5U, 13%** |
 | RK-A02 | sw-tor-02 (belakang U42), srv-app-01 (R750, U39-U40), srv-app-02 (R650, U37), srv-db-02 (R750, U34-U35), pdu-a02-a/b. 3.350 W, 5,5U |
 | RK-A03 | sw-tor-03 (belakang U42), srv-web-03 (R650, U40), srv-mail-01 (R650, U38), srv-file-01 (R750, U35-U36), pdu-a03-a/b. 3.050 W, 4,5U |
-| RK-A04 | sw-tor-04 (belakang U42), pp-a04-01 (CP48BLY, depan U42, half-depth: contoh AC3), stor-01 (ME5024, U38-U39), srv-backup-01 (R750, U35-U36), srv-lms-01 (R650, U33), pdu-a04-a/b. 2.830 W, 3 tanpa data daya, 6U |
+| RK-A04 | sw-tor-04 (belakang U42), pp-a04-01 (CP48BLY, depan U42, half-depth: contoh AC3), stor-01 (ME5024, U38-U39), srv-backup-01 (R750, U35-U36), srv-lms-01 (R650, U33), srv-lms-02 (R650, U31), pdu-a04-a/b. 3.630 W, 3 tanpa data daya, 7U |
 | Tanpa rack, Ruang Server Gedung A | ups-01 (SRT10K), crac-01, crac-02 (Liebert CRV) |
 | Tanpa penempatan | srv-app-03 (R640, Stok), sw-spare-01 (C9300, Stok), srv-old-01 (R640, Pensiun) |
 
