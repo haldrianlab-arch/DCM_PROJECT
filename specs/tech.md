@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.6 |
+| Versi | 0.7 |
 | Tanggal | 3 Des 2026 |
 | Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 5) |
 | Acuan | [`PRD.md`](PRD.md) v0.10 (apa yang dibangun), [`design.md`](design.md) v0.9 (bagaimana user mengalaminya) |
@@ -407,7 +407,7 @@ Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-com
 |---|---|---|
 | Lokal | branch `dev` | Pengembangan sehari-hari |
 | CI | branch sementara dari `main`, dibuat dan dihapus per job | Migrasi + tes integrasi + E2E |
-| Preview | branch `preview/<git-branch>` per preview deployment, dibuat integrasi Neon-Vercel dari `main` dan dimigrasi saat build; terhapus otomatis bersama deployment-nya | Peninjauan oleh tim |
+| Preview | branch `preview/<git-branch>` per preview deployment, dibuat integrasi Neon-Vercel dari `main` dan dimigrasi saat build. Tidak terhapus otomatis setelah PR di-merge: hapus manual di Neon console agar kuota branch tidak penuh (CI gagal 422 di PR 5) | Peninjauan oleh tim |
 | Produksi | branch `main` | Demo UAS |
 
 **Satu project Neon** (`neon-cinnabar-globe`, AWS us-east-2) berisi semua branch: `main` (produksi), `dev` (lokal), `preview/...` (Vercel), `ci-...` (CI). Branch per preview diatur di Vercel > Storage > `neon-cinnabar-globe` > tab Projects > `dcm_project` > menu titik tiga > Update Project Connection > Create Database Branch For Deployment: Preview (Production tidak dicentang).
@@ -486,3 +486,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.4 | 3 Des 2026 | Keputusan PR 3: skema dipecah ke `db/schema/` (§3); daftar `audit_action` tetap + enum `audit_entity` (§4.1); CHECK tambahan dan counter upsert (§4.2); port template ikut terhapus bersama model (§4.3); seed reset dengan satu `TRUNCATE` (§11); seed lokasi dengan room Gedung B kosong (§15) |
 | 0.5 | 3 Des 2026 | Keputusan PR 4: `cmdk` dan paket `radix-ui` (§2); `domain/schemas/`, `rack-elevation.ts`, `device-status.ts`, `location-messages.ts`, `server/db/errors.ts`, `server/actions/result.ts` (§3); U terpakai per sisi, tinggi rack minimal dengan kunci baris, dan pindah induk lokasi (§5.1); `ActionResult`, `authorize`, pemetaan error constraint, dan query yang menerima `db` (§7) |
 | 0.6 | 3 Des 2026 | Keputusan PR 5: berkas katalog di `domain/` dan `server/actions/mutation.ts` (§3); `adminMutation`, kunci `fieldErrors` bertingkat, port template ganti-semua, kunci model untuk PR 6, pola rentang di skema (§7); halaman daftar dengan parameter URL dan `useUnsavedGuard` (§10); seed katalog (§11); `jeda()` dan `E2E_JEDA` untuk video E2E (§12) |
+| 0.7 | 4 Des 2026 | Koreksi §13: branch Neon preview tidak terhapus otomatis setelah merge; dihapus manual agar kuota branch tidak penuh (temuan PR 5) |
