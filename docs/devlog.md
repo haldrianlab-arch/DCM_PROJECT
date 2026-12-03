@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 5 di-merge ke `main` (PR 5 katalog, PR #10, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 5: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, serta katalog (6 manufacturer, 8 device function, 11 model, 221 port template); halaman Lokasi, Detail rack, dan Katalog berjalan. Branch preview Neon PR 2-4 sudah dihapus tim (tidak terhapus otomatis). Berikutnya: PR 6 (device) di sesi baru
+**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon `preview/feat/06-device` perlu dihapus tim (tidak terhapus otomatis). Berikutnya: PR 7 (cable dan port) di sesi baru
 
 ---
 
@@ -40,9 +40,12 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Tim menilai pratinjau posisi di form terlalu kecil dan hanya satu sisi, dan mempertanyakan arti sisi untuk model full-depth. Keputusan P5-P8 (semuanya rekomendasi, `plans/06-device.md`): sisi tetap dipilih untuk full-depth dengan label "Sisi panel depan"; form memakai elevation dua sisi ukuran penuh di kolom kanan yang bisa diklik (HP: "Lihat isi rack"); detail device memakai elevation dua sisi ringkas; dikerjakan di PR 6.
 - design.md v0.11 (KOM-33, HAL-09, HAL-10); `rack-mini.tsx` dihapus; tes dan bukti testing dijalankan ulang.
 
+**Setelah merge PR #12**
+- Seed produksi dijalankan atas persetujuan tim. Sebelumnya dicek: host `ep-steep-hall` (bukan branch `dev`), isi cocok dengan produksi setelah PR 5 (4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 11 model, 221 port template; device, cable, plan, WO, audit, dan counter kosong). PR 6 tidak punya migrasi. Hasil: data yang sama ditambah 34 device dan 657 port; counter asset tag 34 (device berikutnya DCM-0035); RK-A01 berisi 8 device. `/devices` tanpa login dialihkan ke login.
+- Pembaruan dokumen setelah merge memakai PR dokumen terpisah seperti PR 5 (#11): tanpa `pnpm test:evidence` karena tidak ada kode atau tes yang berubah (bukti testing tetap dari commit terakhir PR 6); lokal cukup `pnpm format:check` dan tes indeks dokumen, CI tetap berjalan otomatis.
+
 **Berikutnya**
-- Tinjau preview, merge, lalu seed produksi (menunggu persetujuan tim; seed mengosongkan semua tabel produksi).
-- Hapus branch Neon `preview/...` PR 6 setelah merge.
+- Hapus branch Neon `preview/feat/06-device` (Neon console) agar kuota tidak penuh.
 - PR 7: cable dan port (US-CBL), memakai port device dari PR 6.
 
 ---
