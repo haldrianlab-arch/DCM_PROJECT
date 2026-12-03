@@ -33,6 +33,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Subquery jumlah (model per manufacturer, device per model) memakai kolom tanpa nama tabel, sehingga selalu 0; nama tabel kini ditulis lengkap.
 - Cari "dell r650" tidak menemukan model; cari kini per kata.
 - `Button asChild` (tautan berbentuk tombol) gagal karena ikon memuat menjadi anak kedua Slot; mode tautan kini tanpa ikon memuat.
+- Di HP, kolom pertama tabel yang menempel menutupi menu baris bila namanya sangat panjang; isinya kini dibatasi lebarnya dan boleh turun baris.
 - Pembersihan E2E per nama proyek menghapus data worker lain dari proyek yang sama; awalan data uji kini memuat nomor worker (`CLAUDE.md`).
 - Bukti testing mencatat semua AC untuk setiap user story di judul tes; kolom "Mencakup" kini memasangkan AC ke user story terdekat sebelumnya (`scripts/test-evidence.mjs`).
 - `docs/wireframes/04-katalog-admin.md` menyebut HPE, tidak ada di katalog demo (masuk "Perlu dicek" `DOKUMEN.md`).

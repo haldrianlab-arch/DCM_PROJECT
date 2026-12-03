@@ -109,6 +109,7 @@ Setiap keputusan dibahas dengan pilihan ganda di plan mode, lalu dicatat di PRD 
 | Jumlah model per manufacturer selalu 0 | Tes integrasi query | Subquery hitung memakai nama kolom tanpa nama tabel, sehingga terbaca sebagai kolom tabel di dalam subquery. Nama tabel kini ditulis lengkap. |
 | Cari "dell r650" tidak menemukan Dell PowerEdge R650 | Tes integrasi query | Cari dipecah per kata; setiap kata harus ada di nama model atau manufacturer. |
 | Halaman Model dan detail model gagal tampil | Tes E2E | Tombol berbentuk tautan ("Tambah model", "Ubah") menambahkan ikon memuat sebagai anak kedua, padahal mode tautan hanya menerima satu anak. Komponen `Button` kini tidak menambahkan ikon memuat pada mode tautan. |
+| Di HP, tombol menu titik tiga tidak bisa diklik bila nama di kolom pertama sangat panjang | Tes E2E HP (`pnpm test:evidence`) | Kolom pertama tabel menempel di kiri saat digeser; nama panjang membuatnya lebih lebar dari layar sehingga menutupi kolom lain. Di HP isinya kini dibatasi lebarnya dan boleh turun baris. |
 | Tes E2E sesekali membuka "Halaman tidak ditemukan" untuk model uji | Tes E2E | Satu proyek (desktop atau HP) memakai beberapa worker sekaligus, dan pembersihan per nama proyek menghapus data worker lain di tengah tes. Awalan data uji kini memuat nomor worker (`catalogPrefix`), dicatat di `CLAUDE.md`. |
 | Error kolom port tidak tampil di barisnya | Saat merancang | Kunci error dari server kini memakai path lengkap (`portTemplates.3.name`), bukan hanya nama kolom pertama. |
 
