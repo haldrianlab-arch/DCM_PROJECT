@@ -18,7 +18,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Server: `server/devices.ts` (`insertDeviceWithPorts`, `leaveService`, kunci rack `FOR UPDATE` berurutan id, model `FOR SHARE`), empat action device dengan audit, `server/queries/devices.ts`, `nextAssetTags`.
 - UI: HAL-08 daftar, HAL-09 form dengan pratinjau posisi dan daya (KOM-33), HAL-10 detail (tab Ringkasan dan Port & cable; KOM-43 di HP), MOD-06 pindah status dan hapus; komponen Tab (KOM-20) dan isian tanggal (KOM-07).
 - Seed 34 device dan 657 port sekaligus; RK-A01 = 4.300 / 5.000 W (86%), 5,5U; `dev` sudah di-seed ulang.
-- Tes: 71 unit, 47 integrasi, 8 skenario E2E baru (desktop + HP); `rack-detail.spec.ts` kini memakai RK-A01 hasil seed.
+- Tes: 71 unit (total 523), 48 integrasi (total 162), 8 skenario E2E baru (desktop + HP); `rack-detail.spec.ts` kini memakai RK-A01 hasil seed.
 - Dokumen: PRD v0.11, design.md v0.10, tech.md v0.8, wireframe 02 disamakan dengan seed, `docs/penjelasan/pr-06-device.md`, `CLAUDE.md`.
 
 **Keputusan**
@@ -33,6 +33,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Seed device satu per satu melewati batas waktu tes (lebih dari 30 detik karena latensi Neon); kini satu insert sekaligus (sekitar 9 detik).
 - Tes counter mengosongkan tabel counter tanpa mengembalikannya, sehingga asset tag seed bentrok; isinya kini disimpan dan dikembalikan.
 - Rack uji E2E di Gedung A merusak hitungan 4 rack di tes lokasi; tes device memakai site, room, dan rack uji sendiri.
+- `pnpm test:evidence` pertama: satu tes E2E simpan device flaky (toast tidak muncul dalam 5 detik saat banyak worker berjalan); tes kini menunggu toast sampai 20 detik setelah Simpan.
 - Tangkapan layar sebelum commit: penanda garansi di daftar terpotong, dan nama device di kolom pertama tabel HP terpotong di setiap tanda hubung; keduanya diperbaiki.
 
 **Berikutnya**

@@ -144,6 +144,7 @@ Empat pertanyaan dibahas dengan pilihan ganda di plan mode, semuanya memilih rek
 | Rack uji E2E merusak tes lokasi yang menghitung 4 rack di Gedung A | Saat merancang E2E | Setiap tes device memakai site, room, dan rack uji sendiri. |
 | Penanda garansi di daftar terpotong | Tangkapan layar sebelum commit | Tanggal dan penanda kini bertumpuk, sehingga lebar kolom mengikuti penanda. |
 | Di HP nama device di kolom pertama terpotong di setiap tanda hubung ("srv-/app-/02") | Tangkapan layar sebelum commit | Kolom pertama tabel di HP diberi lebar minimum; berlaku juga untuk tabel katalog. |
+| Tes E2E simpan device sesekali gagal menunggu toast "Device tersimpan" | `pnpm test:evidence` (lulus saat diulang) | Simpan device (kunci rack, asset tag, salin port) bisa lebih dari 5 detik saat banyak worker berjalan bersamaan. Tes kini menunggu toast sampai 20 detik setelah Simpan. |
 
 ---
 
@@ -151,8 +152,8 @@ Empat pertanyaan dibahas dengan pilihan ganda di plan mode, semuanya memilih rek
 
 | Jenis | Alat | Jumlah baru di PR 6 | Yang dibuktikan |
 |---|---|---|---|
-| Unit | Vitest | 71 tes | Posisi rack (setiap AC US-DEV-02, batas U1 dan U tertinggi, irisan atas dan bawah, half/full-depth, pindah ke posisi yang beririsan dengan posisi lama), tanggal WIB dan akhir bulan, garansi 30/31 hari, penempatan per status (BR-05), penolakan karena WO Dikerjakan, kalimat pesan, skema form, lokasi singkat |
-| Integrasi | Vitest + database Neon | 47 tes | Keempat action device: Admin berhasil dengan audit; Teknisi dan Viewer ditolak; port tersalin; asset tag berurutan tanpa lompatan; nama dan serial ganda; tabrakan dan batas rack di server; rack di room lain; dampak lengkap pindah ke Stok/Pensiun (cable, plan, WO, BR-09); ditolak bila WO Dikerjakan; hapus beserta plan dan ditolak dengan riwayat WO; query daftar, filter, dan detail; seed 34 device dan angka RK-A01 |
+| Unit | Vitest | 71 tes (total 523) | Posisi rack (setiap AC US-DEV-02, batas U1 dan U tertinggi, irisan atas dan bawah, half/full-depth, pindah ke posisi yang beririsan dengan posisi lama), tanggal WIB dan akhir bulan, garansi 30/31 hari, penempatan per status (BR-05), penolakan karena WO Dikerjakan, kalimat pesan, skema form, lokasi singkat |
+| Integrasi | Vitest + database Neon | 48 tes (total 162) | Keempat action device: Admin berhasil dengan audit; Teknisi dan Viewer ditolak; port tersalin; asset tag berurutan tanpa lompatan; nama dan serial ganda; tabrakan dan batas rack di server; rack di room lain; dampak lengkap pindah ke Stok/Pensiun (cable, plan, WO, BR-09); ditolak bila WO Dikerjakan; hapus beserta plan dan ditolak dengan riwayat WO; query daftar, filter, dan detail; seed 34 device dan angka RK-A01 |
 | E2E | Playwright (desktop + HP 375 px) | 8 skenario (16 run: desktop dan HP) | Tambah dari slot elevation dengan pratinjau tabrakan, kapasitas daya dan device 0U/tanpa rack, ubah dan pindah ke Stok, pensiunkan, hapus dan hapus ditolak, daftar dengan cari dan filter untuk Viewer, "Buang perubahan?", elevation RK-A01 data demo |
 
 Video E2E skenario baru (`us-dev-...`, `hal-08-...`, desktop dan HP) dengan jeda di langkah penting ada di [`docs/testing/e2e/`](../testing/e2e/). Skenario lama ikut direkam ulang; elevation RK-A01 kini memakai data demo hasil seed. Bukti lengkap: [`docs/testing/README.md`](../testing/README.md).
