@@ -11,7 +11,7 @@ Aturan tim (CLAUDE.md): nilai rahasia **tidak pernah** di-commit ke Git. Contoh 
 | Tempat | Dipakai oleh | Siapa yang mengisi |
 |---|---|---|
 | `.env.local` (laptop, tidak di-commit) | `pnpm dev`, tes, migrasi, seed di laptop | Setiap anggota tim, di laptop masing-masing |
-| `.env.production.local` (laptop, tidak di-commit) | Hanya untuk tindakan manual ke database produksi, misalnya seed produksi | Haldrian, bila diperlukan |
+| `.env.production.local` (laptop, tidak di-commit) | Hanya untuk tindakan manual ke database produksi, misalnya seed produksi | Haldrian (disimpan di laptop sejak PR 4) |
 | Vercel > project `dcm_project` > Settings > Environment Variables | Aplikasi yang berjalan di preview dan produksi | Sebagian diisi tim, sebagian dibuat otomatis oleh integrasi Neon |
 | GitHub > repo > Settings > Secrets and variables > Actions | Pengujian otomatis (CI) | Haldrian |
 | Dibuat di dalam CI setiap job | Pengujian otomatis (CI) | Otomatis (acak, hilang setelah job selesai) |
@@ -29,13 +29,21 @@ Aturan tim (CLAUDE.md): nilai rahasia **tidak pernah** di-commit ke Git. Contoh 
 | `CRON_SECRET` | Kunci yang wajib dikirim untuk menjalankan cron harian | Dibuat sendiri: `openssl rand -base64 32`. Agar bisa menguji cron yang sama dengan produksi, nilainya disamakan dengan Vercel | `src/app/api/cron/daily/route.ts`, `src/server/cron/auth.ts` |
 | `SEED_PASSWORD` | Password keempat akun demo (andi, rina, joko, sari `@kampus.ac.id`). Juga dipakai tes untuk login | Ditentukan tim, minimal 8 karakter | `db/seed/index.ts`, tes integrasi dan E2E |
 
-## 3. Variabel di `.env.production.local` (laptop, opsional)
+## 3. Variabel di `.env.production.local` (laptop Haldrian)
 
 | Nama | Untuk apa | Didapat dari |
 |---|---|---|
-| `DATABASE_URL` | Alamat database **produksi** (branch Neon `main`). Dipakai sekali untuk seed produksi dan untuk membuktikan preview tidak menyentuh produksi | Neon console > project `neon-cinnabar-globe` > branch `main` > Connect (pooled) |
+| `DATABASE_URL` | Alamat database **produksi** (branch Neon `main`). Dipakai untuk seed produksi dan untuk membuktikan preview tidak menyentuh produksi | Neon console > project `neon-cinnabar-globe` > branch `main` > Connect (pooled) |
+| `SEED_PASSWORD` | Password akun demo di produksi, sama dengan `.env.local` | Sama dengan `.env.local` |
 
-Berkas ini hanya dibaca bila sengaja dipanggil (misalnya `pnpm exec tsx --env-file=.env.production.local db/seed/index.ts`). Karena berisi akses ke data produksi, sebaiknya dihapus bila tidak sedang dipakai.
+Berkas ini hanya dibaca bila sengaja dipanggil (misalnya `pnpm exec tsx --env-file=.env.production.local db/seed/index.ts`); `pnpm dev`, tes, dan seed biasa tidak membacanya. Git mengabaikannya, jadi tidak ikut ter-commit.
+
+**Keputusan PR 4: berkas ini disimpan** agar tidak perlu dibuat ulang setiap kali ada tindakan ke produksi. Karena berisi akses ke data produksi, setiap pemakaiannya mengikuti dua pengaman (juga tertulis di `CLAUDE.md`):
+
+1. Claude Code selalu **bertanya dulu** ke tim sebelum menjalankan perintah apa pun dengan berkas ini.
+2. Sebelum seed atau migrasi, host database dicocokkan (bukan host branch `dev`) dan isi database diperiksa dengan perintah baca saja (misalnya jumlah akun, site, dan rack), lalu dicocokkan dengan keadaan produksi yang tercatat di devlog.
+
+Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role database branch `main` di Neon console, lalu perbarui `DATABASE_URL` di Vercel dan berkas ini.
 
 ---
 
