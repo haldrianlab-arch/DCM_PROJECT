@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+
+import { addDays, addInterval, isIsoDate, todayWIB, warrantyState } from "@/domain/dates";
+
+describe("tanggal WIB (T9, BR-13)", () => {
+  it("BR-13: hari ini dihitung di WIB, bukan UTC (23.30 UTC tanggal 3 = tanggal 4 WIB)", () => {
+    expect(todayWIB(new Date("2026-10-03T23:30:00Z"))).toBe("2026-10-04");
+    expect(todayWIB(new Date("2026-10-03T16:59:59Z"))).toBe("2026-10-03");
+    expect(todayWIB(new Date("2026-10-03T17:00:00Z"))).toBe("2026-10-04");
+  });
+
+  it("BR-13: pergantian tahun di WIB", () => {
+    expect(todayWIB(new Date("2026-12-31T17:00:00Z"))).toBe("2027-01-01");
+  });
+
+  it("isIsoDate menerima YYYY-MM-DD yang ada dan menolak tanggal yang tidak ada", () => {
+    expect(isIsoDate("2026-10-05")).toBe(true);
+    expect(isIsoDate("2028-02-29")).toBe(true);
+    expect(isIsoDate("2026-02-30")).toBe(false);
+    expect(isIsoDate("2027-02-29")).toBe(false);
+    expect(isIsoDate("5 Okt 2026")).toBe(false);
+    expect(isIsoDate("2026-1-5")).toBe(false);
+  });
+
+  it("addDays melewati akhir bulan dan tahun; boleh negatif", () => {
+    expect(addDays("2026-10-30", 3)).toBe("2026-11-02");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-10-09", -7)).toBe("2026-10-02");
+  });
+
+  it("BR-09: interval hari, minggu, dan bulan", () => {
+    expect(addInterval("2026-10-06", 10, "day")).toBe("2026-10-16");
+    expect(addInterval("2026-10-06", 2, "week")).toBe("2026-10-20");
+    expect(addInterval("2026-10-06", 3, "month")).toBe("2027-01-06");
+  });
+
+  it("BR-09: 31 Jan + 1 bulan = 28 Feb, atau 29 Feb pada tahun kabisat", () => {
+    expect(addInterval("2027-01-31", 1, "month")).toBe("2027-02-28");
+    expect(addInterval("2028-01-31", 1, "month")).toBe("2028-02-29");
+  });
+});
+
+describe("US-DEV-04 penanda garansi (warrantyState)", () => {
+  const today = "2026-10-09";
+
+  it("AC2: akhir garansi kosong → tanpa penanda", () => {
+    expect(warrantyState(null, today)).toBeNull();
+  });
+
+  it("AC2: sudah lewat (sebelum hari ini) → Garansi habis", () => {
+    expect(warrantyState("2026-10-02", today)).toBe("expired");
+    expect(warrantyState("2026-10-08", today)).toBe("expired");
+  });
+
+  it("AC2: hari ini sampai 30 hari lagi → Garansi segera habis", () => {
+    expect(warrantyState("2026-10-09", today)).toBe("soon");
+    expect(warrantyState("2026-11-08", today)).toBe("soon");
+  });
+
+  it("AC2: 31 hari lagi atau lebih → tanpa penanda (ok)", () => {
+    expect(warrantyState("2026-11-09", today)).toBe("ok");
+    expect(warrantyState("2028-03-12", today)).toBe("ok");
+  });
+});
