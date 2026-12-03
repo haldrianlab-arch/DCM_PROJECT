@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 4 di-merge ke `main` (PR 4 lokasi dan rack, PR #8, 3 Des 2026). Produksi https://dcmproject.vercel.app sudah di-seed setelah PR 4: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong; halaman Lokasi dan Detail rack berjalan. Berikutnya: PR 5 (katalog: manufacturer, device function, model + port template) di sesi baru. Target UAS R1 + R2.
+**Status saat ini:** Tahap Build. PR 1 sampai PR 5 di-merge ke `main` (PR 5 katalog, PR #10, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 5: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, serta katalog (6 manufacturer, 8 device function, 11 model, 221 port template); halaman Lokasi, Detail rack, dan Katalog berjalan. Branch preview Neon PR 2-4 sudah dihapus tim (tidak terhapus otomatis). Berikutnya: PR 6 (device) di sesi baru
 
 ---
 
@@ -41,9 +41,16 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Bukti testing mencatat semua AC untuk setiap user story di judul tes; kolom "Mencakup" kini memasangkan AC ke user story terdekat sebelumnya (`scripts/test-evidence.mjs`).
 - `docs/wireframes/04-katalog-admin.md` menyebut HPE, tidak ada di katalog demo (masuk "Perlu dicek" `DOKUMEN.md`).
 
+**Setelah merge PR #10**
+- Tim meninjau preview dan meminta Hapus di menu baris daftar model; ditambahkan sebelum merge (design.md HAL-22).
+- Seed produksi dijalankan atas persetujuan tim. Sebelumnya dicek: host `ep-steep-hall` (bukan branch `dev`), isi cocok dengan produksi (4 akun, 1 site, 2 room, 4 rack, katalog kosong, audit kosong). Hasil: data yang sama ditambah 6 manufacturer, 8 device function, 11 model, 221 port template. `/models` tanpa login dialihkan ke login.
+- Alasan seed sekarang: database preview disalin dari produksi, jadi preview PR 6 langsung punya katalog untuk membuat device.
+- Kasus kuota branch Neon dicatat di `environment-variable.md` §7; tech.md v0.7 mengoreksi §13 (branch preview tidak terhapus otomatis).
+
 **Berikutnya**
-- Tinjau preview (katalog preview kosong karena branch preview disalin dari produksi), merge, lalu putuskan seed produksi.
-- PR 6: device (US-DEV), memakai model dan device function dari katalog.
+- PR 6: device (US-DEV), memakai model dan device function dari katalog; baca model dengan `FOR SHARE` (tech.md §7).
+- Setelah setiap merge, hapus branch Neon `preview/...` milik PR itu agar kuota tidak penuh.
+- Daftar "Perlu dicek" di `DOKUMEN.md` (wireframe 02 saat seed device PR 6; HPE di wireframe 04).
 
 ---
 
