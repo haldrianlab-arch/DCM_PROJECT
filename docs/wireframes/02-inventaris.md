@@ -362,11 +362,11 @@ QR code
 ┌─────────────────┬──────────────┬───────────┬────────────────────────┬────────┬─────────────────────┐
 │ Port            │ Jenis        │ Konektor  │ Tersambung ke          │ Cable  │                     │
 ├─────────────────┼──────────────┼───────────┼────────────────────────┼────────┼─────────────────────┤
-│ eth0            │ Data         │ RJ45      │ _sw-tor-01_ · port 3   │ C-0012 │ [...]               │
+│ eth0            │ Data         │ RJ45      │ _sw-tor-01_ · port2    │ C-0002 │ [...]               │
 │ eth1            │ Data         │ RJ45      │ —                      │ —      │ [ Sambungkan ] [...]│
 │ eth2  (manual)  │ Data         │ SFP+      │ —                      │ —      │ [ Sambungkan ] [...]│
-│ PSU1            │ Power inlet  │ C14       │ _pdu-a01-a_ · outlet 4 │ C-0031 │ [...]               │
-│ PSU2            │ Power inlet  │ C14       │ _pdu-a01-b_ · outlet 4 │ C-0032 │ [...]               │
+│ PSU1            │ Power inlet  │ C14       │ _pdu-a01-a_ · outlet2  │ C-0015 │ [...]               │
+│ PSU2            │ Power inlet  │ C14       │ _pdu-a01-b_ · outlet2  │ C-0016 │ [...]               │
 └─────────────────┴──────────────┴───────────┴────────────────────────┴────────┴─────────────────────┘
   [...] port tersambung: Ubah cable, Lepas cable, Ubah port, Hapus port (ditolak: lepas cable dulu)
   [...] port kosong:     Ubah port, Hapus port
@@ -374,24 +374,38 @@ QR code
 
 ┌─ (!) 3 device terhubung ke srv-db-01 ───────────────────────────────────────────┐
 │ Data (1)                                                                        │
-│   _sw-tor-01_    port 3      ⟷   srv-db-01 eth0                                 │
+│   _sw-tor-01_    port2       ⟷   srv-db-01 eth0                                 │
 │ Daya (2)                                                                        │
-│   _pdu-a01-a_    outlet 4    ⟷   srv-db-01 PSU1                                 │
-│   _pdu-a01-b_    outlet 4    ⟷   srv-db-01 PSU2                                 │
+│   _pdu-a01-a_    outlet2     ⟷   srv-db-01 PSU1                                 │
+│   _pdu-a01-b_    outlet2     ⟷   srv-db-01 PSU2                                 │
+│   (ketiganya di hulu srv-db-01, jadi tanpa label dan tanpa "Bila ... dimatikan")│
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Panel dampak untuk PDU, dengan indikator jalur daya cadangan (Should)
+### Panel dampak untuk PDU dan UPS, dengan jalur daya cadangan (US-IMP-03, US-IMP-04)
 
 ```
-┌─ (!) 5 device terhubung ke pdu-a01-a ───────────────────────────────────────────────────┐
-│ Daya (5)                                                                                │
+┌─ (!) 4 device terhubung ke pdu-a01-a ───────────────────────────────────────────────────┐
+│ Daya (4)                                                                                │
 │ Bila pdu-a01-a dimatikan:                                                               │
-│   _srv-web-01_   PSU1   ⟷  pdu-a01-a outlet 1   [ok] Tetap menyala lewat jalur cadangan │
-│   _srv-db-01_    PSU1   ⟷  pdu-a01-a outlet 4   [ok] Tetap menyala lewat jalur cadangan │
-│   _core-sw-01_   PSU1   ⟷  pdu-a01-a outlet 6   [ok] Tetap menyala lewat jalur cadangan │
-│   _fw-01_        PSU    ⟷  pdu-a01-a outlet 8   (!) Ikut mati, tanpa jalur cadangan     │
-│   ...                                                    ↑ amber, bukan merah   │
+│   _srv-db-01_    PSU1     ⟷  pdu-a01-a outlet2  [ok] Tetap menyala lewat jalur cadangan │
+│   _srv-web-01_   PSU1     ⟷  pdu-a01-a outlet1  [ok] Tetap menyala lewat jalur cadangan │
+│   _srv-web-02_   PSU1     ⟷  pdu-a01-a outlet3  [ok] Tetap menyala lewat jalur cadangan │
+│   _ups-01_       outlet1  ⟷  pdu-a01-a inlet    (di hulu: tanpa label)                  │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌─ (!) 18 device terhubung ke ups-01 ─────────────────────────────────────────────────────┐
+│ Daya (18)                                                                               │
+│ Bila ups-01 dimatikan:                                                                  │
+│   _pdu-a01-a_    inlet  ⟷  ups-01 outlet1        (!) Ikut mati, tanpa jalur cadangan    │
+│       _srv-db-01_    lewat pdu-a01-a             (!) Ikut mati, tanpa jalur cadangan    │
+│       _srv-web-01_   lewat pdu-a01-a             (!) Ikut mati, tanpa jalur cadangan    │
+│       _srv-web-02_   lewat pdu-a01-a             (!) Ikut mati, tanpa jalur cadangan    │
+│   _pdu-a01-b_    inlet  ⟷  ups-01 outlet5        (!) Ikut mati, tanpa jalur cadangan    │
+│   ...                                                                                   │
+│   _pdu-a03-a_    inlet  ⟷  ups-01 outlet3        (!) Ikut mati, tanpa jalur cadangan    │
+│       _srv-file-01_  lewat pdu-a03-a             [ok] Tetap menyala lewat jalur cadangan│
+│   ...                                                    ↑ amber, bukan merah           │
 └─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -508,12 +522,13 @@ Cable                                                            [# Tambah cable
 ┌────────┬────────┬──────────────┬───────────────────────┬───────────────────────────┬─────────┬─────┐
 │ Label  │ Tipe   │ Warna        │ Ujung A               │ Ujung B                   │ Panjang │     │
 ├────────┼────────┼──────────────┼───────────────────────┼───────────────────────────┼─────────┼─────┤
-│ C-0012 │ Cat6   │ (●) Biru     │ srv-db-01 · eth0      │ sw-tor-01 · port 3        │ 1 m     │[...]│
-│ C-0031 │ Power  │ (●) Hitam    │ srv-db-01 · PSU1      │ pdu-a01-a · outlet 4      │ 1,5 m   │[...]│
-│ C-0040 │ Fiber  │ (●) Kuning   │ sw-tor-01 · port 49   │ core-sw-01 · port 12      │ 3 m     │[...]│
-│ C-0041 │ DAC    │ —            │ sw-tor-02 · port 49   │ core-sw-01 · port 13      │ —       │[...]│
+│ C-0002 │ Cat6   │ (●) Biru     │ srv-db-01 · eth0      │ sw-tor-01 · port2         │ 1 m     │[...]│
+│ C-0015 │ Power  │ (●) Hitam    │ pdu-a01-a · outlet2   │ srv-db-01 · PSU1          │ 1,5 m   │[...]│
+│ C-0037 │ Fiber  │ (●) Kuning   │ core-sw-01 · eth1     │ sw-tor-01 · uplink1       │ 3 m     │[...]│
+│ C-0041 │ Power  │ (●) Hitam    │ ups-01 · outlet1      │ pdu-a01-a · inlet         │ 5 m     │[...]│
 └────────┴────────┴──────────────┴───────────────────────┴───────────────────────────┴─────────┴─────┘
   [...] berisi: Ubah, Lepas cable
+  Cable daya selalu tercatat dengan outlet (sumber) di Ujung A. Nama device = tautan ke detail device.
 ```
 
 ---
@@ -534,21 +549,20 @@ Sambungan
   Port                                        Port
   [ eth1 · Data · RJ45                 v]     [ Pilih port                       v]
                                               ┌──────────────────────────────────┐
-                                              │ port 4    Data · RJ45            │
-                                              │ port 5    Data · RJ45            │
+                                              │ port4     Data · RJ45            │
+                                              │ port5     Data · RJ45            │
                                               │ ...                              │
-                                              │ port 24   Data · RJ45            │
-                                              ├──────────────────────────────────┤
-                                              │ 21 port disembunyikan:           │
-                                              │ port 1-3, 6-20 sudah tersambung; │
-                                              │ PSU1, PSU2 jenis tidak cocok     │
+                                              │ uplink2   Data · SFP+ · uplink   │
                                               └──────────────────────────────────┘
+                                              6 port disembunyikan: port1-port3,
+                                              uplink1 sudah tersambung; PSU1, PSU2
+                                              jenis tidak cocok.
 Atribut
   Label
-  [ C-0045                 ]
+  [ C-0047                 ]   ← saran label berikutnya, boleh diganti
 
   Tipe
-  (•) Cat6   ( ) Fiber   ( ) DAC   ( ) Power
+  (•) Cat6   ( ) Fiber   ( ) DAC          ← port data: Power tidak ditawarkan
 
   Warna (opsional)                Panjang (opsional)
   [ Biru                   ]      [ 1                  m ]
@@ -556,4 +570,4 @@ Atribut
                                                       [ Batal ] [# Simpan cable ]
 ```
 
-Bila kedua ujung adalah port daya, tipe otomatis menjadi Power. Form ini tidak punya tombol lepas cable.
+Bila kedua ujung adalah port daya, tipe otomatis menjadi Power dan terkunci (*"Kedua ujung port daya, jadi tipe cable Power."*). Warna dipilih dari daftar tetap (design.md §4.8). Form ini tidak punya tombol lepas cable. Setelah Simpan: toast "Cable tersimpan", kembali ke detail srv-db-01 tab Port & cable.
