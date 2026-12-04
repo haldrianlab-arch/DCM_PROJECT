@@ -27,6 +27,7 @@ import {
   workOrders,
 } from "@/server/db/schema";
 import { deviceCablesWhere, inProgressWoNumbers } from "@/server/devices";
+import { getPortConnections, type PortConnection } from "./cables";
 import type { ListPage } from "./catalog";
 import type { DbLike } from "./locations";
 
@@ -345,6 +346,8 @@ export type DevicePortView = {
   connector: string | null;
   isUplink: boolean;
   isManual: boolean;
+  /** Cable dan ujung lainnya (US-IMP-01 AC1), atau `null` bila port kosong. */
+  connection: PortConnection | null;
 };
 
 export type DeviceDetail = {
@@ -406,7 +409,7 @@ export async function getDeviceDetail(db: DbLike, id: string): Promise<DeviceDet
   if (!row) return null;
   const { device } = row;
 
-  const [portRows, residents, inProgress, cableCount, planRows, scheduled, woCount] =
+  const [portRows, residents, inProgress, cableCount, planRows, scheduled, woCount, connections] =
     await Promise.all([
       db
         .select({
@@ -433,6 +436,7 @@ export async function getDeviceDetail(db: DbLike, id: string): Promise<DeviceDet
         .where(and(eq(workOrders.deviceId, id), eq(workOrders.status, "scheduled")))
         .orderBy(asc(workOrders.number)),
       db.select({ n: count() }).from(workOrders).where(eq(workOrders.deviceId, id)),
+      getPortConnections(db, id),
     ]);
 
   return {
@@ -464,7 +468,7 @@ export async function getDeviceDetail(db: DbLike, id: string): Promise<DeviceDet
     purchaseDate: device.purchaseDate,
     vendor: device.vendor,
     warrantyEnd: device.warrantyEnd,
-    ports: portRows,
+    ports: portRows.map((port) => ({ ...port, connection: connections.get(port.id) ?? null })),
     rackResidents: residents.map(withoutRackId),
     inProgressWos: inProgress,
     impact: {
