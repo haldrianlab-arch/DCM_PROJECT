@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon `preview/feat/06-device` perlu dihapus tim (tidak terhapus otomatis). Berikutnya: PR 7 (cable dan port) di sesi baru
+**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon preview PR 6 sudah dihapus tim (tersisa `main` dan `dev`). Berikutnya: PR 7 (cable dan port) di sesi baru
 
 ---
 
@@ -44,8 +44,16 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Seed produksi dijalankan atas persetujuan tim. Sebelumnya dicek: host `ep-steep-hall` (bukan branch `dev`), isi cocok dengan produksi setelah PR 5 (4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 11 model, 221 port template; device, cable, plan, WO, audit, dan counter kosong). PR 6 tidak punya migrasi. Hasil: data yang sama ditambah 34 device dan 657 port; counter asset tag 34 (device berikutnya DCM-0035); RK-A01 berisi 8 device. `/devices` tanpa login dialihkan ke login.
 - Pembaruan dokumen setelah merge memakai PR dokumen terpisah seperti PR 5 (#11): tanpa `pnpm test:evidence` karena tidak ada kode atau tes yang berubah (bukti testing tetap dari commit terakhir PR 6); lokal cukup `pnpm format:check` dan tes indeks dokumen, CI tetap berjalan otomatis.
 
+**Keputusan setelah PR 6: alur tes lokal lebih cepat**
+- Masalah: `pnpm test:evidence` di laptop sekitar 20 menit. Vitest sekitar 14,5 menit (unit hanya sekitar 1,5 detik; sisanya 162 tes integrasi berurutan ke Neon us-east-2), E2E dengan video sekitar 3 menit, typecheck/lint/format/build sekitar 30 detik. CI hanya sekitar 6 menit karena server GitHub dekat dengan Neon. Di PR 6 evidence dijalankan tiga kali (salah hitung integrasi 47 seharusnya 48 plus satu tes flaky, lalu perubahan elevation dari tinjauan preview).
+- Dua run disengaja: lokal membuat bukti testing untuk laporan Bab IV (`docs/testing/`), CI menjaga sebelum merge di lingkungan bersih.
+- Keputusan tim (usulan pertama, dibahas di diskusi sampingan): selama mengerjakan PR hanya typecheck, lint, dan berkas tes yang terdampak; suite penuh tetap berjalan di CI setiap push. Jumlah tes per jenis dihitung dari diff branch. PR dokumen saja tidak menjalankan evidence.
+- Waktu evidence (pilihan B dari dua pilihan): PR dibuka tanpa `docs/testing/`; `pnpm test:evidence` dijalankan sekali **setelah tim menyatakan preview oke**, lalu `docs/testing/` di-commit dan tim merge setelah CI hijau. Alasannya, di PR 5 dan PR 6 tinjauan preview meminta perubahan sehingga evidence 20 menit harus diulang. Pilihan A (evidence sebelum PR dibuka) ditolak karena biaya pengulangan itu. Konsekuensinya ada satu langkah tunggu sebelum merge (evidence sekitar 20 menit, lalu CI sekitar 6 menit).
+- Dicatat di `CLAUDE.md` (langkah 5, langkah 7, tabel dokumen yang dirawat, Perintah). `scripts/test-evidence.mjs` dan CI tidak diubah.
+- Bila masih lambat, dibahas dulu dengan pilihan ganda: project Neon terpisah khusus dev lokal di Singapura (region berlaku per project, jadi CI dan produksi tetap di us-east-2), opsi evidence melewati Vitest atau mengambil hasil CI, mengurangi reset database per berkas tes integrasi (`withRollback`), atau bukti testing dibuat di CI lalu di-commit otomatis.
+
 **Berikutnya**
-- Hapus branch Neon `preview/feat/06-device` (Neon console) agar kuota tidak penuh.
+- Branch Neon `preview/feat/06-device` sudah dihapus tim; tersisa `main` dan `dev`.
 - PR 7: cable dan port (US-CBL), memakai port device dari PR 6.
 
 ---
