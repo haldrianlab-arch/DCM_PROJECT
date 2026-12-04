@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.8 |
+| Versi | 0.9 |
 | Tanggal | 4 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 6) |
-| Acuan | [`PRD.md`](PRD.md) v0.11 (apa yang dibangun), [`design.md`](design.md) v0.10 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 7) |
+| Acuan | [`PRD.md`](PRD.md) v0.12 (apa yang dibangun), [`design.md`](design.md) v0.12 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -92,6 +92,8 @@ src/
     catalog-messages.ts         kalimat pesan katalog
     device-rules.ts             penempatan per status (BR-05), dampak pindah status, hapus, daya setelah dipasang
     device-messages.ts          kalimat pesan device (posisi, status, MOD-06 dampak)
+    cable-rules.ts              aturan sambung cable (US-CAB-01 AC2-AC8), arah simpan (T8), saran label
+    cable-messages.ts           kalimat pesan cable, KOM-40, MOD-06 lepas cable, dan KOM-36
     schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
@@ -245,9 +247,9 @@ Kasus uji minimal: semua AC US-DEV-02, ditambah U1, U tertinggi, irisan sebagian
 
 Daya dan data memakai **satu algoritma yang sama** (BR-21). Yang berbeda hanya cara membentuk sisi hulu → hilir dari data cable.
 
-**Membentuk sisi berarah** (satu query per jenis, mengambil semua cable sekaligus; memeriksa `port_a_id` dan `port_b_id`, risiko R4):
+**Membentuk sisi berarah** (satu query mengambil semua cable sekaligus beserta jenis port dan penanda uplink kedua ujungnya, `getImpactPanel`; sisi dibentuk di `domain/chain-impact.ts`). Sisi ditentukan dari **jenis port**, bukan dari kolom A/B, sehingga hasilnya sama walau ujung cable tercatat terbalik (risiko R4):
 
-- **Daya:** setiap cable daya menjadi sisi `device port A (outlet) → device port B (inlet)`, dengan `inletPortId` = port B.
+- **Daya:** setiap cable daya menjadi sisi `device pemilik power outlet → device pemilik power inlet`, dengan `inletPortId` = port inlet. Action cable tetap menyimpan outlet di port A (T8), tetapi penelusuran tidak bergantung pada itu.
 - **Data (BR-22):** bila tepat satu ujung cable adalah port uplink, sisi berjalan dari device di ujung bukan uplink ke device pemilik uplink, dengan `inletPortId` = port uplink. Cable tanpa arah (kedua ujung uplink atau keduanya bukan) tidak menjadi sisi; device di ujungnya ditambahkan ke hasil sebagai "terhubung langsung, tanpa arah" bila salah satu ujungnya root.
 
 ```ts
@@ -264,7 +266,7 @@ chainImpact(root: string, edges: Edge[]): Impact[]
 
 Label di UI: daya → "Ikut mati" / "Tetap menyala lewat jalur cadangan"; data → "Ikut terputus" / "Tetap terhubung lewat jalur cadangan".
 
-**Daftar device terhubung langsung** di halaman detail device (US-IMP-01) tetap query satu lompatan biasa, karena tujuannya menampilkan port di kedua ujung.
+**Isi panel (KOM-36)** dibentuk `impactPanel(root, cables, deviceNames)` dari data yang sama: baris langsung (satu baris per device, semua pasangan port-nya, arah hilir/hulu/tanpa arah; label hasil hanya untuk hilir), lalu device tidak langsung di bawah `via`-nya. Cable diurutkan menurut label lebih dulu, agar `via` device yang punya dua penyuplai mati selalu sama. Kolom "Tersambung ke" di tabel port memakai `getPortConnections` (satu lompatan, dari kolom A maupun B).
 
 Kasus uji minimal:
 - Daya: PDU tunggal; server dua PSU ke PDU-A dan PDU-B (backup); UPS → dua PDU → server dua PSU (keduanya mati, jadi server `down`); rantai tiga tingkat.
@@ -348,6 +350,7 @@ export async function placeDevice(input: unknown) {
 - **Port template disimpan ganti-semua:** ubah model menghapus lalu menyisipkan ulang port template dalam transaksi yang sama. Aman karena port device tidak punya FK ke port template (BR-20, US-CAT-02 AC4). Audit model menyimpan daftar port template di `before`/`after`.
 - **Kunci model:** `updateModel` mengunci baris model (`FOR UPDATE`) sebelum menghitung device pemakainya (US-CAT-02 AC6). Pembuatan device di PR 6 membaca model dengan `FOR SHARE`, agar tidak lolos bersamaan dengan perubahan tinggi.
 - **Kunci device (PR 6):** `createDevice` membaca model `FOR SHARE` dan mengunci rack tujuan `FOR UPDATE` sebelum `checkPlacement`; `updateDevice` mengunci baris device lalu rack lama dan baru. Asset tag tidak ada di skema ubah, jadi tidak bisa diubah lewat action mana pun (US-DEV-01 AC4); model juga tidak ada di skema ubah.
+- **Kunci cable (PR 7):** `createCable` mengunci device kedua ujung `FOR SHARE` (pindah status device ke Stok/Pensiun, yang melepas cable-nya, menunggu), lalu kedua port `FOR UPDATE` berurutan id (dua Admin yang menyambung port yang sama bergiliran; yang kedua melihat port sudah terpakai). `updateCable` dan `deleteCable` mengunci device lama dan baru lebih dulu, baru baris cable, sama dengan urutan hapus device (device → cable) agar tidak deadlock. Aturan sambung dari `checkCableEnds`, yang juga dipakai form dan seed; port dianggap terpakai bila muncul di `port_a_id` **atau** `port_b_id` cable lain. Constraint unik `label`, `port_a_id`, dan `port_b_id` tetap pengaman terakhir. Audit menyimpan kedua ujung dalam bentuk terbaca (`device · port`).
 - **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
@@ -393,6 +396,7 @@ export async function placeDevice(input: unknown) {
 - Akun demo (Andi, Rina, Joko, Sari) memakai password dari environment variable `SEED_PASSWORD`, tidak ditulis di repo.
 - Katalog demo (`db/seed/catalog.ts`, PR 5): 6 manufacturer, 8 device function, 11 model; port template dibuat dengan `expandPortPattern` yang sama dengan form.
 - Device demo (`db/seed/devices.ts`, PR 6): 34 device (28 di rack, 3 tanpa rack, 2 Stok, 1 Pensiun), RK-A01 = 4.300 / 5.000 W dan 5,5U. Aturan yang sama dengan aplikasi (`checkPlacement`, `normalizePlacement`, asset tag lewat `counters.ts`, port lewat `portsFromTemplates`), tetapi disimpan sekaligus: 34 × 7 perintah ke Neon us-east-2 membuat seed dan tes yang mereset data melewati batas 30 detik, sedangkan versi sekaligus selesai dalam beberapa perintah.
+- Cable demo (`db/seed/cables.ts`, PR 7): 46 cable `C-0001` s.d. `C-0046` (PRD Lampiran A, keputusan 46), satu insert. Setiap cable dicek `checkCableEnds` dan diurutkan `orientCable` yang sama dengan action.
 
 ---
 
@@ -499,3 +503,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.6 | 3 Des 2026 | Keputusan PR 5: berkas katalog di `domain/` dan `server/actions/mutation.ts` (§3); `adminMutation`, kunci `fieldErrors` bertingkat, port template ganti-semua, kunci model untuk PR 6, pola rentang di skema (§7); halaman daftar dengan parameter URL dan `useUnsavedGuard` (§10); seed katalog (§11); `jeda()` dan `E2E_JEDA` untuk video E2E (§12) |
 | 0.7 | 4 Des 2026 | Koreksi §13: branch Neon preview tidak terhapus otomatis setelah merge; dihapus manual agar kuota branch tidak penuh (temuan PR 5) |
 | 0.8 | 4 Des 2026 | Keputusan PR 6: paket tanggal dipasang (§2); `device-rules.ts`, `device-messages.ts`, `server/devices.ts`, `nextAssetTags` (§3); pemeriksaan posisi di form dan server dengan kunci rack (§5.1); transisi status, BR-09 saat pembatalan otomatis, hapus device beserta maintenance plan (§5.3); kunci device (§7); seed device sekaligus (§11) |
+| 0.9 | 4 Des 2026 | Keputusan PR 7: `cable-rules.ts`, `cable-messages.ts` (§3); sisi impact dibentuk dari jenis port, isi panel KOM-36 `impactPanel`, `via` stabil menurut label (§5.2); kunci cable device → port → cable (§7); seed 46 cable (§11) |

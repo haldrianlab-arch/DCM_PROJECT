@@ -70,6 +70,10 @@ Khusus elevation rack dan peta room. Blok device memakai **isian pucat** `fn-*-f
 | PDU, UPS (daya) | `fn-power-fill` | `fn-power-edge` |
 | Lainnya, dan device function baru yang tidak cocok | `fn-other-fill` | `fn-other-edge` |
 
+### Warna cable
+
+Ditambahkan di repo pada PR 7 (tokens.json v5, design.md §4.8); belum ada di artifact Claude Design. Delapan token `cable-blue`, `cable-yellow`, `cable-green`, `cable-red`, `cable-orange`, `cable-black`, `cable-gray`, `cable-white`, hanya untuk isian lingkaran 10 px bergaris tepi `line-strong` di samping nama warna (daftar dan form cable). Bukan warna status dan tidak dipakai untuk teks.
+
 ### Warna turunan
 
 Disorot/ditekan pada isian pekat = warna dasar dicampur hitam 10%/20% (`color-mix()`); cincin error = `status-red` 20%. Latar pucat lain yang disebut spesifikasi (panel dampak, perbandingan audit) memakai token `status-*-soft` dan garis `status-*-line` 1 px.

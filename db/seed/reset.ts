@@ -3,6 +3,7 @@ import { PgTable } from "drizzle-orm/pg-core";
 
 import type { Db } from "../../src/server/db/client";
 import * as schema from "../../src/server/db/schema";
+import { seedCables } from "./cables";
 import { seedCatalog } from "./catalog";
 import { seedDevices } from "./devices";
 import { seedLocations } from "./locations";
@@ -26,11 +27,12 @@ export type SeedSummary = {
   models: number;
   devices: number;
   ports: number;
+  cables: number;
 };
 
 /**
  * Kembalikan database ke data demo (tech.md §11, NFR-08) dalam satu transaksi: kosongkan
- * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, dan device. Gagal di tengah jalan
+ * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, dan cable. Gagal di tengah jalan
  * berarti tidak ada yang berubah. Satu `TRUNCATE` untuk semua tabel tidak terhalang foreign
  * key (urutan hapus tidak perlu diatur) dan ikut mengosongkan counter, sehingga asset tag
  * dan nomor WO mulai lagi dari 0001.
@@ -46,6 +48,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
     const racks = await seedLocations(tx);
     const catalog = await seedCatalog(tx);
     const inventory = await seedDevices(tx, catalog, racks);
+    const cableCount = await seedCables(tx);
 
     const [counts] = (
       await tx.execute<{ sites: number; rooms: number; manufacturers: number }>(
@@ -64,6 +67,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
       models: catalog.models.size,
       devices: inventory.devices,
       ports: inventory.ports,
+      cables: cableCount,
     };
   });
 }

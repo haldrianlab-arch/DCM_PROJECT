@@ -1,11 +1,13 @@
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, eq, inArray, like, or } from "drizzle-orm";
 
 import { getDb } from "@/server/db/client";
 import {
+  cables,
   deviceFunctions,
   devices,
   manufacturers,
   models,
+  ports,
   racks,
   rooms,
   sites,
@@ -66,10 +68,10 @@ async function catalogIds(model: string, fn: string) {
 export async function createTestDevice(
   prefix: string,
   placement: { roomId: string; rackId?: string; face?: "front" | "rear"; positionU?: number },
-  options: { model?: string; label?: string; withWorkOrder?: boolean } = {},
+  options: { model?: string; fn?: string; label?: string; withWorkOrder?: boolean } = {},
 ) {
   const db = getDb();
-  const ids = await catalogIds(options.model ?? "Dell PowerEdge R650", "Server");
+  const ids = await catalogIds(options.model ?? "Dell PowerEdge R650", options.fn ?? "Server");
   const name = uniqueName(prefix, options.label ?? "srv");
   const { device } = await db.transaction((tx) =>
     insertDeviceWithPorts(tx, {
@@ -95,7 +97,7 @@ export async function createTestDevice(
   return { ...device, name };
 }
 
-/** Hapus device, WO, serta site, room, dan rack uji milik `prefix`. */
+/** Hapus cable, device, WO, serta site, room, dan rack uji milik `prefix`. */
 export async function removeDeviceTestData(prefix: string) {
   const db = getDb();
   const rows = await db
@@ -104,6 +106,14 @@ export async function removeDeviceTestData(prefix: string) {
     .where(like(devices.name, `${prefix}%`));
   const deviceIds = rows.map((row) => row.id);
   if (deviceIds.length > 0) {
+    // Cable menahan port (foreign key restrict), jadi dihapus sebelum device.
+    const portIds = db
+      .select({ id: ports.id })
+      .from(ports)
+      .where(inArray(ports.deviceId, deviceIds));
+    await db
+      .delete(cables)
+      .where(or(inArray(cables.portAId, portIds), inArray(cables.portBId, portIds)));
     await db.delete(workOrders).where(inArray(workOrders.deviceId, deviceIds));
     await db.delete(devices).where(inArray(devices.id, deviceIds));
   }

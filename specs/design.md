@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.11 (elevation dua sisi di form dan detail device) |
+| Versi | 0.12 (cable: form, daftar, warna cable, panel dampak di detail device) |
 | Tanggal | 4 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -183,6 +183,21 @@ Ikon menu sidebar dan aksi umum mengikuti daftar di design system (misalnya `ser
 Simbol lemari rack: persegi panjang tegak (sekitar 3:4) bergaris tepi `air` 2 px tanpa isian pekat, berisi dua blok unit dengan tinggi berbeda dan satu titik kecil sebagai lampu indikator. Wordmark "SIRAMA" dalam Geist 600 berwarna `air` di sebelah kanan simbol. Simbol saja dipakai sebagai favicon dan di sidebar yang diciutkan.
 
 **Wajib:** simbol tidak boleh menyerupai ikon menu (garis bertumpuk) atau ikon Lucide lain, karena di header HP logo berdiri tepat di sebelah tombol menu. Tetap terbaca di 16 px.
+
+### 4.8 Warna cable
+
+Warna cable dipilih dari daftar tetap (PRD Lampiran C) dan ditampilkan sebagai **lingkaran kecil 10 px** berisi warnanya, bergaris tepi `line-strong` agar Putih tetap terlihat, selalu diikuti nama warnanya (warna bukan satu-satunya pembeda). Hanya dipakai di HAL-11 dan HAL-12; bukan warna status dan tidak dipakai untuk teks.
+
+| Warna | Token | Nilai |
+|---|---|---|
+| Biru | `cable-blue` | `#2563EB` |
+| Kuning | `cable-yellow` | `#EAB308` |
+| Hijau | `cable-green` | `#16A34A` |
+| Merah | `cable-red` | `#DC2626` |
+| Oranye | `cable-orange` | `#EA580C` |
+| Hitam | `cable-black` | `#18181B` |
+| Abu-abu | `cable-gray` | `#A1A1AA` |
+| Putih | `cable-white` | `#FFFFFF` |
 
 ---
 
@@ -506,15 +521,15 @@ Struktur site → room → rack dalam satu halaman. Dipakai di HAL-06.
 Menunjukkan device yang terdampak bila sebuah device dimatikan: device yang terhubung langsung, ditambah device di hilir rantai daya (US-IMP-04) dan rantai data (US-IMP-05). Dipakai di HAL-14 dan HAL-17 (setelah device dipilih), HAL-15 (ringkas, untuk WO preventif maupun korektif), dan HAL-10 tab Port & cable.
 
 **Wajib**
-- Kotak berlatar `status-amber-soft` dengan garis tepi 1 px `status-amber-line` di sekelilingnya (bukan garis kiri tebal, §4.3), ikon peringatan amber, dan judul *"[jumlah] device terhubung ke [nama device]"*.
-- Dua kelompok berurutan, **Data** lalu **Daya**, masing-masing berjudul dengan jumlahnya. Kelompok kosong tidak ditampilkan.
+- Kotak berlatar `status-amber-soft` dengan garis tepi 1 px `status-amber-line` di sekelilingnya (bukan garis kiri tebal, §4.3), ikon peringatan amber, dan judul *"[jumlah] device terhubung ke [nama device]"*. Jumlah = device unik di kedua kelompok, termasuk yang terdampak tidak langsung.
+- Dua kelompok berurutan, **Data** lalu **Daya**, masing-masing berjudul dengan jumlah device uniknya, misalnya *"Daya (18)"*. Kelompok kosong tidak ditampilkan. Device yang tersambung lewat beberapa cable tampil satu baris dengan semua pasangan port-nya.
 - Setiap baris: nama device terhubung (tautan ke HAL-10), port di device itu, simbol penghubung, lalu port di device yang dibahas.
 - Kelompok Data dan Daya sama-sama ditelusuri berantai menurut BR-21 (arah data menurut BR-22). Device yang terdampak tidak langsung ditampilkan di bawah device yang menyuplainya, menjorok satu tingkat, dengan keterangan *"lewat [nama device]"* sebagai pengganti pasangan port.
 - Selalu dihitung dari data cable saat halaman dibuka; tidak disimpan pada WO (US-IMP-02 AC4).
 - Bila tidak ada device terhubung: kotak berlatar `muted` tanpa ikon peringatan, teks *"Tidak ada device terhubung."*
 - Panel hanya informasi; tidak menghalangi penyimpanan form.
 - Versi ringkas (HAL-15): hanya judul dan jumlah; diklik membuka daftar lengkap.
-- *(US-IMP-03)* Kelompok Daya diberi keterangan *"Bila [nama device] dimatikan:"* di bawah judulnya. Setiap device yang menerima daya diberi label di ujung baris: **"Tetap menyala lewat jalur cadangan"** (abu, ikon `circle-check`) atau **"Ikut mati, tanpa jalur cadangan"** (amber, ikon `triangle-alert`). Kelompok Data memakai pola yang sama dengan kata **"Tetap terhubung lewat jalur cadangan"** dan **"Ikut terputus, tanpa jalur cadangan"** (US-IMP-05); cable data tanpa arah (BR-22 AC3) tampil sebagai terhubung langsung tanpa label. Label ini menggambarkan akibat bila device dimatikan, bukan kondisi saat ini, sehingga tidak memakai merah.
+- *(US-IMP-03)* Kelompok yang berisi device di hilir diberi keterangan *"Bila [nama device] dimatikan:"* di bawah judulnya. Label hanya untuk device **di hilir** (yang menerima daya atau koneksi dari device yang dibahas); device di hulu (misalnya PDU yang menyuplai server ini) dan cable data tanpa arah tampil tanpa label. Setiap device yang menerima daya diberi label di ujung baris: **"Tetap menyala lewat jalur cadangan"** (abu, ikon `circle-check`) atau **"Ikut mati, tanpa jalur cadangan"** (amber, ikon `triangle-alert`). Kelompok Data memakai pola yang sama dengan kata **"Tetap terhubung lewat jalur cadangan"** dan **"Ikut terputus, tanpa jalur cadangan"** (US-IMP-05); cable data tanpa arah (BR-22 AC3) tampil sebagai terhubung langsung tanpa label. Label ini menggambarkan akibat bila device dimatikan, bukan kondisi saat ini, sehingga tidak memakai merah.
 
 Referensi: US-IMP-01 s.d. US-IMP-05.
 
@@ -566,9 +581,10 @@ Memilih satu ujung cable. Dipakai di HAL-12 (dua kali: Ujung A dan Ujung B).
 **Wajib**
 - Berjudul "Ujung A" atau "Ujung B", berisi dua kolom berurutan: **Device** (KOM-06, setiap pilihan menampilkan lokasi singkat) lalu **Port** (aktif setelah device dipilih; setiap pilihan menampilkan nama port, jenis, dan tipe konektor).
 - Hanya port yang **belum tersambung** yang ditampilkan.
+- Pilihan device hanya device berstatus Aktif atau Maintenance (PRD US-CAB-01 AC7).
 - Untuk Ujung B: device yang sama dengan Ujung A tidak dapat dipilih, dan hanya port yang **jenisnya cocok** dengan port Ujung A yang ditampilkan (data dengan data, power inlet dengan power outlet).
-- Di bawah daftar port tertulis jumlah port yang disembunyikan, namanya, dan alasannya (sudah tersambung atau jenis tidak cocok).
-- Bila Ujung A diganti dan Ujung B menjadi tidak cocok, Ujung B dikosongkan dengan keterangan alasannya.
+- Di bawah daftar port tertulis jumlah port yang disembunyikan, namanya, dan alasannya, dengan nomor berurutan diringkas menjadi rentang: *"5 port disembunyikan: port1-port3 sudah tersambung; PSU1, PSU2 jenis tidak cocok."*
+- Bila Ujung A diganti dan Ujung B menjadi tidak cocok, Ujung B dikosongkan dengan keterangan alasannya (pemberitahuan peringatan di bawah Ujung B): *"Ujung B dikosongkan karena jenis port-nya tidak cocok dengan Ujung A."* atau *"Ujung B dikosongkan karena device-nya sama dengan Ujung A."*
 
 Referensi: US-CAB-01.
 
@@ -723,7 +739,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | Tab | Isi |
 |---|---|
 | Ringkasan | Lokasi lengkap (site, room, rack, U, sisi) dengan KOM-33 mode ringkas bila di rack; model, device function, serial number; tanggal beli, vendor, akhir garansi; QR code |
-| Port & cable | Tabel port: nama, jenis, tipe konektor, tersambung ke (device · port, tautan), label cable. Port yang ditambahkan manual diberi keterangan kecil *"manual"*; port uplink diberi keterangan kecil *"uplink"*. Aksi Admin per baris: port kosong → "Sambungkan" (HAL-12 dengan Ujung A terisi); port tersambung → menu titik tiga berisi "Ubah cable" (HAL-12) dan "Lepas cable" (MOD-06). *(Should, US-DEV-06)* Tombol "Tambah port" di atas tabel (MOD-11), dan menu titik tiga setiap port berisi "Ubah port" (MOD-11) dan "Hapus port" (MOD-06; varian informasi bila port tersambung). Di bawah tabel: KOM-36 |
+| Port & cable | Tabel port: nama, jenis, tipe konektor, tersambung ke (device · port, tautan), label cable. Port yang ditambahkan manual diberi keterangan kecil *"manual"*; port uplink diberi keterangan kecil *"uplink"*. Aksi Admin per baris: port kosong → "Sambungkan" (HAL-12 dengan Ujung A terisi; hanya bila device Aktif atau Maintenance); port tersambung → menu titik tiga berisi "Ubah cable" (HAL-12) dan "Lepas cable" (MOD-06). *(Should, US-DEV-06)* Tombol "Tambah port" di atas tabel (MOD-11), dan menu titik tiga setiap port berisi "Ubah port" (MOD-11) dan "Hapus port" (MOD-06; varian informasi bila port tersambung). Di bawah tabel: KOM-36 |
 | Maintenance | WO terbuka (KOM-42), maintenance plan aktif (judul, interval, tenggat berikutnya), riwayat WO (nomor, judul, jenis, teknisi, tenggat, status). Aksi Admin: "Tambah maintenance plan" (HAL-17 dengan device terisi) |
 | Riwayat | Audit log khusus device ini (waktu, pelaku, aksi); klik baris membuka MOD-09 |
 
@@ -734,8 +750,9 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 ### HAL-11 Daftar cable
 - **URL:** `/cables`. **Template:** TPL-01. **Peran:** semua.
-- **Kolom:** label, tipe, warna (lingkaran kecil berisi warnanya dan nama warna), Ujung A (device · port), Ujung B, panjang.
-- **Filter:** tipe, device.
+- **Kolom:** label, tipe, warna (lingkaran kecil berisi warnanya dan nama warna, §4.8), Ujung A (device · port), Ujung B, panjang. Nama device di kolom ujung adalah tautan ke HAL-10; baris tidak dapat diklik karena tidak ada halaman detail cable. Cable daya selalu tercatat dengan power outlet di Ujung A.
+- **Cari:** label atau nama device (*"Cari label atau device"*). **Filter:** tipe, device (hanya device yang punya cable).
+- **Kosong:** *"Belum ada cable."* (Admin: tombol "Tambah cable"); hasil cari atau filter kosong: *"Tidak ada cable yang cocok."*
 - **Aksi Admin:** "Tambah cable" (HAL-12 kosong); per baris di menu titik tiga: "Ubah" (HAL-12) dan "Lepas cable" (MOD-06).
 - **Referensi:** US-CAB-01, 02.
 
@@ -743,9 +760,9 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **URL:** `/cables/new`, `/cables/[id]/edit`. **Template:** TPL-03. **Peran:** Admin.
 - **Pintu masuk:** HAL-11 "Tambah cable" (kosong); HAL-10 "Sambungkan" (Ujung A terisi); "Ubah" (mode ubah).
 - **Bagian 1, Sambungan:** KOM-40 Ujung A, lalu KOM-40 Ujung B. Pada mode ubah, port yang sedang dipakai cable ini ikut ditampilkan sebagai pilihan.
-- **Bagian 2, Atribut:** label; tipe (KOM-09: Cat6, Fiber, DAC, Power; bila kedua ujung port daya, pilihan otomatis Power); warna (opsional); panjang (opsional, meter).
+- **Bagian 2, Atribut:** label (mode tambah: terisi saran `C-xxxx` berikutnya, boleh diganti); tipe (KOM-09: Cat6, Fiber, DAC, Power; untuk port daya hanya Power dan terkunci dengan keterangan *"Kedua ujung port daya, jadi tipe cable Power."*; untuk port data Power tidak ditawarkan); warna (opsional, KOM-06 berisi *"Tanpa warna"* dan daftar §4.8); panjang (opsional, KOM-05 dengan satuan m, dua angka di belakang koma).
 - **Tidak ada aksi lepas di form ini;** melepas cable dilakukan dari HAL-10 atau HAL-11.
-- **Tombol:** "Simpan cable", "Batal".
+- **Tombol:** "Simpan cable", "Batal". Setelah tersimpan: toast *"Cable tersimpan"*, lalu kembali ke halaman asal (HAL-10 tab Port & cable bila dibuka dari "Sambungkan" atau "Ubah cable", selain itu HAL-11). Batal dengan perubahan memunculkan "Buang perubahan?".
 - **Referensi:** US-CAB-01, 02; PRD Lampiran C (Cable).
 
 ### HAL-13 Daftar work order
@@ -1058,3 +1075,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.9 | 3 Des 2026 | Keputusan PR 5: teks MOD-04, MOD-05, HAL-20 s.d. HAL-24, KOM-39 (termasuk tata letak HP), dan MOD-06 katalog; tinggi dan full-depth model terkunci bila dipakai device (PRD US-CAT-02 AC6); "Buang perubahan?" juga untuk form halaman penuh; Hapus di menu baris HAL-22 (diminta tim saat meninjau preview). |
 | 0.10 | 4 Des 2026 | Keputusan PR 6: teks HAL-08, HAL-09 (pesan posisi, status, dan server), HAL-10 (penempatan kosong, port kosong), MOD-06 device (contoh dampak, toast, varian status ditolak, maintenance plan ikut dihapus sesuai PRD v0.11); KOM-33 slot 6 px dan estimasi daya sebelum → sesudah; bagian HAL-10 dibangun bertahap per PR. |
 | 0.11 | 4 Des 2026 | Tinjauan preview PR 6 (P5-P7): KOM-33 selalu dua sisi dengan nomor U; mode pratinjau HAL-09 memakai ukuran penuh KOM-32 di kolom kanan form (HP: tombol "Lihat isi rack"), klik slot mengisi sisi dan posisi, full-depth disorot di kedua sisi, tabrakan hanya bergaris merah; mode ringkas 12 px untuk HAL-10; kolom sisi full-depth berlabel "Sisi panel depan" dengan keterangan. |
+| 0.12 | 4 Des 2026 | Mengikuti PRD v0.12 (PR 7). **Baru:** §4.8 warna cable (8 token `cable-*`, tokens.json v5). **Diubah:** KOM-36 jumlah device unik termasuk tidak langsung, satu baris per device, keterangan "Bila ... dimatikan:" di kelompok mana pun yang berisi device di hilir, label hanya untuk device di hilir; KOM-40 hanya device Aktif/Maintenance, keterangan port tersembunyi diringkas menjadi rentang, teks Ujung B dikosongkan; HAL-11 cari, teks kosong, nama device sebagai tautan; HAL-12 label disarankan, tipe terkunci Power untuk port daya, warna dari daftar, toast dan halaman tujuan setelah simpan; HAL-10 "Sambungkan" hanya untuk device Aktif/Maintenance. |
