@@ -35,9 +35,9 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 2. **Plan mode dulu:** tulis `plans/NN-nama.md` berisi tujuan, user story dan AC yang dicakup, berkas yang dibuat/diubah, tes yang akan ditulis, dan pertanyaan terbuka. Minta persetujuan sebelum menulis kode.
 3. Buat branch `feat/NN-nama` dari `main`.
 4. Tulis kode dan tes. Aturan BR wajib punya unit test sebelum fiturnya dianggap selesai.
-5. Jalankan pemeriksaan lokal (lihat Perintah) sampai semua hijau.
+5. Selama mengerjakan, jalankan `pnpm typecheck`, `pnpm lint`, dan hanya berkas tes yang terdampak (contoh di Perintah) sampai hijau. Suite penuh (`pnpm test`, `pnpm test:e2e`) tidak dijalankan setiap perubahan karena lambat di lokal; suite penuh berjalan sekali lewat `pnpm test:evidence` di langkah 7, dan di CI.
 6. Tulis `docs/penjelasan/pr-NN-nama.md` (bahasa presentasi, ikuti pola PR 1 dan PR 2) dan perbarui dokumen lain di tabel "Dokumen yang dirawat" bila terdampak. Perbarui `DOKUMEN.md`: tanggal dan keadaan dokumen yang berubah, dan daftar "Perlu dicek" (tambah temuan baru, hapus yang sudah beres).
-7. Commit kecil dan bermakna. Setelah semua commit kode dan dokumen, jalankan `pnpm test:evidence` (kolom PR di bukti testing dibaca dari riwayat git) lalu commit `docs/testing/` sebagai commit terakhir sebelum push; bila ada commit baru setelahnya, jalankan ulang. Buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes), berisi ringkasan, daftar AC yang dicakup, dan cara meninjau di preview. Di deskripsi PR dan ringkasan akhir ke tim, sebutkan jumlah tes baru per jenis (unit, integrasi, E2E) dan status video E2E: skenario baru (sebutkan namanya), atau hanya rekaman ulang skenario lama beserta alasannya (misalnya PR tanpa tampilan baru); selalu sertakan letaknya di `docs/testing/e2e/`.
+7. Commit kecil dan bermakna. Setelah semua commit kode dan dokumen final, jalankan `pnpm test:evidence` **sekali** (kolom PR di bukti testing dibaca dari riwayat git) lalu commit `docs/testing/` sebagai commit terakhir sebelum push; bila ada commit baru setelahnya, jalankan ulang. Agar tidak perlu menjalankan ulang hanya karena salah angka, hitung dulu jumlah tes baru per jenis sebelum menulisnya di penjelasan dan devlog: judul `it(`/`test(` yang ditambah atau diganti di `git diff main...HEAD -- tests/unit` (begitu pula `tests/integration` dan `tests/e2e`), dengan `it.each` dihitung per kasus. Angka ini sama dengan tabel "Tes per PR" (cara ini cocok di PR 6; `vitest list` tidak menghitung semua tes). PR yang hanya mengubah dokumen (misalnya pembaruan setelah merge) tidak menjalankan `test:evidence`: cukup `pnpm format:check` dan `tests/unit/document-index.test.ts`, CI tetap berjalan. Buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes), berisi ringkasan, daftar AC yang dicakup, dan cara meninjau di preview. Di deskripsi PR dan ringkasan akhir ke tim, sebutkan jumlah tes baru per jenis (unit, integrasi, E2E) dan status video E2E: skenario baru (sebutkan namanya), atau hanya rekaman ulang skenario lama beserta alasannya (misalnya PR tanpa tampilan baru); selalu sertakan letaknya di `docs/testing/e2e/`.
 8. Setelah merge: tambahkan entri sesi di `docs/devlog.md` (dikerjakan, keputusan, berikutnya), perbarui baris "Status saat ini", dan perbarui baris Build di tabel tahap `README.md`.
 
 **Dokumen yang dirawat selama Build:**
@@ -94,16 +94,26 @@ pnpm lint           # ESLint (termasuk aturan impor src/domain/)
 pnpm format         # Prettier; CI memakai pnpm format:check
 pnpm test           # Vitest unit + integrasi (integrasi dilewati bila DATABASE_URL kosong)
 pnpm test:e2e       # Playwright desktop + HP 375 px; pertama kali: pnpm exec playwright install chromium
-pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs/testing/; jalankan sebelum PR dibuka
+pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs/testing/; sekali sebelum PR dibuka (~20 menit di lokal)
 pnpm build
 pnpm db:generate    # buat migrasi dari skema
 pnpm db:migrate
 pnpm db:seed        # kosongkan SEMUA tabel lalu isi data demo (PRD Lampiran A); PR 3: akun demo + lokasi
 ```
 
+Tes per berkas selama mengerjakan (langkah 5):
+
+```
+pnpm exec vitest run --project unit                           # semua unit, beberapa detik
+pnpm exec vitest run tests/unit/device-rules.test.ts          # satu berkas unit
+pnpm exec vitest run tests/integration/device-actions.test.ts # satu berkas integrasi (butuh DATABASE_URL dev)
+pnpm exec playwright test tests/e2e/devices.spec.ts           # satu spec E2E, desktop + HP
+pnpm exec playwright test tests/e2e/devices.spec.ts --project=desktop
+```
+
 Preview Vercel dilindungi login Vercel; uji dari terminal dengan `npx vercel curl <url-preview>/<path>`.
 
-Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mereset database lewat `resetDemoData` (`db/seed/reset.ts`). Tes constraint membuat data uji di dalam transaksi yang di-rollback (`withRollback`, `expectViolation` di `tests/integration/db-helpers.ts`). Jangan memanggil `resetDemoData` di tengah berkas tes yang memakai sesi login: sesi tes lain ikut terhapus. Seed memakai insert sekaligus (bukan per baris) agar tidak melewati batas waktu tes karena latensi Neon. Skema ada di `src/server/db/schema/` (satu berkas per kelompok); daftar nilai enum di `src/domain/enums.ts`, labelnya di `lib/labels.ts`. Tes integrasi lokal lambat (sekitar 3 menit) karena latensi ke Neon us-east-2; di CI jauh lebih cepat.
+Akun demo setelah `pnpm db:seed`: andi (Admin), rina dan joko (Teknisi), sari (Viewer) `@kampus.ac.id`, password = `SEED_PASSWORD`. Tes integrasi dan E2E auth memakai akun ini dan mereset database lewat `resetDemoData` (`db/seed/reset.ts`). Tes constraint membuat data uji di dalam transaksi yang di-rollback (`withRollback`, `expectViolation` di `tests/integration/db-helpers.ts`). Jangan memanggil `resetDemoData` di tengah berkas tes yang memakai sesi login: sesi tes lain ikut terhapus. Seed memakai insert sekaligus (bukan per baris) agar tidak melewati batas waktu tes karena latensi Neon. Skema ada di `src/server/db/schema/` (satu berkas per kelompok); daftar nilai enum di `src/domain/enums.ts`, labelnya di `lib/labels.ts`. Tes integrasi lokal lambat karena berjalan berurutan (`fileParallelism: false`) ke Neon us-east-2: sekitar 14-15 menit untuk 162 tes (PR 6), sehingga `pnpm test:evidence` total sekitar 20 menit (E2E dengan video sekitar 3 menit). CI di GitHub sekitar 6 menit karena dekat dengan Neon.
 
 E2E berjalan paralel untuk proyek desktop dan HP terhadap database yang sama, dan satu proyek bisa memakai beberapa worker sekaligus: data uji yang dibersihkan di `afterAll` harus memuat nama proyek dan nomor worker (`info.project.name`, `info.workerIndex`; contoh `catalogPrefix` di `tests/e2e/fixtures/catalog.ts`), dan pembersihan hanya menghapus data milik worker itu sendiri. Device uji untuk elevation disisipkan langsung ke database (`tests/e2e/fixtures/rack-devices.ts`); nama device unik di seluruh database. Tes device memakai site, room, dan rack uji sendiri (`tests/e2e/fixtures/devices.ts`), bukan Gedung A, agar hitungan data demo di tes lain tidak berubah. Login E2E lewat `tests/e2e/helpers.ts` (tunggu 30 detik untuk kompilasi pertama server dev); alur panjang perlu `test.setTimeout`. Alur modal atau form memanggil `jeda(page)` (`tests/e2e/pace.ts`) setelah modal terbuka, sebelum Simpan, dan setelah toast, agar video bukti bisa diikuti; jeda hanya aktif saat `pnpm test:evidence` (`E2E_JEDA=1`).
 
