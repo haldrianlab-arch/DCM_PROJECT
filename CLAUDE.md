@@ -35,9 +35,9 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 2. **Plan mode dulu:** tulis `plans/NN-nama.md` berisi tujuan, user story dan AC yang dicakup, berkas yang dibuat/diubah, tes yang akan ditulis, dan pertanyaan terbuka. Minta persetujuan sebelum menulis kode.
 3. Buat branch `feat/NN-nama` dari `main`.
 4. Tulis kode dan tes. Aturan BR wajib punya unit test sebelum fiturnya dianggap selesai.
-5. Selama mengerjakan, jalankan `pnpm typecheck`, `pnpm lint`, dan hanya berkas tes yang terdampak (contoh di Perintah) sampai hijau. Suite penuh (`pnpm test`, `pnpm test:e2e`) tidak dijalankan setiap perubahan karena lambat di lokal; suite penuh berjalan sekali lewat `pnpm test:evidence` di langkah 7, dan di CI.
+5. Selama mengerjakan, jalankan `pnpm typecheck`, `pnpm lint`, dan hanya berkas tes yang terdampak (contoh di Perintah) sampai hijau. Suite penuh (`pnpm test`, `pnpm test:e2e`) tidak dijalankan di lokal setiap perubahan karena lambat; suite penuh berjalan di CI setiap push (sekitar 6 menit, tes lain yang ikut rusak ketahuan di sini) dan sekali lewat `pnpm test:evidence` di langkah 7.
 6. Tulis `docs/penjelasan/pr-NN-nama.md` (bahasa presentasi, ikuti pola PR 1 dan PR 2) dan perbarui dokumen lain di tabel "Dokumen yang dirawat" bila terdampak. Perbarui `DOKUMEN.md`: tanggal dan keadaan dokumen yang berubah, dan daftar "Perlu dicek" (tambah temuan baru, hapus yang sudah beres).
-7. Commit kecil dan bermakna. Setelah semua commit kode dan dokumen final, jalankan `pnpm test:evidence` **sekali** (kolom PR di bukti testing dibaca dari riwayat git) lalu commit `docs/testing/` sebagai commit terakhir sebelum push; bila ada commit baru setelahnya, jalankan ulang. Agar tidak perlu menjalankan ulang hanya karena salah angka, hitung dulu jumlah tes baru per jenis sebelum menulisnya di penjelasan dan devlog: judul `it(`/`test(` yang ditambah atau diganti di `git diff main...HEAD -- tests/unit` (begitu pula `tests/integration` dan `tests/e2e`), dengan `it.each` dihitung per kasus. Angka ini sama dengan tabel "Tes per PR" (cara ini cocok di PR 6; `vitest list` tidak menghitung semua tes). PR yang hanya mengubah dokumen (misalnya pembaruan setelah merge) tidak menjalankan `test:evidence`: cukup `pnpm format:check` dan `tests/unit/document-index.test.ts`, CI tetap berjalan. Buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes), berisi ringkasan, daftar AC yang dicakup, dan cara meninjau di preview. Di deskripsi PR dan ringkasan akhir ke tim, sebutkan jumlah tes baru per jenis (unit, integrasi, E2E) dan status video E2E: skenario baru (sebutkan namanya), atau hanya rekaman ulang skenario lama beserta alasannya (misalnya PR tanpa tampilan baru); selalu sertakan letaknya di `docs/testing/e2e/`.
+7. Commit kecil dan bermakna, lalu push dan buka PR berjudul `PR N: ...` (judul squash merge dipakai `test:evidence` untuk menandai PR asal setiap tes) **tanpa `docs/testing/`**, berisi ringkasan, daftar AC yang dicakup, cara meninjau di preview, dan jumlah tes baru per jenis hasil hitungan dari diff branch: judul `it(`/`test(` yang ditambah atau diganti di `git diff main...HEAD -- tests/unit` (begitu pula `tests/integration` dan `tests/e2e`), dengan `it.each` dihitung per kasus (cara ini cocok dengan tabel "Tes per PR" di PR 6; `vitest list` tidak menghitung semua tes). CI berjalan dan preview ter-deploy; tim meninjau preview, dan revisi hanya memakai tes per berkas (langkah 5). **Setelah tim menyatakan preview oke**, jalankan `pnpm test:evidence` sekali di lokal (kolom PR di bukti testing dibaca dari nama branch), cocokkan jumlah tes dengan tabel "Tes per PR" (perbaiki penjelasan dan devlog lebih dulu bila berbeda, lalu jalankan ulang), commit `docs/testing/` sebagai commit terakhir, push, dan perbarui deskripsi PR. Tim merge setelah CI hijau. Di deskripsi PR dan ringkasan akhir ke tim, sebutkan jumlah tes baru per jenis (unit, integrasi, E2E) dan status video E2E: skenario baru (sebutkan namanya), atau hanya rekaman ulang skenario lama beserta alasannya (misalnya PR tanpa tampilan baru); selalu sertakan letaknya di `docs/testing/e2e/`. PR yang hanya mengubah dokumen (misalnya pembaruan setelah merge) tidak menjalankan `test:evidence`: cukup `pnpm format:check` dan `tests/unit/document-index.test.ts`, CI tetap berjalan.
 8. Setelah merge: tambahkan entri sesi di `docs/devlog.md` (dikerjakan, keputusan, berikutnya), perbarui baris "Status saat ini", dan perbarui baris Build di tabel tahap `README.md`.
 
 **Dokumen yang dirawat selama Build:**
@@ -46,7 +46,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 |---|---|
 | `plans/NN-nama.md` | Awal setiap PR (plan mode) |
 | `docs/devlog.md` | Setiap sesi, dan setelah merge (termasuk "Status saat ini") |
-| `docs/testing/` | Sebelum PR dibuka (`pnpm test:evidence`) |
+| `docs/testing/` | Setelah preview disetujui tim, sebelum merge (`pnpm test:evidence`) |
 | `docs/penjelasan/pr-NN-nama.md` | Setiap PR, sebelum dibuka |
 | `docs/penjelasan/environment-variable.md` dan `.env.example` | Ada variabel env baru atau berubah |
 | `specs/tech.md` (naikkan versi, isi riwayat revisi) | Keputusan teknis baru atau berubah |
@@ -94,7 +94,7 @@ pnpm lint           # ESLint (termasuk aturan impor src/domain/)
 pnpm format         # Prettier; CI memakai pnpm format:check
 pnpm test           # Vitest unit + integrasi (integrasi dilewati bila DATABASE_URL kosong)
 pnpm test:e2e       # Playwright desktop + HP 375 px; pertama kali: pnpm exec playwright install chromium
-pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs/testing/; sekali sebelum PR dibuka (~20 menit di lokal)
+pnpm test:evidence  # semua pemeriksaan + bukti testing (README + video) ke docs/testing/; sekali setelah preview disetujui (~20 menit di lokal)
 pnpm build
 pnpm db:generate    # buat migrasi dari skema
 pnpm db:migrate
