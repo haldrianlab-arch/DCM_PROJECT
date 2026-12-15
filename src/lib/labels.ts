@@ -1,6 +1,7 @@
 import type {
   AuditAction,
   AuditEntity,
+  CableColor,
   CableType,
   EffectiveDeviceStatus,
   FunctionCategory,
@@ -58,6 +59,17 @@ export const CABLE_TYPE_LABEL: Record<CableType, string> = {
   fiber: "Fiber",
   dac: "DAC",
   power: "Power",
+};
+
+export const CABLE_COLOR_LABEL: Record<CableColor, string> = {
+  blue: "Biru",
+  yellow: "Kuning",
+  green: "Hijau",
+  red: "Merah",
+  orange: "Oranye",
+  black: "Hitam",
+  gray: "Abu-abu",
+  white: "Putih",
 };
 
 /** Satuan interval, dipakai di dalam kalimat ("setiap 3 bulan"). */

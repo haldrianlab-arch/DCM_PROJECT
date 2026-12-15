@@ -28,6 +28,22 @@ export type PortKind = (typeof PORT_KINDS)[number];
 export const CABLE_TYPES = ["cat6", "fiber", "dac", "power"] as const;
 export type CableType = (typeof CABLE_TYPES)[number];
 
+/**
+ * Warna cable (keputusan PR 7, P3): daftar tetap agar data seragam dan setiap warna punya
+ * token `cable-*` untuk lingkaran warnanya. Disimpan sebagai kode di kolom teks `color`.
+ */
+export const CABLE_COLORS = [
+  "blue",
+  "yellow",
+  "green",
+  "red",
+  "orange",
+  "black",
+  "gray",
+  "white",
+] as const;
+export type CableColor = (typeof CABLE_COLORS)[number];
+
 export const INTERVAL_UNITS = ["day", "week", "month"] as const;
 export type IntervalUnit = (typeof INTERVAL_UNITS)[number];
 

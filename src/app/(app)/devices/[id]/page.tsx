@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { DeviceActions } from "@/components/sirama/device-actions";
 import { DevicePortTable } from "@/components/sirama/device-port-table";
+import { ImpactPanel } from "@/components/sirama/impact-panel";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
 import { LocationCard } from "@/components/sirama/location-card";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
@@ -14,8 +15,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { todayWIB, warrantyState } from "@/domain/dates";
 import { formatDate, formatUnitRange, formatU } from "@/lib/format";
+import type { ImpactPanelData } from "@/domain/chain-impact";
+import { canConnectDevice } from "@/domain/cable-rules";
 import { DEVICE_STATUS_LABEL, RACK_FACE_LABEL } from "@/lib/labels";
+import { paramOf } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
+import { getDb } from "@/server/db/client";
+import { getImpactPanel } from "@/server/queries/cables";
 import type { DeviceDetail } from "@/server/queries/devices";
 import { loadDevice } from "../load";
 
@@ -140,19 +146,52 @@ function DeviceSummary({ device, today }: { device: DeviceDetail; today: string 
   );
 }
 
+/** Tab Port & cable (desktop) dan blok Port & cable (HP): tabel port lalu KOM-36. */
+function DevicePorts({
+  device,
+  impact,
+  canManage,
+}: {
+  device: DeviceDetail;
+  impact: ImpactPanelData;
+  canManage: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      <DevicePortTable
+        device={{
+          id: device.id,
+          name: device.name,
+          canConnect: canConnectDevice(device.storedStatus),
+        }}
+        ports={device.ports}
+        canManage={canManage}
+      />
+      <ImpactPanel deviceName={device.name} panel={impact} />
+    </div>
+  );
+}
+
 /**
- * HAL-10 Detail device (design.md §9, TPL-02; US-DEV-04, US-DEV-05, US-RAK-02 AC5). Desktop:
- * tab Ringkasan dan Port & cable. HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail
- * dan Port & cable. Tab Maintenance, Riwayat, QR, dan tombol Unduh label serta Buat WO
- * korektif ditambahkan oleh PR yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan
- * menu Pindah ke stok, Pensiunkan, Hapus.
+ * HAL-10 Detail device (design.md §9, TPL-02; US-DEV-04, US-DEV-05, US-RAK-02 AC5,
+ * US-IMP-01). Desktop: tab Ringkasan dan Port & cable (sambungan setiap port, aksi cable
+ * Admin, lalu panel dampak KOM-36). HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail
+ * dan Port & cable. `?tab=ports` membuka Port & cable (kembali dari form cable). Tab
+ * Maintenance, Riwayat, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
+ * yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
+ * Pensiunkan, Hapus.
  */
-export default async function DeviceDetailPage({ params }: PageProps<"/devices/[id]">) {
+export default async function DeviceDetailPage({
+  params,
+  searchParams,
+}: PageProps<"/devices/[id]">) {
   const user = await requireUser();
   const device = await loadDevice((await params).id);
   if (!device) notFound();
   const today = todayWIB();
   const canManage = user.role === "admin";
+  const impact = await getImpactPanel(getDb(), device.id);
+  const portsTab = paramOf(await searchParams, "tab") === "ports";
 
   return (
     <PageBody>
@@ -200,7 +239,7 @@ export default async function DeviceDetailPage({ params }: PageProps<"/devices/[
       </div>
 
       <div className="hidden md:block">
-        <Tabs defaultValue="summary">
+        <Tabs defaultValue={portsTab ? "ports" : "summary"}>
           <TabsList aria-label="Bagian detail device">
             <TabsTrigger value="summary">Ringkasan</TabsTrigger>
             <TabsTrigger value="ports" count={device.ports.length}>
@@ -211,7 +250,7 @@ export default async function DeviceDetailPage({ params }: PageProps<"/devices/[
             <DeviceSummary device={device} today={today} />
           </TabsContent>
           <TabsContent value="ports">
-            <DevicePortTable ports={device.ports} />
+            <DevicePorts device={device} impact={impact} canManage={canManage} />
           </TabsContent>
         </Tabs>
       </div>
@@ -227,12 +266,12 @@ export default async function DeviceDetailPage({ params }: PageProps<"/devices/[
               <DeviceSummary device={device} today={today} />
             </CollapsibleContent>
           </Collapsible>
-          <Collapsible className="py-1">
+          <Collapsible className="py-1" defaultOpen={portsTab}>
             <CollapsibleTrigger className="w-full text-body-strong text-ink">
               Port &amp; cable ({device.ports.length})
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-2 pb-4">
-              <DevicePortTable ports={device.ports} />
+              <DevicePorts device={device} impact={impact} canManage={canManage} />
             </CollapsibleContent>
           </Collapsible>
         </div>

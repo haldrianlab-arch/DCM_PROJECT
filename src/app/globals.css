@@ -67,6 +67,16 @@
   --color-fn-other-fill: #f4f4f5;
   --color-fn-other-edge: #71717a;
 
+  /* Warna cable (lingkaran kecil di HAL-11 dan HAL-12, keputusan PR 7) */
+  --color-cable-blue: #2563eb;
+  --color-cable-yellow: #eab308;
+  --color-cable-green: #16a34a;
+  --color-cable-red: #dc2626;
+  --color-cable-orange: #ea580c;
+  --color-cable-black: #18181b;
+  --color-cable-gray: #a1a1aa;
+  --color-cable-white: #ffffff;
+
   /* Huruf */
   --font-sans: var(--font-geist-sans), "Geist", "Inter", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;

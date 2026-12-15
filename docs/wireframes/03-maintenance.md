@@ -48,16 +48,14 @@ WO preventif dibuat otomatis dari _maintenance plan_.
   Device
   [ sw-tor-02  (RK-A02 · U42)                              v]
 
-  ┌─ (!) 6 device terhubung ke sw-tor-02 ────────────────────────────────┐
-  │ Data (4)                                                             │
-  │   _srv-web-03_   eth0      ⟷  sw-tor-02 port 1                       │
-  │   _srv-app-01_   eth0      ⟷  sw-tor-02 port 2                       │
-  │   _srv-app-02_   eth0      ⟷  sw-tor-02 port 3                       │
-  │   _core-sw-01_   port 13   ⟷  sw-tor-02 port 49                      │
-  │ Daya (2)                                                             │
-  │   _pdu-a02-a_    outlet 1  ⟷  sw-tor-02 PSU1                         │
-  │   _pdu-a02-b_    outlet 1  ⟷  sw-tor-02 PSU2                         │
-  └──────────────────────────────────────────────────────────────────────┘
+  ┌─ (!) 4 device terhubung ke sw-tor-02 ─────────────────────────────────────────────┐
+  │ Data (4)                                                                          │
+  │ Bila sw-tor-02 dimatikan:                                                         │
+  │   _core-sw-01_   eth2   ⟷  sw-tor-02 uplink1   (di hulu: tanpa label)             │
+  │   _srv-app-01_   eth0   ⟷  sw-tor-02 port1     (!) Ikut terputus, tanpa jalur ... │
+  │   _srv-app-02_   eth0   ⟷  sw-tor-02 port2     (!) Ikut terputus, tanpa jalur ... │
+  │   _srv-db-02_    eth0   ⟷  sw-tor-02 port3     (!) Ikut terputus, tanpa jalur ... │
+  └───────────────────────────────────────────────────────────────────────────────────┘
      ↑ muncul begitu device dipilih; tidak menghalangi penyimpanan
 
   Deskripsi masalah
@@ -112,7 +110,7 @@ Setelah disimpan:
 │ Tenggat 11 Okt 2026      │
 │                          │
 │ ┌──────────────────────┐ │
-│ │ (!) 6 device         │ │
+│ │ (!) 18 device        │ │
 │ │ terhubung ke ups-01  │ │
 │ │ Lihat daftar      v  │ │
 │ └──────────────────────┘ │
@@ -322,10 +320,11 @@ Tambah maintenance plan
   Device
   [ ups-01  (Ruang Server Gedung A · tanpa rack)           v]
 
-  ┌─ (!) 6 device terhubung ke ups-01 ───────────────────────────────────┐
-  │ Daya (6)                                                             │
-  │   _pdu-a01-a_   inlet    ⟷  ups-01 outlet 1                          │
-  │   _pdu-a02-a_   inlet    ⟷  ups-01 outlet 2                          │
+  ┌─ (!) 18 device terhubung ke ups-01 ──────────────────────────────────┐
+  │ Daya (18)                                                            │
+  │ Bila ups-01 dimatikan:                                               │
+  │   _pdu-a01-a_   inlet   ⟷  ups-01 outlet1   (!) Ikut mati, tanpa ... │
+  │       _srv-db-01_   lewat pdu-a01-a         (!) Ikut mati, tanpa ... │
   │   ...                                                                │
   └──────────────────────────────────────────────────────────────────────┘
      ↑ ditampilkan di sini karena WO preventif nanti dibuat otomatis

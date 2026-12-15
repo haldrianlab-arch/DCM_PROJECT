@@ -190,10 +190,30 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
         positionU: 40,
         location: "RK-A01 · U40",
         inProgressWos: [],
-        impact: { cables: 0, activePlans: 0, plans: 0, scheduledWos: [], workOrders: 0 },
+        impact: { cables: 3, activePlans: 0, plans: 0, scheduledWos: [], workOrders: 0 },
       });
       expect(detail?.ports.map((p) => p.name)).toEqual(["eth0", "eth1", "PSU1", "PSU2"]);
       expect(detail?.rackResidents).toHaveLength(8);
+    });
+
+    it("tab Port & cable: setiap port dengan device · port di ujung lain dan label cable (PR 7)", async () => {
+      const [row] = await db.select().from(devices).where(eq(devices.name, "srv-web-01"));
+      const detail = await getDeviceDetail(db, row.id);
+      expect(
+        detail?.ports.map((p) => [
+          p.name,
+          p.connection && [
+            p.connection.peer.deviceName,
+            p.connection.peer.portName,
+            p.connection.cableLabel,
+          ],
+        ]),
+      ).toEqual([
+        ["eth0", ["sw-tor-01", "port1", "C-0001"]],
+        ["eth1", null],
+        ["PSU1", ["pdu-a01-a", "outlet1", "C-0013"]],
+        ["PSU2", ["pdu-a01-b", "outlet1", "C-0014"]],
+      ]);
     });
 
     it("device Stok tanpa penempatan: lokasi kosong, tanpa isi rack", async () => {

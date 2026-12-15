@@ -6,7 +6,37 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon preview PR 6 sudah dihapus tim (tersisa `main` dan `dev`). Berikutnya: PR 7 (cable dan port) di sesi baru
+**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon preview PR 6 sudah dihapus tim (tersisa `main` dan `dev`). PR 7 (cable dan impact analysis) sedang ditinjau di PR #15
+
+---
+
+## Sesi 19: PR 7 Cable dan impact analysis (Tahap Build, PR dibuka)
+
+**Dikerjakan**
+- Rencana `plans/07-cable.md` disetujui di plan mode (empat pertanyaan dengan pilihan ganda; semuanya memilih rekomendasi).
+- Domain: `chain-impact.ts` (sisi dari jenis port, BR-21 sampai tidak berubah, isi panel KOM-36), `cable-rules.ts` (`checkCableEnds` US-CAB-01 AC2-AC8, `orientCable` T8, saran label), `cable-messages.ts`, skema `domain/schemas/cables.ts`.
+- Server: `server/queries/cables.ts` (daftar, pilihan form, sambungan per port, `getImpactPanel`), `server/actions/cables.ts` (tambah, ubah, lepas; kunci device → port → cable; audit kedua ujung).
+- UI: HAL-11 daftar cable, HAL-12 form dengan KOM-40, MOD-06 Lepas cable, tab Port & cable HAL-10 dengan Sambungkan dan panel dampak KOM-36; token warna `cable-*` (tokens.json v5).
+- Seed 46 cable (`db/seed/cables.ts`); `dev` sudah di-seed ulang.
+- Tes: 84 unit, 37 integrasi, 5 skenario E2E (desktop + HP).
+- Dokumen: PRD v0.12, design.md v0.12, tech.md v0.9, wireframe 02 dan 03, `docs/penjelasan/pr-07-cable.md`, `DOKUMEN.md`. PR #15 dibuka tanpa `docs/testing/`.
+
+**Keputusan**
+- P1: 46 cable = 40 dari rincian PRD + 6 cable `ups-01` ke empat PDU-A serta PDU-B RK-A01 dan RK-A02 (PRD Lampiran A, keputusan 46).
+- P2: label disarankan `C-xxxx` berikutnya, boleh diubah (tanpa counter).
+- P3: warna dari daftar tetap 8 warna dengan token baru (design.md §4.8).
+- P4: US-CAB-01 AC7 (hanya device Aktif/Maintenance) dan AC8 (tipe cocok dengan jenis port) ditambahkan (keputusan 47).
+- Tanpa pertanyaan: cable daya disimpan outlet di port A; label hasil hanya untuk device di hilir dan keterangan "Bila ... dimatikan:" hanya bila ada device di hilir; jumlah di judul panel = device unik termasuk tidak langsung; `via` stabil menurut label cable.
+
+**Temuan saat build**
+- `via` di panel berganti-ganti bila server punya dua PDU yang sama-sama mati (urutan baris dari database); cable kini diurutkan menurut label sebelum ditelusuri.
+- Deadlock saat E2E lokal: tes integrasi yang berjalan bersamaan me-`TRUNCATE` semua tabel. Tes integrasi dan E2E lokal dijalankan bergantian.
+- Pembersihan data uji E2E kini menghapus cable sebelum device (FK restrict cable → port).
+- Tes Viewer yang memeriksa "46 cable" gagal di HP karena worker lain sedang menambah cable uji; diganti memeriksa baris C-0001.
+
+**Berikutnya**
+- Tim meninjau preview PR #15 (database preview punya 34 device tanpa cable). Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/`, perbarui deskripsi PR.
+- Setelah merge: seed ulang produksi (menunggu persetujuan tim, karena mengosongkan semua tabel), hapus branch Neon preview PR 7, perbarui status dan README.
 
 ---
 

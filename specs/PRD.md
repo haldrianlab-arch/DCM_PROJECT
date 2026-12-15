@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.11 (hapus device ikut menghapus maintenance plan-nya) |
+| Versi | 0.12 (rincian 46 cable demo, aturan status device dan tipe cable) |
 | Tanggal | 4 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -271,6 +271,8 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC4:** Cable daya hanya boleh menyambung power inlet ke power outlet; inlet ke inlet atau outlet ke outlet ditolak.
 - **AC5:** When menyambung dua port pada device yang sama, Then ditolak.
 - **AC6:** Given label cable sudah dipakai, When disimpan dengan label yang sama, Then ditolak.
+- **AC7:** Given device di salah satu ujung berstatus Stok atau Pensiun, When disambungkan, Then ditolak. Device Aktif dan Maintenance boleh disambung (konsisten dengan US-DEV-03: device yang keluar layanan dilepas cable-nya).
+- **AC8:** Tipe Power hanya untuk cable daya, dan cable daya selalu bertipe Power; cable data memakai Cat6, Fiber, atau DAC.
 
 **US-CAB-02 (Must)** Sebagai Admin, saya ingin mengubah atau melepas cable.
 - **AC1:** When atribut cable (label, tipe, warna, panjang) atau salah satu ujungnya diubah, Then aturan US-CAB-01 tetap berlaku.
@@ -532,7 +534,11 @@ Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) +
 - 2 device berstatus Stok (tanpa penempatan) dan 1 device Pensiun.
 - Rincian: 28 device di dalam rack, 3 device tanpa rack, 3 device tanpa penempatan. Status: 30 Aktif, 1 Maintenance, 2 Stok, 1 Pensiun.
 
-**Cable (46):** setiap server ke switch ToR (data); setiap server dengan dua power inlet ke PDU-A dan PDU-B (daya, redundan); switch ToR ke core switch.
+**Cable (46):** label `C-0001` s.d. `C-0046` (keputusan 46):
+- 12 cable data Cat6: `eth0` setiap server ke switch ToR rack-nya (`port1`-`port3`).
+- 24 cable daya: setiap server dengan dua power inlet, `PSU1` ke PDU-A dan `PSU2` ke PDU-B (redundan).
+- 4 cable data Fiber: core switch (`eth1`-`eth4`) ke `uplink1` setiap switch ToR.
+- 6 cable daya dari UPS (`outlet1`-`outlet6`) ke `inlet` keempat PDU-A serta PDU-B `RK-A01` dan `RK-A02`. Akibatnya bila UPS dimatikan, server `RK-A01` dan `RK-A02` ikut mati, sedangkan server `RK-A03` dan `RK-A04` tetap menyala lewat PDU-B (jalur cadangan, US-IMP-03 dan US-IMP-04).
 
 **Maintenance plan (19; 18 aktif, 1 nonaktif):** cek baterai UPS (3 bulan), bersihkan filter CRAC (1 bulan), update firmware switch ToR (6 bulan), dan cek fisik server (3 bulan).
 
@@ -593,6 +599,8 @@ Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) +
 | 43 | Impact analysis | Jalur daya ditelusuri berantai (BR-21) beserta jalur cadangan (naik ke Must); jalur data tetap satu lompatan. Alasan: maintenance UPS adalah kasus nyata yang tidak tertangani satu lompatan, dan cable daya punya arah (outlet → inlet) |
 | 44 | Impact analysis data | Jalur data juga berantai lewat penanda port uplink (BR-22, US-IMP-05), memakai algoritma yang sama dengan daya. Alasan: pada data demo, maintenance core switch dengan satu lompatan hanya menampilkan switch ToR, padahal server di belakangnya ikut terputus. Penelusuran fisik menembus patch panel tetap Could karena data demo tidak memakainya |
 | 45 | Room kosong di data demo | Room "Ruang Server Gedung B" tanpa isi ditambahkan ke Lampiran A (PR 3), agar pemilih room di dashboard dan hapus room bisa didemokan tanpa menyiapkan data manual |
+| 46 | Rincian 46 cable demo | Rincian awal Lampiran A hanya menghasilkan 40 cable; 6 cable sisanya dari UPS ke empat PDU-A serta PDU-B `RK-A01` dan `RK-A02` (PR 7). Alasan: rantai daya berlapis (US-IMP-04) dan jalur cadangan (US-IMP-03) tampil bersamaan saat UPS dibuka |
+| 47 | Aturan sambung cable | Device Stok atau Pensiun tidak dapat disambung (US-CAB-01 AC7) dan tipe cable harus cocok dengan jenis port (AC8); label disarankan otomatis dan warna dipilih dari daftar tetap (PR 7). Alasan: data cable tetap konsisten dengan status device dan bisa dibaca impact analysis |
 
 ---
 
@@ -681,10 +689,10 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 |---|:---:|---|
 | Port A | W | |
 | Port B | W | |
-| Label | W | Unik |
-| Tipe | W | Cat6, Fiber, DAC, atau Power |
-| Warna | O | |
-| Panjang | O | Dalam meter |
+| Label | W | Unik. Form tambah menyarankan label `C-xxxx` berikutnya (angka terbesar + 1); boleh diganti |
+| Tipe | W | Cat6, Fiber, DAC, atau Power; Power hanya untuk cable daya (US-CAB-01 AC8) |
+| Warna | O | Dipilih dari daftar tetap: Biru, Kuning, Hijau, Merah, Oranye, Hitam, Abu-abu, Putih |
+| Panjang | O | Dalam meter, sampai dua angka di belakang koma |
 
 ### Maintenance plan
 | Field | Sifat | Keterangan |
@@ -758,3 +766,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.9 | 3 Des 2026 | **BR-04:** U terpakai dihitung per sisi (half-depth 1U = 0,5U), agar rack yang sisi belakangnya masih kosong tidak tampak penuh. Keputusan PR 4. |
 | 0.10 | 3 Des 2026 | **US-CAT-02 AC6:** tinggi U dan full-depth model terkunci bila model dipakai device. **US-CAT-01:** catatan bahwa kategori device function boleh diubah dan berlaku untuk penugasan berikutnya. **Lampiran A:** daftar 11 model katalog demo dengan tinggi, daya, dan port template. Keputusan PR 5. |
 | 0.11 | 4 Des 2026 | **US-DEV-05 AC1:** maintenance plan device yang dihapus ikut terhapus (plan tanpa riwayat WO boleh dihapus permanen, BR-14). Keputusan PR 6. |
+| 0.12 | 4 Des 2026 | **US-CAB-01 AC7-AC8:** device Stok/Pensiun tidak dapat disambung; tipe cable cocok dengan jenis port. **Lampiran A:** rincian 46 cable demo (termasuk 6 cable UPS ke PDU). **Lampiran C Cable:** label disarankan, warna dari daftar tetap, panjang dua desimal. Keputusan 46-47 (PR 7). |

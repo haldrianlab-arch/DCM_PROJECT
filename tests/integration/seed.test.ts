@@ -1,6 +1,8 @@
+import { alias } from "drizzle-orm/pg-core";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
+import { DEMO_CABLES, UPS_FED_PDUS } from "../../db/seed/cables";
 import { DEMO_MODELS } from "../../db/seed/catalog";
 import { DEMO_DEVICES } from "../../db/seed/devices";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
@@ -10,10 +12,12 @@ import { nextAssetTag } from "@/server/counters";
 import { getDb } from "@/server/db/client";
 import {
   auditLogs,
+  cables,
   deviceFunctions,
   devices,
   manufacturers,
   models,
+  ports,
   portTemplates,
   racks,
   rooms,
@@ -33,6 +37,7 @@ const EXPECTED_SUMMARY = {
   models: 11,
   devices: 34,
   ports: 657,
+  cables: 46,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -227,6 +232,64 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       ["PSU2", false],
     ]);
     expect(rows.find((r) => r.name === "AP8941")?.heightU).toBe(0);
+  });
+
+  it("PR 7: 46 cable demo (Lampiran A, keputusan P1); cable daya selalu outlet di port A (T8)", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const portA = alias(ports, "port_a");
+    const portB = alias(ports, "port_b");
+    const deviceA = alias(devices, "device_a");
+    const deviceB = alias(devices, "device_b");
+    const rows = await db
+      .select({
+        label: cables.label,
+        type: cables.type,
+        color: cables.color,
+        lengthM: cables.lengthM,
+        a: deviceA.name,
+        aPort: portA.name,
+        aKind: portA.kind,
+        b: deviceB.name,
+        bPort: portB.name,
+        bKind: portB.kind,
+      })
+      .from(cables)
+      .innerJoin(portA, eq(portA.id, cables.portAId))
+      .innerJoin(portB, eq(portB.id, cables.portBId))
+      .innerJoin(deviceA, eq(deviceA.id, portA.deviceId))
+      .innerJoin(deviceB, eq(deviceB.id, portB.deviceId))
+      .orderBy(asc(cables.label));
+
+    expect(rows).toHaveLength(DEMO_CABLES.length);
+    expect(rows.map((r) => r.label)).toEqual(
+      Array.from({ length: 46 }, (_, i) => `C-${String(i + 1).padStart(4, "0")}`),
+    );
+    const count = (type: string) => rows.filter((r) => r.type === type).length;
+    expect([count("cat6"), count("power"), count("fiber"), count("dac")]).toEqual([12, 30, 4, 0]);
+    for (const row of rows.filter((r) => r.type === "power")) {
+      expect([row.aKind, row.bKind], row.label).toEqual(["power_outlet", "power_inlet"]);
+    }
+    expect(rows[0]).toEqual({
+      label: "C-0001",
+      type: "cat6",
+      color: "blue",
+      lengthM: 1,
+      a: "srv-web-01",
+      aPort: "eth0",
+      aKind: "data",
+      b: "sw-tor-01",
+      bPort: "port1",
+      bKind: "data",
+    });
+    expect(rows.filter((r) => r.a === "ups-01").map((r) => [r.aPort, r.b, r.bPort])).toEqual(
+      UPS_FED_PDUS.map((pdu, i) => [`outlet${i + 1}`, pdu, "inlet"]),
+    );
+    expect(rows.filter((r) => r.a === "core-sw-01").map((r) => [r.aPort, r.b, r.bPort])).toEqual([
+      ["eth1", "sw-tor-01", "uplink1"],
+      ["eth2", "sw-tor-02", "uplink1"],
+      ["eth3", "sw-tor-03", "uplink1"],
+      ["eth4", "sw-tor-04", "uplink1"],
+    ]);
   });
 
   it("seed menolak password pendek", async () => {

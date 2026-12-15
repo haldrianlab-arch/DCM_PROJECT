@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   AUDIT_ACTIONS,
   AUDIT_ENTITIES,
+  CABLE_COLORS,
   CABLE_TYPES,
   EFFECTIVE_DEVICE_STATUSES,
   FUNCTION_CATEGORIES,
@@ -16,6 +17,7 @@ import {
 import {
   AUDIT_ACTION_LABEL,
   AUDIT_ENTITY_LABEL,
+  CABLE_COLOR_LABEL,
   CABLE_TYPE_LABEL,
   DEVICE_STATUS_LABEL,
   FUNCTION_CATEGORY_LABEL,
@@ -35,6 +37,7 @@ describe("label enum bahasa Indonesia", () => {
     ["sisi rack", RACK_FACES, RACK_FACE_LABEL],
     ["jenis port", PORT_KINDS, PORT_KIND_LABEL],
     ["tipe cable", CABLE_TYPES, CABLE_TYPE_LABEL],
+    ["warna cable", CABLE_COLORS, CABLE_COLOR_LABEL],
     ["satuan interval", INTERVAL_UNITS, INTERVAL_UNIT_LABEL],
     ["jenis WO", WO_TYPES, WO_TYPE_LABEL],
     ["status WO", WO_STATUSES, WO_STATUS_LABEL],

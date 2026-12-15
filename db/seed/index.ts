@@ -26,7 +26,7 @@ async function main() {
       `Seed selesai: ${summary.users} akun demo (${DEMO_USERS.map((u) => u.email).join(", ")}), ` +
         `${summary.sites} site, ${summary.rooms} room, ${summary.racks} rack, ` +
         `${summary.manufacturers} manufacturer, ${summary.deviceFunctions} device function, ` +
-        `${summary.models} model, ${summary.devices} device (${summary.ports} port).`,
+        `${summary.models} model, ${summary.devices} device (${summary.ports} port), ${summary.cables} cable.`,
     );
   } finally {
     await db.$client.end();
