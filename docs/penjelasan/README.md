@@ -11,6 +11,7 @@ Penjelasan setiap PR dengan bahasa presentasi: tujuan, apa yang dibangun, keputu
 | [PR 5: Katalog](pr-05-katalog.md) | Manufacturer, device function, model dan port template (pola rentang, duplikat model), kunci spesifikasi model, tabel daftar dengan cari dan filter, seed katalog |
 | [PR 6: Device](pr-06-device.md) | Device dari model (port tersalin, asset tag berurutan), pratinjau posisi rack dan estimasi daya, status Stok/Aktif/Pensiun beserta dampaknya, hapus vs pensiun, detail device, seed 34 device |
 | [PR 7: Cable dan impact analysis](pr-07-cable.md) | Aturan menyambung cable, arah cable daya, panel dampak berantai (daya dan data) dengan jalur cadangan, seed 46 cable |
+| [PR 8: User, pencarian, dan audit log](pr-08-user-pencarian-audit.md) | Kelola user dalam satu transaksi bersama audit, nonaktifkan dan atur ulang password yang mengakhiri sesi, aturan akun sendiri, pencarian Ctrl K dan halaman Pencarian, audit log dengan rentang tanggal WIB, riwayat device |
 | [Environment variable](environment-variable.md) | Setiap variabel `.env`, Vercel, dan GitHub: untuk apa dan didapat dari mana |
 
 Bukti testing (hasil setiap tes, PR asalnya, dan video E2E): [`docs/testing/`](../testing/README.md).

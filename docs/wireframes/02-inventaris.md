@@ -449,6 +449,8 @@ Riwayat WO
   klik baris → MOD-09 Detail audit
 ```
 
+Tab Riwayat hanya untuk Admin (PRD §5, keputusan PR 8). Kolom yang dibuat: waktu, pelaku, aksi (design.md HAL-10); ringkasan perubahan dibaca di MOD-09.
+
 ### HP, hasil pindai QR (Rina)
 
 ```
@@ -478,11 +480,12 @@ Riwayat WO
 │ > Detail                 │  ← blok buka-tutup,
 │ > Port & cable           │    semua tertutup
 │ > Maintenance            │
-│ > Riwayat                │
 ├──────┬──────┬──────┬─────┤
 │Tugas │Dash- │ Cari │Notif│
 └──────┴──────┴──────┴─────┘
 ```
+
+Blok Riwayat tidak tampil untuk Rina: audit log hanya untuk Admin (PRD §5, keputusan PR 8). Admin melihat blok *Riwayat (n)* di bawah Maintenance.
 
 ### MOD-11 Port (Should)
 
