@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 7 di-merge ke `main` (PR 7 cable dan impact analysis, PR #15, 16 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 7: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), 34 device dengan 657 port, dan 46 cable demo (panel dampak ups-01: 18 device). Halaman Lokasi, Detail rack, Katalog, Device, dan Cable berjalan. Branch Neon `preview/feat/07-cable` perlu dihapus tim. Berikutnya: PR 8 (user, pencarian, audit log) di sesi baru
+**Status saat ini:** Tahap Build. PR 1 sampai PR 8 di-merge ke `main` (PR 8 user, pencarian, dan audit log, PR #17, 16 Des 2026). Produksi https://dcmproject.vercel.app berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); PR 8 tidak menambah data demo dan tanpa migrasi, jadi produksi tidak perlu di-seed ulang. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), dan Audit log berjalan. Branch Neon `preview/feat/08-user-pencarian-audit` perlu dihapus tim. Berikutnya: PR 9 (maintenance plan) di sesi baru
 
 ---
 
@@ -37,9 +37,14 @@ diambil beserta alasannya, dan langkah berikutnya.
 - CI sempat gagal di E2E riwayat (tab dicek saat halaman dimuat ulang) dan karena nama user uji bentrok antar worker; keduanya diperbaiki di tes.
 - Tes PR 8 menjadi 47 unit, 45 integrasi, 10 skenario E2E (19 run).
 
+**Setelah merge PR #17 (16 Des 2026)**
+- PR #17 di-merge sebelum `pnpm test:evidence` dijalankan (sama seperti PR 7). Bukti testing dibuat di PR dokumen setelah merge (branch `docs/status-pr-08`); tes PR 8 tetap tertandai **PR 8** karena skrip membaca judul squash merge "PR 8: ..." di `main`.
+- `pnpm test:evidence` pertama gagal di dua tes lama: kolom cari daftar device diisi sebelum halaman selesai hidrasi (halaman kini sedikit lebih berat karena pencarian global di header), dan halaman ubah model melewati batas tunggu 5 detik. Tes dibuat mengulang pengisian kolom cari sampai URL berubah (juga helper cari katalog) dan batas tunggu navigasi dinaikkan. Run kedua lulus semua: 701 unit, 244 integrasi, 135 E2E (11 dilewati); baris PR 8 di "Tes per PR" = 47 unit, 45 integrasi, 10 skenario E2E.
+- Produksi tidak di-seed ulang: PR 8 tanpa migrasi dan tanpa data demo baru. Audit log produksi mulai terisi dari perubahan yang dibuat lewat aplikasi (seed tidak menulis audit).
+
 **Berikutnya**
-- Tim meninjau preview ulang. Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/` sebagai commit terakhir.
-- Setelah merge: perbarui "Status saat ini" dan baris Build `README.md`. Seed produksi tidak wajib (PR 8 tanpa data demo baru); bila tetap dijalankan, tunggu persetujuan tim.
+- Hapus branch Neon `preview/feat/08-user-pencarian-audit` (Neon console) agar kuota tidak penuh.
+- PR 9: maintenance plan (US-MP-01, HAL-16 s.d. HAL-18) di sesi baru.
 
 ---
 
