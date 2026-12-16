@@ -367,10 +367,13 @@ test.describe("HAL-08 daftar device dan hak akses", () => {
     await expect(page.getByRole("link", { name: "Tambah device" })).toHaveCount(0);
 
     await test.step("Cari srv-db-01: lokasi singkat dan Garansi habis", async () => {
-      await page
-        .getByRole("searchbox", { name: "Cari nama, asset tag, atau serial" })
-        .fill("srv-db-01");
-      await expect(page).toHaveURL(/q=srv-db-01/);
+      // Diulang bila ketikan jatuh sebelum halaman selesai hidrasi (server dev sibuk).
+      const box = page.getByRole("searchbox", { name: "Cari nama, asset tag, atau serial" });
+      await expect(async () => {
+        await box.fill("");
+        await box.fill("srv-db-01");
+        await expect(page).toHaveURL(/q=srv-db-01/, { timeout: 3_000 });
+      }).toPass({ timeout: 20_000 });
       const row = page.getByRole("row", { name: /srv-db-01/ });
       await expect(row).toContainText("RK-A01 · U38");
       await expect(row).toContainText("Garansi habis");

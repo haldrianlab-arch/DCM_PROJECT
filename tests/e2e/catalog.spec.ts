@@ -32,9 +32,17 @@ async function rowAction(page: Page, name: string, action: string) {
   await page.getByRole("menuitem", { name: action }).click();
 }
 
+/**
+ * Isi kolom cari lalu tunggu URL berubah. Diulang bila ketikan jatuh sebelum halaman selesai
+ * hidrasi (JavaScript belum aktif, ketikan tidak diproses), yang terjadi saat server dev sibuk.
+ */
 async function search(page: Page, label: string, text: string) {
-  await page.getByRole("searchbox", { name: label }).fill(text);
-  await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(text)}`));
+  const box = page.getByRole("searchbox", { name: label });
+  await expect(async () => {
+    await box.fill("");
+    await box.fill(text);
+    await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(text)}`), { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 const portName = (page: Page, n: number) => page.getByRole("textbox", { name: `Nama port ${n}` });
@@ -314,7 +322,10 @@ test.describe("Model dan port template (Admin)", () => {
 
     await test.step("AC4, AC6: form ubah mengunci tinggi dan full-depth", async () => {
       await page.getByRole("link", { name: "Ubah" }).click();
-      await expect(page.getByRole("heading", { name: "Ubah model" })).toBeVisible();
+      // Server dev mengompilasi halaman ubah saat pertama dibuka; di bawah beban bisa > 5 detik.
+      await expect(page.getByRole("heading", { name: "Ubah model" })).toBeVisible({
+        timeout: 30_000,
+      });
       const locked = page.getByTestId("model-spec-locked");
       await expect(locked).toContainText("2U, full-depth");
       await expect(locked).toContainText(
