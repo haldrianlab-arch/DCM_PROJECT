@@ -89,6 +89,7 @@ export function SiteDialog({ site, open, onOpenChange }: DialogProps & { site?: 
       onOpenChange={onOpenChange}
       title={site ? "Ubah site" : "Tambah site"}
       dirty={form.formState.isDirty}
+      requireChange={!!site}
       pending={pending}
       error={error}
       submitLabel="Simpan site"
@@ -151,6 +152,7 @@ export function RoomDialog({
       onOpenChange={onOpenChange}
       title={room ? "Ubah room" : "Tambah room"}
       dirty={form.formState.isDirty}
+      requireChange={!!room}
       pending={pending}
       error={error}
       submitLabel="Simpan room"
@@ -253,6 +255,7 @@ export function RackDialog({
       onOpenChange={onOpenChange}
       title={rack ? "Ubah rack" : "Tambah rack"}
       dirty={form.formState.isDirty}
+      requireChange={!!rack}
       pending={pending}
       error={error}
       submitLabel="Simpan rack"

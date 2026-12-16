@@ -5,6 +5,10 @@
 
 export const EMAIL_TAKEN_MESSAGE = "Email sudah dipakai. Pakai email lain.";
 export const USER_NOT_FOUND_MESSAGE = "User tidak ditemukan. Muat ulang halaman.";
+/** MOD-12: password baru sama dengan password yang sedang berlaku (keputusan PR 8). */
+export const SAME_PASSWORD_MESSAGE = "Password baru harus berbeda dari password saat ini.";
+/** Toast HAL-26 setelah Admin mengganti email akunnya sendiri; sesinya tetap berjalan. */
+export const OWN_EMAIL_CHANGED_HINT = "Gunakan email baru saat login berikutnya.";
 
 /** MOD-06 Nonaktifkan user: judul. */
 export function deactivateUserTitle(name: string): string {

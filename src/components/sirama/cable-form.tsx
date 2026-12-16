@@ -310,6 +310,8 @@ export function CableForm({
           size="lg"
           className="flex-1 md:h-control-height md:flex-none md:px-3"
           loading={pending}
+          // Mode ubah: nonaktif sampai ada isian yang berubah (design.md §6.2).
+          disabled={!!cableId && !form.formState.isDirty}
         >
           Simpan cable
         </Button>

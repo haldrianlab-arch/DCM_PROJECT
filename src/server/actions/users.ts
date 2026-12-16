@@ -13,10 +13,15 @@
  * - atur ulang password = ganti hash di `account` lalu hapus semua sesinya (AC5).
  * Audit tidak pernah menyimpan password atau hash: snapshot hanya dari tabel `user`.
  */
-import { hashPassword } from "better-auth/crypto";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
+import { revalidatePath } from "next/cache";
 import { and, eq, ne, sql } from "drizzle-orm";
 
-import { EMAIL_TAKEN_MESSAGE, USER_NOT_FOUND_MESSAGE } from "@/domain/user-messages";
+import {
+  EMAIL_TAKEN_MESSAGE,
+  SAME_PASSWORD_MESSAGE,
+  USER_NOT_FOUND_MESSAGE,
+} from "@/domain/user-messages";
 import { selfActionProblem, updateUserProblem } from "@/domain/user-rules";
 import {
   createUserSchema,
@@ -133,6 +138,9 @@ export async function updateUser(input: unknown): Promise<ActionResult<{ id: str
         before: userSnapshot(before),
         after: userSnapshot(after),
       });
+      // Akun sendiri: nama di header dan menu HP dibaca di layout, jadi seluruh layout dimuat
+      // ulang agar perubahan nama langsung tampil. Sesi tetap berjalan walau email berubah.
+      if (after.id === actor.id) revalidatePath("/", "layout");
       return ok({ id: after.id });
     },
     onConstraint: onEmailConstraint,
@@ -198,6 +206,16 @@ export async function resetUserPassword(input: unknown): Promise<ActionResult> {
       if (problem) return fail("forbidden", problem);
       const target = await lockUser(tx, data.id);
       if (!target) return fail("not_found", USER_NOT_FOUND_MESSAGE);
+      const [current] = await tx
+        .select({ password: account.password })
+        .from(account)
+        .where(and(eq(account.userId, target.id), eq(account.providerId, "credential")));
+      if (
+        current?.password &&
+        (await verifyPassword({ hash: current.password, password: data.password }))
+      ) {
+        return fail("validation", SAME_PASSWORD_MESSAGE, { password: SAME_PASSWORD_MESSAGE });
+      }
       const hash = await hashPassword(data.password);
       const updated = await tx
         .update(account)

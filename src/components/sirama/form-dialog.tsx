@@ -22,6 +22,7 @@ export function FormDialog({
   error,
   submitLabel,
   submitVariant = "primary",
+  requireChange = false,
   onSubmit,
   children,
 }: {
@@ -35,6 +36,8 @@ export function FormDialog({
   submitLabel: string;
   /** "danger" untuk modal bergaya konfirmasi (MOD-12 Atur ulang password). */
   submitVariant?: "primary" | "danger";
+  /** Mode ubah: tombol utama nonaktif sampai ada isian yang berubah (design.md §6.2). */
+  requireChange?: boolean;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   children: React.ReactNode;
 }) {
@@ -59,7 +62,12 @@ export function FormDialog({
               <Button type="button" variant="secondary" onClick={requestClose} disabled={pending}>
                 Batal
               </Button>
-              <Button type="submit" variant={submitVariant} loading={pending}>
+              <Button
+                type="submit"
+                variant={submitVariant}
+                loading={pending}
+                disabled={requireChange && !dirty}
+              >
                 {submitLabel}
               </Button>
             </DialogFooter>

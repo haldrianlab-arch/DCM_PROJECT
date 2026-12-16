@@ -17,6 +17,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useToast } from "@/components/ui/toast";
 import { ROLES, SKILLS, type Role, type Skill } from "@/domain/roles";
 import { createUserSchema, updateUserSchema } from "@/domain/schemas/users";
+import { OWN_EMAIL_CHANGED_HINT } from "@/domain/user-messages";
 import { SELF_ACTION_MESSAGE } from "@/domain/user-rules";
 import { ROLE_LABEL, SKILL_LABEL } from "@/lib/labels";
 import { createUser, updateUser } from "@/server/actions/users";
@@ -83,7 +84,14 @@ export function UserForm({
           ? updateUser({ ...fields, id: initial.id })
           : createUser({ ...fields, password: values.password }),
       () => {
-        toast({ title: "User tersimpan" });
+        // Akun sendiri dengan email baru: sesi tetap berjalan, email baru dipakai saat login
+        // berikutnya (keputusan PR 8).
+        const ownEmailChanged =
+          isSelf && fields.email.trim().toLowerCase() !== initial.email.toLowerCase();
+        toast({
+          title: "User tersimpan",
+          description: ownEmailChanged ? OWN_EMAIL_CHANGED_HINT : undefined,
+        });
         router.push(RETURN_HREF);
       },
     );
@@ -197,6 +205,8 @@ export function UserForm({
             size="lg"
             className="flex-1 md:h-control-height md:flex-none md:px-3"
             loading={pending}
+            // Mode ubah: nonaktif sampai ada isian yang berubah (design.md §6.2).
+            disabled={editing && !form.formState.isDirty}
           >
             Simpan user
           </Button>

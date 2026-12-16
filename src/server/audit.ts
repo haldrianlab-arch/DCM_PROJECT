@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+
 import type { AuditAction, AuditEntity } from "@/domain/enums";
 import type { Tx } from "@/server/db/client";
 import { auditLogs } from "@/server/db/schema";
@@ -56,9 +58,32 @@ export type AuditEntry = {
   after?: Snapshot | null;
 };
 
-/** Tulis satu baris audit di dalam transaksi `tx`. */
+/** JSON dengan kunci terurut, agar dua snapshot dengan isi sama selalu menghasilkan teks sama. */
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value as Snapshot).sort(([a], [b]) => (a < b ? -1 : 1));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Aksi Ubah yang isinya sama persis sebelum dan sesudah (Simpan tanpa perubahan). */
+function isUnchangedUpdate(entry: AuditEntry): boolean {
+  if (entry.action !== "update") return false;
+  return stableJson(auditSnapshot(entry.before)) === stableJson(auditSnapshot(entry.after));
+}
+
+/**
+ * Tulis satu baris audit di dalam transaksi `tx`. Aksi Ubah tanpa perubahan apa pun tidak
+ * dicatat (keputusan PR 8). Waktu memakai `clock_timestamp()`, bukan waktu awal transaksi:
+ * beberapa catatan dalam satu transaksi (pindah ke stok: cable dilepas, lalu device) berurutan
+ * sesuai urutan penulisan, sehingga audit log selalu menampilkan device di atas cable-nya.
+ */
 export async function writeAudit(tx: Tx, entry: AuditEntry): Promise<void> {
+  if (isUnchangedUpdate(entry)) return;
   await tx.insert(auditLogs).values({
+    at: sql`clock_timestamp()`,
     actorId: entry.actorId,
     action: entry.action,
     entityType: entry.entityType,
