@@ -8,6 +8,7 @@ import {
   formatUnitRange,
   formatShortLocation,
   formatDate,
+  formatDateTime,
   formatWatt,
   parseIdNumber,
 } from "@/lib/format";
@@ -96,5 +97,17 @@ describe("lokasi singkat dan tanggal device (design.md §6.5)", () => {
     expect(formatDate("2026-10-05")).toBe("5 Okt 2026");
     expect(formatDate("2028-03-12")).toBe("12 Mar 2028");
     expect(formatDate(null)).toBe("—");
+  });
+});
+
+describe("waktu kejadian dalam WIB (design.md §6.5, audit log)", () => {
+  it("timestamptz UTC ditampilkan dalam WIB: 01.12 UTC = 08.12 WIB", () => {
+    expect(formatDateTime("2026-12-09T01:12:00Z")).toBe("9 Des 2026, 08.12");
+    expect(formatDateTime(new Date("2026-12-09T01:12:00Z"), true)).toBe("9 Des 2026, 08.12 WIB");
+  });
+
+  it("17.30 UTC sudah berganti tanggal di WIB; jam memakai 00, bukan 24", () => {
+    expect(formatDateTime("2026-12-31T17:00:00Z")).toBe("1 Jan 2027, 00.00");
+    expect(formatDateTime("2026-05-04T16:59:00Z")).toBe("4 Mei 2026, 23.59");
   });
 });

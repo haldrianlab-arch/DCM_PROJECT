@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, addInterval, isIsoDate, todayWIB, warrantyState } from "@/domain/dates";
+import {
+  addDays,
+  addInterval,
+  isIsoDate,
+  todayWIB,
+  warrantyState,
+  wibDayRange,
+} from "@/domain/dates";
 
 describe("tanggal WIB (T9, BR-13)", () => {
   it("BR-13: hari ini dihitung di WIB, bukan UTC (23.30 UTC tanggal 3 = tanggal 4 WIB)", () => {
@@ -60,5 +67,26 @@ describe("US-DEV-04 penanda garansi (warrantyState)", () => {
   it("AC2: 31 hari lagi atau lebih → tanpa penanda (ok)", () => {
     expect(warrantyState("2026-11-09", today)).toBe("ok");
     expect(warrantyState("2028-03-12", today)).toBe("ok");
+  });
+});
+
+describe("rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9)", () => {
+  it("Dari = 00.00 WIB tanggal itu; Sampai = 00.00 WIB hari berikutnya (eksklusif)", () => {
+    const { start, end } = wibDayRange("2026-12-01", "2026-12-09");
+    expect(start?.toISOString()).toBe("2026-11-30T17:00:00.000Z");
+    expect(end?.toISOString()).toBe("2026-12-09T17:00:00.000Z");
+  });
+
+  it("catatan 23.59 WIB tanggal akhir ikut, 00.00 WIB hari berikutnya tidak", () => {
+    const { start, end } = wibDayRange("2026-12-09", "2026-12-09");
+    const inside = new Date("2026-12-09T23:59:00+07:00");
+    const next = new Date("2026-12-10T00:00:00+07:00");
+    expect(inside >= start! && inside < end!).toBe(true);
+    expect(next < end!).toBe(false);
+  });
+
+  it("Sampai di akhir tahun melewati pergantian tahun; kosong = tanpa batas", () => {
+    expect(wibDayRange(null, "2026-12-31").end?.toISOString()).toBe("2026-12-31T17:00:00.000Z");
+    expect(wibDayRange(null, null)).toEqual({ start: null, end: null });
   });
 });
