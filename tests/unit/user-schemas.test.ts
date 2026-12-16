@@ -67,7 +67,7 @@ describe("createUserSchema (US-AUTH-02 AC1)", () => {
 
 describe("updateUserSchema dan resetPasswordSchema", () => {
   it("mode ubah tanpa password; id wajib uuid", () => {
-    const { password: _password, ...fields } = valid;
+    const fields = { name: valid.name, email: valid.email, role: valid.role, skill: valid.skill };
     expect(updateUserSchema.safeParse({ ...fields, id: ID }).success).toBe(true);
     expect(updateUserSchema.safeParse({ ...fields, id: "bukan-uuid" }).success).toBe(false);
   });
