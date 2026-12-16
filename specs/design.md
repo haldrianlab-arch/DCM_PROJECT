@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.12 (cable: form, daftar, warna cable, panel dampak di detail device) |
-| Tanggal | 4 Desember 2026 |
+| Versi | 0.13 (user, pencarian, audit log, riwayat device) |
+| Tanggal | 16 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -106,6 +106,8 @@ Lencana status (KOM-12) **lembut**: latar tint pucat, teks dan ikon berwarna gel
 | Abu | `#F4F4F5` / `#52525B` | 7.0:1 | Device **Stok**, WO **Dibatalkan** |
 | Abu tua | `#E4E4E7` / `#27272A` | 11.7:1 | Device **Pensiun** |
 | Merah | `#FAEFEE` / `#A53028` | 6.1:1 | **Garansi habis**, pesan error, input error |
+
+- **Status user** (HAL-25, keputusan PR 8): **Aktif** hijau dengan ikon `CircleCheck`, **Nonaktif** abu dengan ikon `CircleOff`.
 
 - **Lencana pekat hanya untuk Terlambat**: latar `status-red` (`#C2382F`) dengan teks putih (5.4:1), agar WO yang lewat tenggat langsung tertangkap mata. Status lain tidak boleh pekat.
 - **Merah hanya untuk keadaan yang salah atau sudah lewat.** Akibat yang *mungkin* terjadi (device ikut mati saat maintenance, daya melebihi kapasitas) memakai amber.
@@ -453,7 +455,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 | KOM-28 | Bar navigasi bawah | Navigasi HP (§5.4) | Semua halaman setelah login di HP |
 | KOM-29 | Breadcrumb | Jejak lokasi halaman (§5.5) | Semua halaman kecuali Dashboard dan Tugas saya |
 | KOM-30 | Lonceng notifikasi | Ikon lonceng dengan angka belum dibaca; diklik membuka daftar 5 notifikasi terbaru dan tautan "Lihat semua". Setiap notifikasi berikon jenis (§4.5, empat jenis di HAL-05); nomor WO di teks memakai Geist Mono | Header (Admin, Teknisi) |
-| KOM-31 | Pencarian global | Kolom cari device di header; Ctrl K (⌘ K di Mac) memfokuskannya dari mana saja, dengan petunjuk tombol di dalam kolom selama kosong. Hasil muncul sebagai daftar di bawah kolom saat mengetik (nama, asset tag, lokasi singkat, lencana status); Enter membuka HAL-04, Esc menutup | Header |
+| KOM-31 | Pencarian global | Kolom cari device di header; Ctrl K (⌘ K di Mac) memfokuskannya dari mana saja, dengan petunjuk tombol di dalam kolom selama kosong. Hasil muncul sebagai daftar di bawah kolom saat mengetik (nama, asset tag, lokasi singkat, lencana status; paling banyak 8, dicari 200 ms setelah berhenti mengetik, aturan hasil sama dengan HAL-04); panah atas/bawah memilih hasil, Enter membuka hasil terpilih atau HAL-04 bila belum memilih (petunjuk *"Tekan Enter untuk melihat semua hasil"*), Esc menutup | Header |
 
 ### 8.4 Komponen khusus SIRAMA
 
@@ -623,6 +625,8 @@ Menunjukkan perubahan data. Dipakai di MOD-09.
 
 **Wajib:** dua kolom, "Sebelum" dan "Sesudah", berisi daftar field dan nilainya. Field yang berubah disorot (sebelum berlatar `status-red-soft`, sesudah `status-green-soft`) dan diletakkan paling atas. Untuk aksi Buat, kolom Sebelum kosong; untuk Hapus, kolom Sesudah kosong.
 
+**Cara menampilkan nilai (keputusan PR 8):** snapshot audit diterjemahkan saat ditampilkan, bukan saat disimpan. Nama field memakai label form (misalnya *Rack*, *Akhir garansi*); nilai diformat seperti di halaman lain (label status, tanggal *5 Okt 2026*, angka *5.250 W*); field teknis (id, kolom internal autentikasi) tidak ditampilkan; id objek terkait diganti namanya saat ini, atau *"(sudah dihapus)"* bila objek itu sudah tidak ada. Password dan hash tidak pernah tercatat.
+
 #### KOM-46 Kalender bulanan (Should)
 
 Dipakai di HAL-19. **Wajib:** grid bulan; setiap WO tampil sebagai label kecil di tanggal tenggatnya dengan nomor WO dan warna status; klik label membuka HAL-15; tombol bulan sebelumnya/berikutnya dan "Hari ini". Bila satu tanggal punya lebih dari 3 WO, tampil "+n lainnya" yang membuka daftar. Tenggat maintenance plan aktif yang belum menjadi WO (sampai 6 bulan ke depan) tampil sebagai label bergaris tepi putus-putus tanpa isian warna, berisi judul plan dan keterangan "terjadwal otomatis"; klik membuka HAL-18. Keterangan arti kedua gaya label tampil di bawah kalender.
@@ -657,9 +661,11 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Referensi:** US-WO-05 AC3.
 
 ### HAL-04 Pencarian [HP]
-- **URL:** `/search`. **Template:** khusus. **Peran:** semua.
+- **URL:** `/search` (kata kunci di `?q=`). **Template:** khusus. **Peran:** semua.
 - **Isi:** kolom pencarian yang langsung aktif; hasil berupa daftar device (nama, asset tag, lokasi singkat, lencana status) yang diperbarui saat mengetik. Mencari pada nama, asset tag, dan serial number.
 - **Pintu masuk:** tombol Cari di bar bawah HP; Enter pada pencarian global desktop.
+- **Aturan hasil (keputusan PR 8):** cocok sebagian dan tidak peka huruf besar; bila kata kunci berisi beberapa kata, setiap kata harus cocok pada nama, asset tag, atau serial. Device yang namanya atau asset tag-nya diawali kata kunci tampil lebih dulu, lalu nama A-Z. Halaman ini menampilkan paling banyak 50 hasil; KOM-31 paling banyak 8. Device Stok dan Pensiun ikut dicari, dengan lokasi *"—"*.
+- **Teks:** kolom kosong *"Ketik nama, asset tag, atau serial number device."*; tanpa hasil *"Tidak ada device yang cocok."*; jumlah hasil *"12 device"*, atau bila terpotong *"Menampilkan 50 dari 63 device. Perjelas kata kunci."*
 - **Referensi:** US-SRCH-01.
 
 ### HAL-05 Notifikasi
@@ -745,6 +751,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 - **HP (tanpa tab), dari atas:** header; KOM-43 kartu lokasi; **tugas aktif** (KOM-42 untuk setiap WO terbuka, atau *"Tidak ada tugas aktif"*); lalu blok buka-tutup tertutup: Detail, Port & cable, Maintenance, Riwayat.
 - **Bagian per PR (keputusan PR 6):** PR 6 membuat header, tab Ringkasan (tanpa QR), dan tab Port & cable (kolom sambungan berisi "—"); di HP kartu lokasi dan blok Detail serta Port & cable. Tab Maintenance dan tugas aktif ditambah PR 9-10, kolom sambungan dan aksi cable PR 7, tab Riwayat PR 8, QR dan Unduh label PR 12, Buat WO korektif PR 10.
+- **Tab Riwayat hanya untuk Admin (PR 8):** matriks hak akses PRD §5 menetapkan "Lihat audit log" khusus Admin, dan PRD diutamakan bila bertentangan dengan tampilan. Teknisi dan Viewer tidak melihat tab atau blok Riwayat. Kosong: *"Belum ada perubahan tercatat untuk device ini."* Di HP blok berjudul *"Riwayat (n)"*.
 - **Teks:** penempatan kosong *"Tidak ditempatkan (status Stok)"*; port kosong *"Device ini tidak punya port."*; kartu lokasi berisi tautan *"Lihat rack RK-A01"*.
 - **Referensi:** US-DEV-04, 05, 06, US-IMP-01, US-QR-01, 02, US-AUD-01 AC4.
 
@@ -865,19 +872,28 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Kolom:** nama, email, peran, keahlian (hanya untuk Teknisi), status (Aktif/Nonaktif).
 - **Filter:** peran, status.
 - **Aksi:** "Tambah user" (HAL-26); per baris: Ubah (HAL-26), Nonaktifkan atau Aktifkan (MOD-06).
+- **Cari:** nama atau email. Status memakai lencana §4.2 (status user).
+- **Akun sendiri (PRD US-AUTH-02 AC6):** baris akun Admin yang sedang login tidak punya Nonaktifkan.
+- **Kosong:** *"Belum ada user."*; hasil cari atau filter kosong: *"Tidak ada user yang cocok."*
+- **Toast:** *"User dinonaktifkan"*, *"User diaktifkan"*.
 - **Referensi:** US-AUTH-02.
 
 ### HAL-26 Form user
 - **URL:** `/users/new`, `/users/[id]/edit`. **Template:** TPL-03. **Peran:** Admin.
 - **Field:** nama; email; password awal (hanya mode tambah); peran (KOM-09: Admin, Teknisi, Viewer); keahlian (KOM-09: IT, Fasilitas, Keduanya; hanya tampil bila peran Teknisi).
 - **Mode ubah:** tombol sekunder "Atur ulang password" di bagian bawah form, membuka MOD-12.
-- **Tombol:** "Simpan user", "Batal".
-- **Referensi:** US-AUTH-02 (AC5); PRD Lampiran C (User).
+- **Tombol:** "Simpan user", "Batal". Toast *"User tersimpan"*, lalu kembali ke HAL-25.
+- **Pesan:** email kosong *"Isi email."*, format salah *"Format email tidak valid."*, sudah terdaftar (tanpa membedakan huruf besar) *"Email sudah dipakai. Pakai email lain."*; password *"Password minimal 8 karakter."*; Teknisi tanpa keahlian *"Pilih keahlian untuk Teknisi."* Peran diganti dari Teknisi mengosongkan keahlian.
+- **Akun sendiri (PRD US-AUTH-02 AC6):** pilihan peran terkunci dengan keterangan *"Anda tidak dapat mengubah peran akun sendiri."*, dan tombol "Atur ulang password" tidak ditampilkan. Nama dan email tetap dapat diubah.
+- **Referensi:** US-AUTH-02 (AC5, AC6); PRD Lampiran C (User).
 
 ### HAL-27 Audit log
 - **URL:** `/audit-log`. **Template:** TPL-01 (tanpa tombol tambah). **Peran:** Admin.
 - **Kolom:** waktu, pelaku (nama user atau "Sistem"), aksi, jenis objek, nama objek. Aksi: Buat, Ubah, Hapus, ditambah aksi bermakna Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password (label di `lib/labels.ts`, tech.md §4.1).
-- **Filter:** pelaku, jenis objek, rentang tanggal.
+- **Filter:** pelaku (termasuk user nonaktif dan "Sistem"), jenis objek, rentang tanggal.
+- **Rentang tanggal (keputusan PR 8):** dua kolom *"Dari"* dan *"Sampai"*, tanggal WIB, keduanya ikut (catatan 23.59 WIB tanggal Sampai masih termasuk). Sampai sebelum Dari: pesan *"Tanggal akhir tidak boleh sebelum tanggal awal."* dan filter tanggal tidak dipakai. Chip filter aktif *"Tanggal: 1 Des 2026 - 9 Des 2026"*.
+- **Urutan:** terbaru di atas, 25 baris per halaman. Waktu ditulis *"9 Des 2026, 08.12"* (WIB).
+- **Kosong:** *"Belum ada perubahan tercatat."*; hasil filter kosong: *"Tidak ada catatan yang cocok."*
 - **Aksi:** klik baris membuka MOD-09. Tidak ada aksi ubah atau hapus.
 - **Referensi:** US-AUD-01.
 
@@ -943,7 +959,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | Lepas cable | *"Lepas cable C-0042?"* | Sambungan [device · port] dan [device · port] diputus; kedua port menjadi kosong | Lepas cable |
 | Nonaktifkan / aktifkan maintenance plan | *"Nonaktifkan [judul]?"* | Tidak ada WO baru yang dibuat; n WO terbuka tetap ada | Nonaktifkan / Aktifkan |
 | Hapus maintenance plan | *"Hapus [judul]?"* | Dihapus permanen (hanya bila belum punya riwayat WO) | Hapus |
-| Nonaktifkan / aktifkan user | *"Nonaktifkan Rina?"* | User tidak dapat login dan sesinya berakhir; n WO terbuka miliknya perlu ditugaskan ulang | Nonaktifkan / Aktifkan |
+| Nonaktifkan / aktifkan user | *"Nonaktifkan Rina?"* / *"Aktifkan Rina?"* | *"Rina tidak dapat login dan sesinya berakhir. 2 WO terbuka miliknya perlu ditugaskan ulang."* (bagian WO tidak disebut bila 0) / *"Rina dapat login kembali dengan password yang sama."* | Nonaktifkan / Aktifkan |
 | Hapus master data | *"Hapus room Ruang Server Gedung B?"* | Dihapus permanen. Untuk model: *"Model dan 4 port template-nya dihapus permanen."* Toast *"Model dihapus"* (juga *"Manufacturer dihapus"*, *"Device function dihapus"*) | Hapus |
 | Hapus port (Should) | *"Hapus port eth2 dari srv-db-01?"* | Port dihapus permanen dari device ini; model dan device lain tidak berubah | Hapus port |
 | **Informasi** (ditolak aturan) | *"srv-web-01 tidak dapat dihapus"* | Alasan dan langkah yang bisa dilakukan, misalnya *"Device ini punya riwayat work order. Ubah statusnya menjadi Pensiun."* atau *"Room ini masih berisi 4 rack dan 31 device. Hapus atau pindahkan isinya terlebih dahulu."* (juga *"Site ini masih berisi 2 room. Hapus atau pindahkan room-nya terlebih dahulu."* dan *"Rack ini masih berisi 9 device. Pindahkan atau hapus device-nya terlebih dahulu."*) atau *"Port eth0 masih tersambung cable C-0012. Lepas cable terlebih dahulu."* Katalog: *"Manufacturer ini masih dipakai 2 model. Hapus model-nya terlebih dahulu."*, *"Device function ini masih dipakai 12 device. Ganti device function device tersebut terlebih dahulu."*, *"Model ini masih dipakai 8 device. Hapus device-nya terlebih dahulu."* | Mengerti |
@@ -963,7 +979,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 ### MOD-09 Detail audit
 - **Jenis:** panel samping (KOM-24). **Dibuka dari:** HAL-27, HAL-10 tab Riwayat.
-- **Isi:** waktu, pelaku, aksi, objek (tautan bila masih ada); KOM-45.
+- **Isi:** waktu (dengan *"WIB"*), pelaku, aksi, objek (tautan bila masih ada; WO dan maintenance plan baru bertautan setelah halamannya ada); KOM-45. Judul panel *"Detail audit"*; Esc atau tombol tutup menutup panel.
 
 ### MOD-10 Menu navigasi HP
 - **Jenis:** panel yang meluncur dari kiri. **Dibuka dari:** tombol menu di header ringkas HP.
@@ -978,7 +994,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### MOD-12 Atur ulang password
 - **Template:** TPL-04 bergaya konfirmasi. **Dibuka dari:** HAL-26 mode ubah.
 - **Judul:** *"Atur ulang password Rina?"*. **Isi:** keterangan *"Password lama tidak berlaku dan Rina akan keluar dari semua perangkat."*, lalu kolom password baru (KOM-03 dengan tombol tampilkan).
-- **Tombol:** "Atur ulang password" (merah), "Batal".
+- **Tombol:** "Atur ulang password" (merah), "Batal". Toast *"Password diatur ulang"*.
 - **Referensi:** US-AUTH-02 AC5.
 
 ---
@@ -1076,3 +1092,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.10 | 4 Des 2026 | Keputusan PR 6: teks HAL-08, HAL-09 (pesan posisi, status, dan server), HAL-10 (penempatan kosong, port kosong), MOD-06 device (contoh dampak, toast, varian status ditolak, maintenance plan ikut dihapus sesuai PRD v0.11); KOM-33 slot 6 px dan estimasi daya sebelum → sesudah; bagian HAL-10 dibangun bertahap per PR. |
 | 0.11 | 4 Des 2026 | Tinjauan preview PR 6 (P5-P7): KOM-33 selalu dua sisi dengan nomor U; mode pratinjau HAL-09 memakai ukuran penuh KOM-32 di kolom kanan form (HP: tombol "Lihat isi rack"), klik slot mengisi sisi dan posisi, full-depth disorot di kedua sisi, tabrakan hanya bergaris merah; mode ringkas 12 px untuk HAL-10; kolom sisi full-depth berlabel "Sisi panel depan" dengan keterangan. |
 | 0.12 | 4 Des 2026 | Mengikuti PRD v0.12 (PR 7). **Baru:** §4.8 warna cable (8 token `cable-*`, tokens.json v5). **Diubah:** KOM-36 jumlah device unik termasuk tidak langsung, satu baris per device, keterangan "Bila ... dimatikan:" di kelompok mana pun yang berisi device di hilir, label hanya untuk device di hilir; KOM-40 hanya device Aktif/Maintenance, keterangan port tersembunyi diringkas menjadi rentang, teks Ujung B dikosongkan; HAL-11 cari, teks kosong, nama device sebagai tautan; HAL-12 label disarankan, tipe terkunci Power untuk port daya, warna dari daftar, toast dan halaman tujuan setelah simpan; HAL-10 "Sambungkan" hanya untuk device Aktif/Maintenance. |
+| 0.13 | 16 Des 2026 | Mengikuti PRD v0.13 (PR 8). **Diubah:** HAL-04 dan KOM-31 (aturan hasil, batas 8/50, teks), HAL-10 tab Riwayat hanya untuk Admin (mengikuti matriks PRD §5) dengan teks kosong, HAL-25 dan HAL-26 (cari, akun sendiri, pesan, toast), HAL-27 (rentang tanggal WIB Dari/Sampai, urutan, teks kosong), KOM-45 cara menampilkan nilai, MOD-06 teks aktifkan user, MOD-09 isi panel, MOD-12 toast. **Baru:** §4.2 warna status user. Keputusan PR 8 (P3-P5). |
