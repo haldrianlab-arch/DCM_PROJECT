@@ -4,11 +4,10 @@
  */
 import { and, asc, count, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 
-import { OPEN_WO_STATUSES } from "@/domain/enums";
 import type { Role, Skill } from "@/domain/roles";
 import type { UserStatus } from "@/lib/labels";
 import { clampPage, likePattern, PAGE_SIZE, type ListParams } from "@/lib/list-params";
-import { user, workOrders } from "@/server/db/schema";
+import { user } from "@/server/db/schema";
 import type { ListPage } from "./catalog";
 import type { DbLike } from "./locations";
 
@@ -25,11 +24,14 @@ export type UserRow = {
   openWorkOrders: number;
 };
 
-/** WO terbuka milik user di baris luar. */
+/**
+ * WO terbuka milik user di baris luar. Nama tabel ditulis lengkap: pada query satu tabel Drizzle
+ * menulis kolom tanpa nama tabel, sehingga `"id"` di dalam subquery akan dibaca sebagai id WO.
+ */
 const openWoCount = sql<number>`(
-  select count(*)::int from ${workOrders}
-  where ${workOrders.technicianId} = ${user.id}
-    and ${inArray(workOrders.status, [...OPEN_WO_STATUSES])}
+  select count(*)::int from "work_orders"
+  where "work_orders"."technician_id" = "user"."id"
+    and "work_orders"."status" in ('scheduled', 'in_progress')
 )`;
 
 const columns = {
