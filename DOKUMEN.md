@@ -6,7 +6,7 @@ Daftar semua dokumen di repo ini, per folder, beserta isinya, kapan harus diperb
 - **Tanggal** = perubahan terakhir menurut git saat indeks ini terakhir ditinjau. Untuk tanggal terkini: `git log -1 --format=%as -- <berkas>`.
 - **Urutan kebenaran** bila dokumen bertentangan (CLAUDE.md): PRD (perilaku) → design.md (tampilan) → tech.md (implementasi). `tokens.json` mengalahkan angka di design.md §4. Dokumen lain hanya turunan atau catatan.
 
-Terakhir ditinjau: 4 Des 2026 (sesi 19, PR 7 dibuka).
+Terakhir ditinjau: 16 Des 2026 (sesi 19, setelah merge PR 7).
 
 ---
 
@@ -14,10 +14,10 @@ Terakhir ditinjau: 4 Des 2026 (sesi 19, PR 7 dibuka).
 
 | Berkas       | Isi                                                                                                             | Diperbarui saat                                                             | Keadaan                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `README.md`  | Pintu masuk repo: apa itu SIRAMA, tabel tahap AI-Native SDLC (Plan → Maintain) dan statusnya, struktur folder   | Versi spec berubah, folder baru, setelah merge PR (baris Build)             | 4 Des 2026, terkini (PR 6 selesai)                             |
+| `README.md`  | Pintu masuk repo: apa itu SIRAMA, tabel tahap AI-Native SDLC (Plan → Maintain) dan statusnya, struktur folder   | Versi spec berubah, folder baru, setelah merge PR (baris Build)             | 16 Des 2026, terkini (PR 7 selesai)                            |
 | `CLAUDE.md`  | Aturan kerja Claude Code: sumber kebenaran, alur 8 langkah per PR, dokumen yang dirawat, aturan kode, perintah  | Ada perintah, aturan, atau pelajaran baru                                   | 4 Des 2026, terkini (tes per berkas, evidence sekali di akhir) |
 | `AGENTS.md`  | Pengingat otomatis dari Next.js: baca dokumentasi di `node_modules/next/dist/docs/` sebelum memakai API Next.js | Ditulis ulang otomatis oleh `next dev`; jangan diubah manual                | 10 Nov 2026, otomatis                                          |
-| `DOKUMEN.md` | Indeks ini                                                                                                      | Ada dokumen baru, dipindah, atau dihapus; dan saat meninjau keadaan dokumen | 4 Des 2026 (PR 7)                                              |
+| `DOKUMEN.md` | Indeks ini                                                                                                      | Ada dokumen baru, dipindah, atau dihapus; dan saat meninjau keadaan dokumen | 16 Des 2026 (setelah merge PR 7)                               |
 
 ## `intent/` (tahap Plan)
 
@@ -45,13 +45,13 @@ Terakhir ditinjau: 4 Des 2026 (sesi 19, PR 7 dibuka).
 | `plans/04-lokasi-rack.md` | Rencana PR 4: halaman Lokasi dan Detail rack, elevation, server action pertama                   | Sama                                            | 3 Des 2026, arsip  |
 | `plans/05-katalog.md`     | Rencana PR 5: manufacturer, device function, model + port template, seed katalog                 | Sama                                            | 3 Des 2026, arsip  |
 | `plans/06-device.md`      | Rencana PR 6: daftar, form dengan pratinjau posisi, detail, status, hapus device; seed 34 device | Sama                                            | 4 Des 2026, arsip  |
-| `plans/07-cable.md`       | Rencana PR 7: cable (daftar, form, lepas), panel dampak berantai, seed 46 cable                  | Sama                                            | 4 Des 2026         |
+| `plans/07-cable.md`       | Rencana PR 7: cable (daftar, form, lepas), panel dampak berantai, seed 46 cable                  | Sama                                            | 4 Des 2026, arsip  |
 
 ## `docs/` (catatan proses dan bahan presentasi)
 
 | Berkas                                  | Isi                                                                                                                             | Diperbarui saat               | Keadaan                                                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `docs/devlog.md`                        | Jurnal setiap sesi kerja (terbaru di atas): yang dikerjakan, keputusan, temuan, langkah berikutnya, dan baris "Status saat ini" | Setiap sesi dan setelah merge | 4 Des 2026, sesi 19 (PR 7 dibuka, menunggu tinjauan preview)                                                              |
+| `docs/devlog.md`                        | Jurnal setiap sesi kerja (terbaru di atas): yang dikerjakan, keputusan, temuan, langkah berikutnya, dan baris "Status saat ini" | Setiap sesi dan setelah merge | 16 Des 2026, sesi 19 (PR 7 di-merge, produksi di-seed ulang dengan cable)                                                 |
 | `docs/rangkuman-diskusi-proyek-dcim.md` | Rangkuman diskusi awal: belajar domain data center dan NetBox, pemilihan scope, metode AI-Native SDLC                           | Tidak lagi                    | 4 Okt 2026, arsip (sebelum tahap Plan)                                                                                    |
 | `docs/claude-design-brief.md`           | Prompt dan langkah membuat design system dan mockup di Claude Design, serta yang diperiksa di setiap layar                      | Mockup dibuat ulang           | 11 Okt 2026. **Perlu dicek** bila mockup dibuat ulang: belum menyebut impact analysis berantai dan uplink (PRD v0.6-v0.7) |
 | `docs/demo-script.md`                   | Naskah demo live sekitar 7 menit: persiapan, adegan per peran, cadangan bila ada kendala                                        | Menjelang demo UTS/UAS        | 8 Okt 2026, draf. **Perlu dicek** menjelang demo: belum menyebut impact analysis berantai, uplink, dan room Gedung B      |
@@ -72,9 +72,9 @@ Terakhir ditinjau: 4 Des 2026 (sesi 19, PR 7 dibuka).
 
 ### `docs/testing/` (bukti testing, dibuat otomatis)
 
-| Berkas                   | Isi                                                                                                                                     | Diperbarui saat                                              | Keadaan           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------- |
-| `docs/testing/README.md` | Hasil semua pemeriksaan, tabel setiap tes unit, integrasi, dan E2E beserta AC dan PR asalnya, daftar video. Bahan tabel blackbox Bab IV | `pnpm test:evidence` sebelum PR dibuka; jangan diubah manual | 4 Des 2026 (PR 6) |
+| Berkas                   | Isi                                                                                                                                     | Diperbarui saat                                              | Keadaan                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------- |
+| `docs/testing/README.md` | Hasil semua pemeriksaan, tabel setiap tes unit, integrasi, dan E2E beserta AC dan PR asalnya, daftar video. Bahan tabel blackbox Bab IV | `pnpm test:evidence` sebelum PR dibuka; jangan diubah manual | 16 Des 2026 (PR 7, dibuat setelah merge) |
 
 Video E2E ada di `docs/testing/e2e/` (`.webm`, satu per skenario per ukuran layar), ikut ditulis ulang oleh `pnpm test:evidence`.
 
