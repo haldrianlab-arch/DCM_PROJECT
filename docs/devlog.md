@@ -6,7 +6,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 6 di-merge ke `main` (PR 6 device, PR #12, 4 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 6: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), dan 34 device demo dengan 657 port (RK-A01 4.300 / 5.000 W, 5,5U); halaman Lokasi, Detail rack, Katalog, dan Device berjalan. Branch Neon preview PR 6 sudah dihapus tim (tersisa `main` dan `dev`). PR 7 (cable dan impact analysis) sedang ditinjau di PR #15
+**Status saat ini:** Tahap Build. PR 1 sampai PR 7 di-merge ke `main` (PR 7 cable dan impact analysis, PR #15, 16 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang setelah PR 7: 4 akun demo, Kampus Utama dengan Gedung A (RK-A01 s.d. RK-A04) dan Gedung B kosong, katalog (6 manufacturer, 8 device function, 11 model, 221 port template), 34 device dengan 657 port, dan 46 cable demo (panel dampak ups-01: 18 device). Halaman Lokasi, Detail rack, Katalog, Device, dan Cable berjalan. Branch Neon `preview/feat/07-cable` perlu dihapus tim. Berikutnya: PR 8 (user, pencarian, audit log) di sesi baru
 
 ---
 
@@ -18,7 +18,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Server: `server/queries/cables.ts` (daftar, pilihan form, sambungan per port, `getImpactPanel`), `server/actions/cables.ts` (tambah, ubah, lepas; kunci device → port → cable; audit kedua ujung).
 - UI: HAL-11 daftar cable, HAL-12 form dengan KOM-40, MOD-06 Lepas cable, tab Port & cable HAL-10 dengan Sambungkan dan panel dampak KOM-36; token warna `cable-*` (tokens.json v5).
 - Seed 46 cable (`db/seed/cables.ts`); `dev` sudah di-seed ulang.
-- Tes: 84 unit, 37 integrasi, 5 skenario E2E (desktop + HP).
+- Tes: 83 unit (ditambah 1 kasus baru di `it.each` lama `labels.test.ts`, tercatat di PR asal judulnya), 37 integrasi, 5 skenario E2E (desktop + HP); cocok dengan tabel "Tes per PR".
 - Dokumen: PRD v0.12, design.md v0.12, tech.md v0.9, wireframe 02 dan 03, `docs/penjelasan/pr-07-cable.md`, `DOKUMEN.md`. PR #15 dibuka tanpa `docs/testing/`.
 
 **Keputusan**
@@ -34,9 +34,13 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Pembersihan data uji E2E kini menghapus cable sebelum device (FK restrict cable → port).
 - Tes Viewer yang memeriksa "46 cable" gagal di HP karena worker lain sedang menambah cable uji; diganti memeriksa baris C-0001.
 
+**Setelah merge PR #15 (16 Des 2026)**
+- PR #15 di-merge sebelum `pnpm test:evidence` dijalankan, sehingga `docs/testing/` belum memuat PR 7. Bukti testing dibuat di PR dokumen setelah merge (branch `docs/status-pr-07`): tes PR 7 tetap tertandai **PR 7** karena skrip membaca judul squash merge "PR 7: ..." di `main`.
+- Seed produksi dijalankan atas persetujuan tim. Sebelumnya dicek (perintah baca saja, urutan pemuatan env sama dengan seed): host `ep-steep-hall` (bukan branch `dev`), isi cocok dengan produksi setelah PR 6 (4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 11 model, 221 port template, 34 device, 657 port; cable, plan, WO, dan audit kosong; counter 1), migrasi 2 dari 2 (PR 7 tanpa migrasi). Hasil: data yang sama ditambah 46 cable. `/cables` tanpa login dialihkan ke login.
+
 **Berikutnya**
-- Tim meninjau preview PR #15 (database preview punya 34 device tanpa cable). Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/`, perbarui deskripsi PR.
-- Setelah merge: seed ulang produksi (menunggu persetujuan tim, karena mengosongkan semua tabel), hapus branch Neon preview PR 7, perbarui status dan README.
+- Hapus branch Neon `preview/feat/07-cable` (Neon console) agar kuota tidak penuh.
+- PR 8: user, pencarian, audit log (US-AUTH-02, US-SRCH-01, US-AUD-01).
 
 ---
 

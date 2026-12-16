@@ -126,7 +126,7 @@ Empat pertanyaan terbuka diputuskan tim lewat pilihan ganda; semuanya memilih re
 
 | Jenis | Alat | Jumlah baru di PR 7 | Yang dibuktikan |
 |---|---|---|---|
-| Unit | Vitest | 84 tes | Penelusuran berantai (PDU tunggal, dua PSU, UPS → PDU → server, tiga tingkat, siklus, arah data dari uplink, cable tanpa arah, hasil sama dari ujung A atau B), isi panel (urutan, via, pasangan port, hulu/hilir), aturan sambung AC2-AC8, arah simpan cable daya, saran label, ringkasan nama port, kalimat pesan, skema form |
+| Unit | Vitest | 83 tes (ditambah 1 kasus "warna cable" di tes label lama, tercatat di PR asal tes itu) | Penelusuran berantai (PDU tunggal, dua PSU, UPS → PDU → server, tiga tingkat, siklus, arah data dari uplink, cable tanpa arah, hasil sama dari ujung A atau B), isi panel (urutan, via, pasangan port, hulu/hilir), aturan sambung AC2-AC8, arah simpan cable daya, saran label, ringkasan nama port, kalimat pesan, skema form |
 | Integrasi | Vitest + database Neon | 37 tes | Ketiga action cable: Admin berhasil dengan audit kedua ujung; Teknisi dan Viewer ditolak; setiap aturan AC2-AC8 di server; cable daya dibalik ke outlet di port A; dua Admin bersamaan; ubah dan lepas. Query daftar, cari, filter, pilihan form. Panel dampak dari data demo (ups-01, pdu-a01-a, core-sw-01, sw-tor-02, srv-db-01), hasil sama setelah ujung lima cable ditukar, dan berubah setelah cable dilepas. Seed 46 cable |
 | E2E | Playwright (desktop + HP 375 px) | 5 skenario (10 run) | Sambungkan dari detail device sampai panel terbarui, tipe terkunci Power dan label ganda, ubah lalu lepas dari daftar, panel dampak ups-01 dan core-sw-01, Viewer tanpa tombol Admin |
 
