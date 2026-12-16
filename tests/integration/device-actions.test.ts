@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { resetDemoData } from "../../db/seed/reset";
@@ -548,6 +548,38 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
         ok: false,
         fieldErrors: { status: "Pilih status." },
       });
+    });
+
+    it("pindah ke stok: di audit log device tampil di atas cable yang dilepas (urutan tetap)", async () => {
+      const rack = await newRack();
+      const id = await newDevice({ rackId: rack.id, face: "front", positionU: 20 });
+      const peerA = await newDevice({ rackId: rack.id, face: "front", positionU: 22 });
+      const peerB = await newDevice({ rackId: rack.id, face: "front", positionU: 24 });
+      const [eth0, eth1] = await portsOf(id);
+      const [peerPortA] = await portsOf(peerA);
+      const [peerPortB] = await portsOf(peerB);
+      const released = await db
+        .insert(cables)
+        .values([
+          { label: uniqueName("C"), type: "cat6", portAId: eth0.id, portBId: peerPortA.id },
+          { label: uniqueName("C"), type: "cat6", portAId: eth1.id, portBId: peerPortB.id },
+        ])
+        .returning();
+
+      unwrap(await asAdmin(() => changeDeviceStatus({ id, status: "stock" })));
+
+      // Urutan sama dengan HAL-27 (listAuditLogs): waktu terbaru dulu.
+      const rows = await db
+        .select()
+        .from(auditLogs)
+        .where(inArray(auditLogs.entityId, [id, ...released.map((c) => c.id)]))
+        .orderBy(desc(auditLogs.at), desc(auditLogs.id));
+      expect(rows.map((row) => `${row.entityType} ${row.action}`)).toEqual([
+        "device update",
+        "cable delete",
+        "cable delete",
+        "device create",
+      ]);
     });
 
     it("AC3: Pensiunkan → penempatan dikosongkan, cable dilepas, plan nonaktif, WO Terjadwal dibatalkan; audit tiap perubahan", async () => {

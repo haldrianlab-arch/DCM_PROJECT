@@ -139,9 +139,17 @@ test.describe("US-AUTH-02 kelola user (Admin)", () => {
       await page.goto(`/users/${target.id}/edit`);
       await expect(page.getByRole("heading", { level: 1, name: "Ubah user" })).toBeVisible();
       await expect(page.getByLabel("Password awal")).toHaveCount(0);
+      // design.md §6.2: mode ubah tanpa perubahan → Simpan nonaktif.
+      await expect(page.getByRole("button", { name: "Simpan user" })).toBeDisabled();
       await page.getByRole("button", { name: "Atur ulang password" }).click();
       const dialog = page.getByRole("dialog", { name: `Atur ulang password ${target.name}?` });
       await expect(dialog).toContainText("Password lama tidak berlaku");
+      await dialog.getByLabel("Password baru").fill(PASSWORD);
+      await dialog.getByRole("button", { name: "Atur ulang password" }).click();
+      await expect(
+        dialog.getByText("Password baru harus berbeda dari password saat ini."),
+      ).toBeVisible({ timeout: SAVE_TIMEOUT });
+      await jeda(page);
       await dialog.getByLabel("Password baru").fill(NEW_PASSWORD);
       await jeda(page);
       await dialog.getByRole("button", { name: "Atur ulang password" }).click();
@@ -173,6 +181,41 @@ test.describe("US-AUTH-02 kelola user (Admin)", () => {
     await expect(page.getByText("Anda tidak dapat mengubah peran akun sendiri.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Atur ulang password" })).toHaveCount(0);
     await jeda(page);
+  });
+});
+
+test.describe("US-AUTH-02 akun sendiri (Admin uji)", () => {
+  test("ubah nama dan email akun sendiri: Simpan aktif setelah diubah, nama di header langsung berganti, sesi tetap", async ({
+    page,
+    isMobile,
+  }, info) => {
+    test.setTimeout(120_000);
+    const prefix = userPrefix(info);
+    const admin = await createTestUser(prefix, PASSWORD, "Tes Admin", "admin");
+    const renamed = `${admin.name} Baru`;
+    const newEmail = testEmail(prefix, "admin-baru");
+    await login(page, admin.email);
+    await page.goto(`/users/${admin.id}/edit`);
+    const save = page.getByRole("button", { name: "Simpan user" });
+    await expect(save).toBeDisabled();
+    await page.getByLabel("Nama").fill(renamed);
+    await page.getByLabel("Email").fill(newEmail);
+    await expect(save).toBeEnabled();
+    await jeda(page);
+    await save.click();
+    await expect(toast(page, "User tersimpan")).toBeVisible({ timeout: SAVE_TIMEOUT });
+    await expect(toast(page, "Gunakan email baru saat login berikutnya.")).toBeVisible();
+    await expect(page).toHaveURL(/\/users$/);
+    if (isMobile) {
+      await page.getByRole("button", { name: "Buka menu" }).click();
+      await expect(page.getByRole("dialog").getByText(renamed)).toBeVisible();
+    } else {
+      await expect(page.getByRole("button", { name: /^Menu user: / })).toContainText(renamed);
+    }
+    await jeda(page);
+
+    await loginAgainAs(page, newEmail);
+    await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
   });
 });
 

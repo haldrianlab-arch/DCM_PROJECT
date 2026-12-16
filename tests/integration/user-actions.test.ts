@@ -224,6 +224,30 @@ describe.skipIf(!canRunAuthTests)("server action user", () => {
     expect(JSON.stringify([audit.before, audit.after])).not.toContain(newAccount.password!);
   });
 
+  it("atur ulang dengan password yang sedang berlaku ditolak; password dan sesi tidak berubah", async () => {
+    const { id, email } = await createTechnician();
+    await sessionHeaders(email);
+    const result = await asAdmin(() => resetUserPassword({ id, password: SEED_PASSWORD }));
+    expect(result).toMatchObject({
+      ok: false,
+      code: "validation",
+      fieldErrors: { password: "Password baru harus berbeda dari password saat ini." },
+    });
+    expect(await sessionsOf(id)).not.toHaveLength(0);
+    expect((await auditFor(id)).map((a) => a.action)).toEqual(["create"]);
+  });
+
+  it("Simpan tanpa perubahan tidak menulis audit", async () => {
+    const { id, email } = await createTechnician();
+    const [row] = await db.select().from(user).where(eq(user.id, id));
+    unwrap(
+      await asAdmin(() =>
+        updateUser({ id, name: row.name, email, role: "technician", skill: "it" }),
+      ),
+    );
+    expect((await auditFor(id)).map((a) => a.action)).toEqual(["create"]);
+  });
+
   it("password baru kurang dari 8 karakter ditolak", async () => {
     const { id } = await createTechnician();
     const result = await asAdmin(() => resetUserPassword({ id, password: "pendek" }));
