@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.9 |
-| Tanggal | 4 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 7) |
-| Acuan | [`PRD.md`](PRD.md) v0.12 (apa yang dibangun), [`design.md`](design.md) v0.12 (bagaimana user mengalaminya) |
+| Versi | 0.10 |
+| Tanggal | 16 Des 2026 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 8) |
+| Acuan | [`PRD.md`](PRD.md) v0.13 (apa yang dibangun), [`design.md`](design.md) v0.13 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -94,6 +94,10 @@ src/
     device-messages.ts          kalimat pesan device (posisi, status, MOD-06 dampak)
     cable-rules.ts              aturan sambung cable (US-CAB-01 AC2-AC8), arah simpan (T8), saran label
     cable-messages.ts           kalimat pesan cable, KOM-40, MOD-06 lepas cable, dan KOM-36
+    user-rules.ts               aksi terlarang pada akun sendiri (US-AUTH-02 AC6)
+    user-messages.ts            kalimat pesan user (MOD-06 nonaktifkan/aktifkan, MOD-12)
+    search.ts                   normalisasi kata kunci pencarian, batas hasil, kalimat ringkasan
+    audit-diff.ts               terjemahan snapshot audit untuk KOM-45 (label, format, nama objek)
     schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
@@ -304,7 +308,10 @@ Kasus uji minimal:
 
 - `emailAndPassword` aktif dengan `disableSignUp: true` (US-AUTH-01 AC5). User hanya dibuat Admin lewat plugin admin.
 - Plugin `admin` dengan tiga peran: `admin`, `technician`, `viewer`.
-- **Nonaktifkan user** = `banUser` (sesi aktif dicabut, US-AUTH-02 AC3). **Atur ulang password** = `setUserPassword` + `revokeUserSessions` (AC5).
+- **Kelola user ditulis langsung ke tabel Better Auth (keputusan PR 8, P1)**, bukan lewat endpoint plugin admin, agar perubahan user dan baris audit berada dalam satu transaksi (§7). Buat user = insert `user` + `account` (`providerId` `credential`, hash dari `hashPassword` milik `better-auth/crypto`, sama dengan login). **Nonaktifkan user** = `banned = true` lalu hapus semua baris `session` miliknya (sesi aktif berakhir, US-AUTH-02 AC3); Better Auth menolak login user `banned`. **Aktifkan** = `banned = false`. **Atur ulang password** = ganti hash di `account` credential lalu hapus semua sesinya (AC5). Ketiganya memakai `adminMutation` dan mengunci baris user `FOR UPDATE`.
+- **Akun sendiri (PRD US-AUTH-02 AC6):** action menolak nonaktifkan, ganti peran, dan atur ulang password bila targetnya pelaku sendiri (`domain/user-rules.ts`), dengan kode `forbidden`. Ubah akun sendiri memanggil `revalidatePath("/", "layout")` agar nama di header langsung berganti; sesi tidak dicabut walau email berubah.
+- **Atur ulang password** menolak password yang sama dengan hash yang berlaku (`verifyPassword` dari `better-auth/crypto`), sebelum hash baru ditulis.
+- Email disimpan huruf kecil dan dicek tanpa membedakan huruf besar (`lower(email)`); constraint `user_email_unique` tetap pengaman terakhir.
 - Pesan login gagal selalu "Email atau password salah", termasuk untuk akun nonaktif (AC2, AC3).
 - Hash password memakai bawaan Better Auth (scrypt).
 - Field tambahan `skill` didaftarkan sebagai `additionalFields`.
@@ -343,7 +350,7 @@ export async function placeDevice(input: unknown) {
 - Langkah 1 memakai `authorize(...roles)` (mengembalikan hasil, bukan melempar); `requireRole` hanya untuk halaman.
 - Pemeriksaan aplikasi (nama ganda, isi yang menahan hapus) dilakukan lebih dulu agar pesannya jelas. Bila dua permintaan bersamaan lolos pemeriksaan, constraint database menjadi pengaman terakhir: error 23505 (unik) dan 23503 (FK RESTRICT) dari `server/db/errors.ts` dipetakan ke pesan yang sama.
 - Query baca di `server/queries` menerima `db` sebagai parameter (`Db` atau `Tx`), sehingga tes integrasi bisa menjalankannya di dalam transaksi yang dibatalkan (`withRollback`).
-- `writeAudit` menyimpan `before` dan `after` sebagai JSON hanya dengan field bisnis (tanpa `updated_at`, tanpa hash password).
+- `writeAudit` menyimpan `before` dan `after` sebagai JSON hanya dengan field bisnis (tanpa `updated_at`, tanpa hash password). Sejak PR 8: aksi `update` yang snapshot-nya sama persis tidak dicatat (Simpan tanpa perubahan), dan kolom `at` diisi `clock_timestamp()` sehingga beberapa catatan dalam satu transaksi berurutan sesuai penulisan (pindah ke stok: cable dilepas dulu, device dicatat terakhir sehingga tampil paling atas).
 - Tes integrasi setiap action memastikan satu baris audit tertulis (mitigasi risiko audit terlewat, T7).
 - Action khusus Admin memakai `adminMutation({ schema, input, revalidate, run, onConstraint })` di `server/actions/mutation.ts`, yang menjalankan langkah 1-3 dan 6; `run` berisi langkah 4-5.
 - Kunci `fieldErrors` memakai path lengkap dari Zod: kolom datar `name`, kolom dalam daftar `portTemplates.3.name`, agar error tampil di baris yang tepat.
@@ -351,6 +358,9 @@ export async function placeDevice(input: unknown) {
 - **Kunci model:** `updateModel` mengunci baris model (`FOR UPDATE`) sebelum menghitung device pemakainya (US-CAT-02 AC6). Pembuatan device di PR 6 membaca model dengan `FOR SHARE`, agar tidak lolos bersamaan dengan perubahan tinggi.
 - **Kunci device (PR 6):** `createDevice` membaca model `FOR SHARE` dan mengunci rack tujuan `FOR UPDATE` sebelum `checkPlacement`; `updateDevice` mengunci baris device lalu rack lama dan baru. Asset tag tidak ada di skema ubah, jadi tidak bisa diubah lewat action mana pun (US-DEV-01 AC4); model juga tidak ada di skema ubah.
 - **Kunci cable (PR 7):** `createCable` mengunci device kedua ujung `FOR SHARE` (pindah status device ke Stok/Pensiun, yang melepas cable-nya, menunggu), lalu kedua port `FOR UPDATE` berurutan id (dua Admin yang menyambung port yang sama bergiliran; yang kedua melihat port sudah terpakai). `updateCable` dan `deleteCable` mengunci device lama dan baru lebih dulu, baru baris cable, sama dengan urutan hapus device (device → cable) agar tidak deadlock. Aturan sambung dari `checkCableEnds`, yang juga dipakai form dan seed; port dianggap terpakai bila muncul di `port_a_id` **atau** `port_b_id` cable lain. Constraint unik `label`, `port_a_id`, dan `port_b_id` tetap pengaman terakhir. Audit menyimpan kedua ujung dalam bentuk terbaca (`device · port`).
+- **User (PR 8):** snapshot audit user hanya `name`, `email`, `role`, `skill`, `banned`; atur ulang password menulis aksi `password_reset` dengan snapshot yang sama sebelum dan sesudah (hash tidak pernah tercatat). Nonaktifkan atau aktifkan user yang statusnya sudah sama tidak menulis audit.
+- **Pencarian (PR 8):** `searchDevices(db, q, limit)` di `server/queries/search.ts` dipakai HAL-04 (50) dan action baca `searchDevicesQuick` untuk KOM-31 (8, semua peran, wajib login). Setiap kata harus cocok (`ILIKE`, `%` dan `_` di-escape) pada nama, asset tag, atau serial; urut diawali kata kunci lalu nama.
+- **Audit log (PR 8):** `listAuditLogs` dan `getDeviceHistory` di `server/queries/audit.ts`. Rentang tanggal WIB memakai `wibDayRange` (`domain/dates.ts`): batas bawah 00.00 WIB tanggal Dari, batas atas 00.00 WIB hari setelah Sampai (eksklusif). Nama objek terkait di snapshot (`rackId`, `modelId`, ...) dicari sekali per jenis untuk satu halaman, lalu `auditDiff` menyusun baris KOM-45.
 - **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
@@ -504,3 +514,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.7 | 4 Des 2026 | Koreksi §13: branch Neon preview tidak terhapus otomatis setelah merge; dihapus manual agar kuota branch tidak penuh (temuan PR 5) |
 | 0.8 | 4 Des 2026 | Keputusan PR 6: paket tanggal dipasang (§2); `device-rules.ts`, `device-messages.ts`, `server/devices.ts`, `nextAssetTags` (§3); pemeriksaan posisi di form dan server dengan kunci rack (§5.1); transisi status, BR-09 saat pembatalan otomatis, hapus device beserta maintenance plan (§5.3); kunci device (§7); seed device sekaligus (§11) |
 | 0.9 | 4 Des 2026 | Keputusan PR 7: `cable-rules.ts`, `cable-messages.ts` (§3); sisi impact dibentuk dari jenis port, isi panel KOM-36 `impactPanel`, `via` stabil menurut label (§5.2); kunci cable device → port → cable (§7); seed 46 cable (§11) |
+| 0.10 | 16 Des 2026 | Keputusan PR 8: `user-rules.ts`, `user-messages.ts`, `search.ts`, `audit-diff.ts` (§3); kelola user ditulis langsung ke tabel Better Auth dalam transaksi bersama audit, aturan akun sendiri, email huruf kecil (§6.1); snapshot audit user, pencarian, query audit log dengan rentang tanggal WIB (§7); tinjauan preview: `writeAudit` melewati Ubah tanpa perubahan dan memakai `clock_timestamp()`, atur ulang password menolak password yang sama, layout dimuat ulang saat akun sendiri diubah (§6.1, §7). Tanpa migrasi dan tanpa paket baru |

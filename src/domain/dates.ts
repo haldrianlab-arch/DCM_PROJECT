@@ -72,3 +72,20 @@ export function warrantyState(end: IsoDate | null, today: IsoDate): WarrantyStat
   if (end <= addDays(today, WARRANTY_SOON_DAYS)) return "soon";
   return "ok";
 }
+
+/**
+ * Batas waktu filter tanggal (HAL-27 audit log, US-AUD-01 AC2): `from` dan `to` inklusif dalam
+ * WIB. Hasil: awal hari `from` pukul 00.00 WIB dan awal hari setelah `to` (batas eksklusif),
+ * sehingga catatan pukul 23.59 WIB tanggal `to` ikut, dan 00.00 WIB hari berikutnya tidak.
+ * WIB tidak punya waktu musim panas, jadi selisihnya selalu +07.00.
+ */
+export function wibDayRange(
+  from: IsoDate | null,
+  to: IsoDate | null,
+): { start: Date | null; end: Date | null } {
+  const startOf = (date: IsoDate) => new Date(`${date}T00:00:00+07:00`);
+  return {
+    start: from ? startOf(from) : null,
+    end: to ? startOf(addDays(to, 1)) : null,
+  };
+}

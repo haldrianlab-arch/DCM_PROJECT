@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.12 (rincian 46 cable demo, aturan status device dan tipe cable) |
-| Tanggal | 4 Desember 2026 |
+| Versi | 0.13 (Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri) |
+| Tanggal | 16 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -162,6 +162,8 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC3:** Given user ada, When Admin menonaktifkannya, Then user itu tidak bisa login lagi dan sesi aktifnya berakhir.
 - **AC4:** Given login sebagai Teknisi atau Viewer, When membuka halaman kelola user, Then akses ditolak.
 - **AC5:** Given user lupa password, When Admin mengatur ulang password user tersebut, Then password lama tidak berlaku, sesi aktif user berakhir, dan user dapat login dengan password baru.
+- **AC6:** Given login sebagai Admin, When mencoba menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri, Then ditolak dengan pesan (agar sistem tidak kehilangan Admin terakhir; password sendiri diganti lewat US-AUTH-04). Mengubah nama dan email akun sendiri tetap boleh.
+- **Catatan:** semua Admin setara: Admin boleh mengubah, menonaktifkan, dan mengatur ulang password Admin lain (kecuali akunnya sendiri, AC6), dan setiap tindakan itu tercatat di audit log. Karena Admin tidak dapat menonaktifkan dirinya sendiri, selalu ada minimal satu Admin aktif. Password baru pada AC5 harus berbeda dari password yang sedang berlaku. Keputusan PR 8 (tinjauan preview).
 
 **US-AUTH-03 (Must)** Sebagai sistem, saya harus menegakkan hak akses di sisi server, bukan hanya menyembunyikan tombol.
 - **AC1:** Given login sebagai Teknisi, When mengirim permintaan hapus device langsung ke server (tanpa lewat tombol), Then permintaan ditolak.
@@ -767,3 +769,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.10 | 3 Des 2026 | **US-CAT-02 AC6:** tinggi U dan full-depth model terkunci bila model dipakai device. **US-CAT-01:** catatan bahwa kategori device function boleh diubah dan berlaku untuk penugasan berikutnya. **Lampiran A:** daftar 11 model katalog demo dengan tinggi, daya, dan port template. Keputusan PR 5. |
 | 0.11 | 4 Des 2026 | **US-DEV-05 AC1:** maintenance plan device yang dihapus ikut terhapus (plan tanpa riwayat WO boleh dihapus permanen, BR-14). Keputusan PR 6. |
 | 0.12 | 4 Des 2026 | **US-CAB-01 AC7-AC8:** device Stok/Pensiun tidak dapat disambung; tipe cable cocok dengan jenis port. **Lampiran A:** rincian 46 cable demo (termasuk 6 cable UPS ke PDU). **Lampiran C Cable:** label disarankan, warna dari daftar tetap, panjang dua desimal. Keputusan 46-47 (PR 7). |
+| 0.13 | 16 Des 2026 | **US-AUTH-02 AC6:** Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri. Keputusan PR 8 (P2). **Catatan US-AUTH-02:** semua Admin setara; password baru saat atur ulang harus berbeda dari yang berlaku (tinjauan preview PR 8). |

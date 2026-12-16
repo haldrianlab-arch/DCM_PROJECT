@@ -59,6 +59,7 @@ export function ManufacturerDialog({
       onOpenChange={onOpenChange}
       title={manufacturer ? "Ubah manufacturer" : "Tambah manufacturer"}
       dirty={form.formState.isDirty}
+      requireChange={!!manufacturer}
       pending={pending}
       error={error}
       submitLabel="Simpan manufacturer"
@@ -115,6 +116,7 @@ export function DeviceFunctionDialog({
       onOpenChange={onOpenChange}
       title={deviceFunction ? "Ubah device function" : "Tambah device function"}
       dirty={form.formState.isDirty}
+      requireChange={!!deviceFunction}
       pending={pending}
       error={error}
       submitLabel="Simpan device function"

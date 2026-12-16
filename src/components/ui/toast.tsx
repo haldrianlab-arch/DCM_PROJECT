@@ -9,11 +9,13 @@ import * as React from "react";
  * KOM-22 Toast (design.md §6.4): pesan berhasil singkat di pojok kanan bawah (di HP: di atas
  * bar navigasi bawah), hilang sendiri setelah 4 detik, memakai kata kerja yang sama dengan
  * tombolnya ("Simpan rack" → "Rack tersimpan"). Boleh membawa satu tautan, misalnya
- * "Buka rack" (HAL-06).
+ * "Buka rack" (HAL-06), dan satu kalimat keterangan di bawah judul (misalnya "Gunakan email baru
+ * saat login berikutnya.", HAL-26).
  */
 type ToastMessage = {
   id: number;
   title: string;
+  description?: string;
   action?: { label: string; href: string };
 };
 
@@ -48,9 +50,16 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 rounded-card border border-line bg-surface py-3 pr-2 pl-4 shadow-float data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[swipe=end]:animate-out"
           >
             <CircleCheck className="size-icon-inline shrink-0 text-status-green-text" aria-hidden />
-            <ToastPrimitive.Title className="flex-1 text-body-strong text-ink">
-              {toast.title}
-            </ToastPrimitive.Title>
+            <div className="flex flex-1 flex-col gap-0.5">
+              <ToastPrimitive.Title className="text-body-strong text-ink">
+                {toast.title}
+              </ToastPrimitive.Title>
+              {toast.description ? (
+                <ToastPrimitive.Description className="text-small text-ink-muted">
+                  {toast.description}
+                </ToastPrimitive.Description>
+              ) : null}
+            </div>
             {toast.action ? (
               <ToastPrimitive.Action altText={toast.action.label} asChild>
                 <Link

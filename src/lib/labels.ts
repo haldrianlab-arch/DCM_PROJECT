@@ -133,3 +133,14 @@ export function roleWithSkill(role: Role, skill: Skill | null | undefined): stri
     ? `${ROLE_LABEL[role]} · ${SKILL_LABEL[skill]}`
     : ROLE_LABEL[role];
 }
+
+/** Status user (HAL-25); disimpan sebagai kolom `banned` (tech.md §4.2). */
+export type UserStatus = "active" | "inactive";
+
+export const USER_STATUS_LABEL: Record<UserStatus, string> = {
+  active: "Aktif",
+  inactive: "Nonaktif",
+};
+
+/** Pelaku audit tanpa user (cron, US-AUD-01 AC1). */
+export const SYSTEM_ACTOR_LABEL = "Sistem";

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import * as audit from "@/server/audit";
@@ -91,6 +91,45 @@ describe.skipIf(!canRunDbTests)("writeAudit (US-AUD-01)", () => {
     ).rejects.toThrow();
     const rows = await db.select().from(auditLogs).where(eq(auditLogs.entityId, entityId));
     expect(rows).toHaveLength(0);
+  });
+
+  it("Ubah tanpa perubahan (selain waktu sistem) tidak dicatat; urutan kunci tidak berpengaruh", async () => {
+    const entityId = crypto.randomUUID();
+    await db.transaction((tx) =>
+      writeAudit(tx, {
+        actorId,
+        action: "update",
+        entityType: "rack",
+        entityId,
+        entityLabel: "RK-A01",
+        before: { name: "RK-A01", heightU: 42, updatedAt: new Date(0) },
+        after: { heightU: 42, name: "RK-A01", updatedAt: new Date() },
+      }),
+    );
+    expect(await db.select().from(auditLogs).where(eq(auditLogs.entityId, entityId))).toEqual([]);
+  });
+
+  it("beberapa catatan dalam satu transaksi berurutan sesuai urutan penulisan", async () => {
+    const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    await db.transaction(async (tx) => {
+      for (const [index, entityId] of ids.entries()) {
+        await writeAudit(tx, {
+          actorId,
+          action: "delete",
+          entityType: "cable",
+          entityId,
+          entityLabel: `C-URUT-${index}`,
+          before: { label: `C-URUT-${index}` },
+        });
+      }
+    });
+    const rows = await db
+      .select()
+      .from(auditLogs)
+      .where(inArray(auditLogs.entityId, ids))
+      .orderBy(asc(auditLogs.at));
+    expect(rows.map((row) => row.entityLabel)).toEqual(["C-URUT-0", "C-URUT-1", "C-URUT-2"]);
+    expect(new Set(rows.map((row) => row.at.getTime())).size).toBe(3);
   });
 
   it("US-AUD-01 AC3: modul audit hanya menyediakan fungsi tulis, tanpa ubah atau hapus", () => {

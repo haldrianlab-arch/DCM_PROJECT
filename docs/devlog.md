@@ -10,6 +10,39 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 20: PR 8 User, pencarian, dan audit log (Tahap Build, PR dibuka)
+
+**Dikerjakan**
+- Rencana `plans/08-user-pencarian-audit.md` disetujui di plan mode (lima pertanyaan dengan pilihan ganda; semuanya memilih rekomendasi).
+- Domain: skema `domain/schemas/users.ts`, `user-rules.ts` (aksi terlarang pada akun sendiri), `user-messages.ts`, `search.ts`, `audit-diff.ts` (terjemahan snapshot untuk KOM-45), `wibDayRange` di `dates.ts`, `formatDateTime` di `lib/format.ts`.
+- Server: `server/actions/users.ts` (tambah, ubah, nonaktifkan, aktifkan, atur ulang password; langsung ke tabel Better Auth dalam satu transaksi bersama audit), `server/actions/search.ts` (action baca KOM-31), query `users.ts`, `search.ts`, `audit.ts`.
+- UI: HAL-25, HAL-26, MOD-06 user, MOD-12, KOM-31 di header (Ctrl K), HAL-04, HAL-27 dengan filter tanggal Dari/Sampai, MOD-09 di panel samping KOM-24 (`ui/sheet.tsx`), tab dan blok Riwayat di HAL-10.
+- Tes awal: 47 unit, 40 integrasi, 9 skenario E2E (17 run; Ctrl K hanya desktop). Tanpa migrasi, tanpa paket baru.
+- Dokumen: PRD v0.13, design.md v0.13, tech.md v0.10, wireframe 02, `docs/penjelasan/pr-08-user-pencarian-audit.md`, `DOKUMEN.md`. PR dibuka tanpa `docs/testing/`.
+
+**Keputusan**
+- P1: kelola user ditulis langsung ke tabel Better Auth (user, account, session) dalam transaksi bersama audit; hash dari `better-auth/crypto`.
+- P2: Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri (PRD US-AUTH-02 AC6).
+- P3: dropdown KOM-31 8 hasil (jeda 200 ms), HAL-04 50 hasil dengan `?q=`; setiap kata harus cocok; yang diawali kata kunci tampil dulu.
+- P4: snapshot audit diterjemahkan saat ditampilkan (label, format, nama objek terkait, "(sudah dihapus)").
+- P5: lencana Aktif hijau / Nonaktif abu, toast, teks aktifkan, teks kosong, filter tanggal inklusif WIB.
+- Tab Riwayat HAL-10 hanya untuk Admin: design.md menyebut semua peran, matriks PRD §5 hanya Admin; PRD diutamakan, design.md dan wireframe diberi catatan.
+
+**Temuan saat build**
+- Jumlah WO terbuka per user selalu 0: di query satu tabel Drizzle menulis kolom tanpa nama tabel, sehingga `"id"` di subquery terbaca sebagai id WO. Nama tabel kini ditulis lengkap (ditemukan tes integrasi).
+- Dialog atur ulang password dirender di luar `<form>` user agar Enter di dialog tidak ikut mengirim form user.
+
+**Tinjauan preview (16 Des 2026)**
+- Tim menemukan lima hal; semuanya diputuskan sesuai rekomendasi: (1) sesama Admin boleh saling mengelola, dicatat di PRD US-AUTH-02 (catatan); (2) atur ulang password dengan password yang sama ditolak; (3) tombol Simpan mode ubah nonaktif sampai ada perubahan di semua form, dan `writeAudit` melewati Ubah tanpa perubahan; (4) ubah akun sendiri memuat ulang layout agar nama di header berganti, ganti email tidak mengeluarkan user (toast keterangan); (5) audit pindah ke stok memang satu catatan per cable, urutannya kini tetap (device di atas) lewat `clock_timestamp()`.
+- CI sempat gagal di E2E riwayat (tab dicek saat halaman dimuat ulang) dan karena nama user uji bentrok antar worker; keduanya diperbaiki di tes.
+- Tes PR 8 menjadi 47 unit, 45 integrasi, 10 skenario E2E (19 run).
+
+**Berikutnya**
+- Tim meninjau preview ulang. Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/` sebagai commit terakhir.
+- Setelah merge: perbarui "Status saat ini" dan baris Build `README.md`. Seed produksi tidak wajib (PR 8 tanpa data demo baru); bila tetap dijalankan, tunggu persetujuan tim.
+
+---
+
 ## Sesi 19: PR 7 Cable dan impact analysis (Tahap Build, PR dibuka)
 
 **Dikerjakan**

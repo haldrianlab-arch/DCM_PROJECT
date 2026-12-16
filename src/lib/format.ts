@@ -85,3 +85,26 @@ export function formatDate(date: string | null): string {
   const [year, month, day] = date.split("-").map(Number);
   return DATE_FORMAT.format(new Date(Date.UTC(year, month - 1, day))).replace(".", "");
 }
+
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Asia/Jakarta",
+});
+
+/**
+ * Waktu kejadian (`timestamptz`) dalam WIB: "9 Des 2026, 08.12", atau dengan zona
+ * "9 Des 2026, 08.12 WIB" (design.md §6.5).
+ */
+export function formatDateTime(value: Date | string, withZone = false): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const parts = DATE_TIME_FORMAT.formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  const text = `${part("day")} ${part("month").replace(".", "")} ${part("year")}, ${part("hour")}.${part("minute")}`;
+  return withZone ? `${text} WIB` : text;
+}

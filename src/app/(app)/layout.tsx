@@ -1,4 +1,5 @@
 import { BottomNav } from "@/components/sirama/bottom-nav";
+import { GlobalSearch } from "@/components/sirama/global-search";
 import { Logo } from "@/components/sirama/logo";
 import { MobileMenu } from "@/components/sirama/mobile-menu";
 import { Sidebar } from "@/components/sirama/sidebar";
@@ -24,8 +25,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <Sidebar nav={nav} />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* KOM-27 Header desktop. Pencarian (KOM-31) dan lonceng (KOM-30) menyusul di PR 8 dan 11. */}
-          <header className="sticky top-0 z-20 hidden h-header-height shrink-0 items-center justify-end border-b border-line bg-surface px-6 md:flex">
+          {/* KOM-27 Header desktop: pencarian global (KOM-31, PR 8) dan menu user. Lonceng
+              notifikasi (KOM-30) menyusul di PR 11. */}
+          <header className="sticky top-0 z-20 hidden h-header-height shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 md:flex">
+            <GlobalSearch />
             <UserMenu name={user.name} roleLabel={roleLabel} />
           </header>
 
