@@ -100,6 +100,7 @@ test.describe("US-AUD-01 audit log (Admin)", () => {
 
   test("AC4: riwayat perubahan di detail device (tab Riwayat desktop, blok Riwayat HP)", async ({
     page,
+    isMobile,
   }, info) => {
     test.setTimeout(150_000);
     const prefix = devicePrefix(info);
@@ -121,9 +122,10 @@ test.describe("US-AUD-01 audit log (Admin)", () => {
     });
 
     await test.step("Riwayat berisi perubahan itu; MOD-09 menunjukkan status Aktif → Stok", async () => {
-      const tab = page.getByRole("tab", { name: /Riwayat/ });
-      if (await tab.isVisible()) await tab.click();
-      else await page.getByRole("button", { name: /Riwayat/ }).click();
+      // Pilih menurut proyek, bukan isVisible(): setelah toast halaman dimuat ulang, sehingga tab
+      // desktop bisa sesaat belum tampil dan tes salah memilih tombol HP.
+      if (isMobile) await page.getByRole("button", { name: /^Riwayat/ }).click();
+      else await page.getByRole("tab", { name: /Riwayat/ }).click();
       const table = visible(page.getByRole("table", { name: "Riwayat device" }));
       const row = table.getByRole("row").nth(1);
       await expect(row).toContainText("Andi");

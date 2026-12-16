@@ -18,14 +18,17 @@ let sequence = 0;
 export const testEmail = (prefix: string, label: string) =>
   `${prefix}${label}-${Date.now().toString(36)}${++sequence}@kampus.ac.id`;
 
-/** Teknisi IT uji yang langsung bisa login dengan `password`; disisipkan tanpa audit. */
+/**
+ * Teknisi IT uji yang langsung bisa login dengan `password`; disisipkan tanpa audit. Nama memuat
+ * cap waktu agar baris audit worker lain (desktop dan HP berjalan bersamaan) tidak bernama sama.
+ */
 export async function createTestUser(prefix: string, password: string, name = "Tes Teknisi") {
   const db = getDb();
   const email = testEmail(prefix, "teknisi");
   const [row] = await db
     .insert(user)
     .values({
-      name: `${name} ${sequence}`,
+      name: `${name} ${Date.now().toString(36)}${sequence}`,
       email,
       emailVerified: true,
       role: "technician",
