@@ -135,6 +135,20 @@ Lima pertanyaan terbuka diputuskan tim lewat pilihan ganda; semuanya memilih rek
 | Menekan Enter di dialog atur ulang password ikut mengirim form user di belakangnya | Pembacaan ulang kode | Dialog dirender di luar elemen `<form>` user. |
 | Field audit WO salah nama (`createdById`, padahal kolomnya `createdBy`) | Pembacaan ulang kode terhadap skema | Diperbaiki sebelum tes ditulis. |
 | Kolom cari di halaman Pencarian kehilangan fokus setiap huruf | Pembacaan ulang kode | `key` yang membuat kolom dibuat ulang setiap kata kunci berubah dihapus. |
+| Tes E2E riwayat gagal di CI: tab dicek saat halaman sedang dimuat ulang | CI | Tab atau tombol dipilih menurut proyek (desktop/HP), bukan dari apa yang kebetulan tampil. |
+| Nama user uji bentrok antar worker desktop dan HP | CI dan E2E paralel | Nama user uji diberi cap waktu. |
+
+### Perbaikan setelah tinjauan preview
+
+Tim meninjau preview dan menemukan lima hal. Keputusannya diambil lewat pilihan ganda (semuanya rekomendasi):
+
+| Temuan | Keputusan dan perbaikan |
+|---|---|
+| Sesama Admin bisa saling menonaktifkan, mengubah, dan mengatur ulang password | **Dibiarkan, dicatat di PRD:** semua Admin setara, setiap tindakan tercatat di audit. AC6 sudah menjamin selalu ada minimal satu Admin aktif. Melarangnya membuat akun Admin tidak bisa dipulihkan dari aplikasi. |
+| Atur ulang password bisa memakai password yang sama | Ditolak: *"Password baru harus berbeda dari password saat ini."* Server mencocokkannya dengan hash yang tersimpan (`verifyPassword`); password lama tetap tidak pernah terlihat. |
+| Tombol Simpan bisa ditekan tanpa perubahan | Di **semua** form ubah (lokasi, katalog, model, device, cable, user) tombol Simpan nonaktif sampai ada isian yang berubah. Di server, `writeAudit` tidak mencatat aksi Ubah yang isinya sama persis. |
+| Admin mengubah nama akunnya sendiri, tetapi header tidak berubah | Header dibaca di layout, sedangkan setelah simpan hanya halaman daftar user yang dimuat ulang. Kini seluruh layout dimuat ulang bila akun sendiri diubah. Ganti email tidak mengeluarkan user: sesi terikat ke akun, dan toast memberi tahu *"Gunakan email baru saat login berikutnya."* |
+| Audit pindah ke stok: baris device terselip di antara baris cable | Isinya memang benar (setiap cable yang dilepas punya catatan Hapus), tetapi urutannya acak karena semua catatan satu transaksi punya waktu sama. Waktu audit kini memakai `clock_timestamp()` (waktu saat baris ditulis), sehingga baris device selalu di atas, cable-nya tepat di bawah. |
 
 ---
 
@@ -143,8 +157,8 @@ Lima pertanyaan terbuka diputuskan tim lewat pilihan ganda; semuanya memilih rek
 | Jenis | Alat | Jumlah baru di PR 8 | Yang dibuktikan |
 |---|---|---|---|
 | Unit | Vitest | 47 tes | Skema user (email huruf kecil, keahlian wajib untuk Teknisi dan dikosongkan untuk peran lain, password minimal 8), aturan akun sendiri, kalimat MOD-06 dan MOD-12, normalisasi kata kunci dan ringkasan hasil, `auditDiff` (label, format, field tersembunyi, nama objek, "(sudah dihapus)", urutan), rentang tanggal WIB, format waktu WIB |
-| Integrasi | Vitest + database Neon | 40 tes | Kelima action user: user baru langsung bisa login, satu audit tanpa password, email ganda (beda huruf besar), nonaktifkan mengakhiri sesi dan menolak login, aktifkan, atur ulang password (password lama ditolak, sesi berakhir), aturan akun sendiri, Teknisi dan Viewer ditolak di kelima action. Query user (filter, WO terbuka), pencarian (nama, asset tag, serial, beberapa kata, urutan, batas, `%`), audit log (filter pelaku termasuk Sistem, jenis, batas tengah malam WIB, halaman, nama rack, objek terhapus, riwayat device) |
-| E2E | Playwright (desktop + HP 375 px) | 9 skenario (17 run; Ctrl K hanya desktop) | Tambah Teknisi dengan email ganda ditolak lalu login; nonaktifkan, login ditolak, aktifkan, atur ulang password; akun sendiri; Teknisi dan Viewer ditolak di halaman User dan Audit log; audit log dengan ketiga filter dan detail Sebelum/Sesudah; riwayat device setelah pindah ke stok; Ctrl K dan halaman Pencarian |
+| Integrasi | Vitest + database Neon | 45 tes | Kelima action user: user baru langsung bisa login, satu audit tanpa password, email ganda (beda huruf besar), nonaktifkan mengakhiri sesi dan menolak login, aktifkan, atur ulang password (password lama ditolak, sesi berakhir), aturan akun sendiri, Teknisi dan Viewer ditolak di kelima action. Query user (filter, WO terbuka), pencarian (nama, asset tag, serial, beberapa kata, urutan, batas, `%`), audit log (filter pelaku termasuk Sistem, jenis, batas tengah malam WIB, halaman, nama rack, objek terhapus, riwayat device). Setelah tinjauan preview: password sama ditolak, Simpan tanpa perubahan tanpa audit, audit Ubah tanpa perubahan dilewati, urutan catatan dalam satu transaksi, urutan audit pindah ke stok |
+| E2E | Playwright (desktop + HP 375 px) | 10 skenario (19 run; Ctrl K hanya desktop) | Tambah Teknisi dengan email ganda ditolak lalu login; nonaktifkan, login ditolak, aktifkan, atur ulang password; akun sendiri; Teknisi dan Viewer ditolak di halaman User dan Audit log; audit log dengan ketiga filter dan detail Sebelum/Sesudah; riwayat device setelah pindah ke stok; Ctrl K dan halaman Pencarian; Admin uji mengubah nama dan email akunnya sendiri (Simpan nonaktif sebelum diubah, header langsung berganti, login dengan email baru) |
 
 Video E2E skenario baru (`us-auth-02-...`, `us-aud-01-...`, `us-srch-01-...`, desktop dan HP) ada di [`docs/testing/e2e/`](../testing/e2e/). Bukti lengkap: [`docs/testing/README.md`](../testing/README.md).
 
@@ -161,7 +175,8 @@ Video E2E skenario baru (`us-auth-02-...`, `us-aud-01-...`, `us-srch-01-...`, de
 | Halaman | `src/app/(app)/users/` (daftar, `new`, `[id]/edit`), `audit-log/`, `search/`; `src/app/(app)/devices/[id]/page.tsx` (Riwayat); `src/app/(app)/layout.tsx` (pencarian di header) |
 | Komponen | `src/components/sirama/user-form.tsx`, `user-actions.tsx`, `user-status-badge.tsx`, `reset-password-dialog.tsx`, `global-search.tsx`, `search-box.tsx`, `audit-table.tsx`, `audit-compare.tsx`; `src/components/ui/sheet.tsx` (KOM-24), filter tanggal di `filter-bar.tsx` |
 | Format | `formatDateTime` di `src/lib/format.ts`; label status user di `src/lib/labels.ts` |
-| Tes | `tests/unit/` (user-schemas, user-rules, user-messages, search, audit-diff, dates, format), `tests/integration/user-actions.test.ts`, `user-queries.test.ts`, `search-queries.test.ts`, `audit-queries.test.ts`, `tests/e2e/users.spec.ts`, `audit-log.spec.ts`, `search.spec.ts`, `tests/e2e/fixtures/users.ts` |
+| Audit dan form (tinjauan preview) | `src/server/audit.ts` (lewati Ubah tanpa perubahan, `clock_timestamp()`); `requireChange` di `form-dialog.tsx` dan tombol Simpan form halaman penuh; keterangan toast di `src/components/ui/toast.tsx` |
+| Tes | `tests/unit/` (user-schemas, user-rules, user-messages, search, audit-diff, dates, format), `tests/integration/user-actions.test.ts`, `user-queries.test.ts`, `search-queries.test.ts`, `audit-queries.test.ts`, `audit.test.ts`, `device-actions.test.ts`, `tests/e2e/users.spec.ts`, `audit-log.spec.ts`, `search.spec.ts`, `tests/e2e/fixtures/users.ts` |
 
 ---
 
@@ -172,7 +187,8 @@ Video E2E skenario baru (`us-auth-02-...`, `us-aud-01-...`, `us-srch-01-...`, de
 3. **Server**: action user dan pencarian, query user, pencarian, dan audit.
 4. **Komponen dan halaman**: panel samping, filter tanggal, form dan daftar user, dialog, pencarian header dan halaman Pencarian, audit log, tab Riwayat.
 5. **Tes integrasi** (menemukan bug hitungan WO terbuka) dan **E2E**.
-6. **Dokumen**: PRD v0.13, design.md v0.13, tech.md v0.10, wireframe, penjelasan ini.
+6. **Tinjauan preview**: lima temuan tim diputuskan lewat pilihan ganda lalu diperbaiki beserta tesnya.
+7. **Dokumen**: PRD v0.13, design.md v0.13, tech.md v0.10, wireframe, penjelasan ini.
 
 ---
 
@@ -181,7 +197,7 @@ Video E2E skenario baru (`us-auth-02-...`, `us-aud-01-...`, `us-srch-01-...`, de
 1. Buka preview, login sebagai Andi (Admin).
 2. **Administrasi → User**: 4 akun demo. **Tambah user**: isi email `andi@kampus.ac.id` → ditolak "Email sudah dipakai". Ganti email, pilih **Teknisi**: kolom Keahlian muncul. Simpan, lalu keluar dan login dengan akun baru: masuk ke Tugas saya.
 3. Login lagi sebagai Andi. Menu titik tiga user baru → **Nonaktifkan**. Coba login dengan akun itu: "Email atau password salah." Aktifkan lagi.
-4. **Ubah** user itu → **Atur ulang password**. Password lama tidak bisa dipakai, yang baru bisa.
+4. **Ubah** user itu: tombol Simpan user nonaktif sampai ada isian yang diubah. **Atur ulang password** dengan password yang sama ditolak; dengan password baru, password lama tidak bisa dipakai lagi.
 5. Buka baris Andi sendiri: tidak ada Nonaktifkan; di form, Peran terkunci dan tidak ada Atur ulang password.
 6. **Administrasi → Audit log**: semua perubahan di atas tercatat. Filter Jenis objek **User**, isi tanggal hari ini, klik sebuah baris: panel Sebelum/Sesudah dengan field yang berubah disorot.
 7. Tekan **Ctrl K** di halaman mana pun, ketik `srv-db`: dua hasil dengan lokasi. Enter membuka halaman Pencarian; panah bawah lalu Enter membuka device.

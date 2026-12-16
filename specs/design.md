@@ -325,6 +325,7 @@ Setiap halaman selain Dashboard dan Tugas saya menampilkan jejak lokasi di bawah
 - Pesan validasi tampil di bawah kolom yang salah, berwarna merah dengan ikon, berisi penyebab dan solusi. Contoh: *"Posisi U10-U11 bertabrakan dengan sw-tor-01. Pilih posisi lain."*
 - Pilihan yang tidak sah tidak ditampilkan (prinsip 3); di bawah daftar pilihan ditulis berapa pilihan yang disembunyikan dan alasannya, agar user tidak bingung mencari.
 - Tombol utama berwarna `air` dan menyebut aksinya: "Simpan device", "Simpan work order". Tombol "Batal" bergaya garis tepi. Di halaman form, tombol ada di bawah form; di HP menempel di bawah layar.
+- **Mode ubah: tombol utama nonaktif sampai ada isian yang berubah** (keputusan PR 8, tinjauan preview), di semua form modal dan halaman penuh. Mengembalikan isian ke nilai semula menonaktifkannya lagi. Server tetap tidak mencatat audit bila tidak ada yang berubah.
 - Meninggalkan form yang sudah diubah tanpa menyimpan memunculkan konfirmasi "Buang perubahan?" (*"Isian yang sudah diubah di form ini tidak disimpan."*, tombol "Batal" dan "Buang perubahan").
 
 ### 6.3 Aksi berbahaya
@@ -446,7 +447,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 | KOM-19 | Tabel data | Tabel dengan kepala kolom, baris yang bisa diklik, menu baris, kotak centang (opsional), dan pagination | TPL-01, beberapa tab detail |
 | KOM-20 | Tab | Berpindah antarbagian di satu halaman tanpa pindah URL; tab aktif bergaris bawah `ink` 2 px, jumlah isi tampil sebagai angka kecil | TPL-02 di desktop |
 | KOM-21 | Blok buka-tutup | Bagian yang bisa dibuka-tutup dengan ketukan | TPL-02 di HP, grup sidebar |
-| KOM-22 | Toast | Pesan berhasil singkat (§6.4) | Setelah simpan, hapus, lepas |
+| KOM-22 | Toast | Pesan berhasil singkat (§6.4); boleh ditambah satu kalimat keterangan di bawah judul (HAL-26) | Setelah simpan, hapus, lepas |
 | KOM-23 | Modal | Jendela di atas halaman dengan latar gelap transparan; tutup dengan tombol tutup, Esc, atau klik di luar (kecuali form yang sudah diubah) | TPL-04, TPL-05 |
 | KOM-24 | Panel samping | Panel yang meluncur dari kanan (desktop) atau dari bawah (HP) untuk detail tambahan tanpa meninggalkan halaman | MOD-09 |
 | KOM-25 | Keadaan kosong | Kalimat penjelasan + tombol aksi pertama | Semua daftar |
@@ -882,7 +883,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **URL:** `/users/new`, `/users/[id]/edit`. **Template:** TPL-03. **Peran:** Admin.
 - **Field:** nama; email; password awal (hanya mode tambah); peran (KOM-09: Admin, Teknisi, Viewer); keahlian (KOM-09: IT, Fasilitas, Keduanya; hanya tampil bila peran Teknisi).
 - **Mode ubah:** tombol sekunder "Atur ulang password" di bagian bawah form, membuka MOD-12.
-- **Tombol:** "Simpan user", "Batal". Toast *"User tersimpan"*, lalu kembali ke HAL-25.
+- **Tombol:** "Simpan user", "Batal". Toast *"User tersimpan"*, lalu kembali ke HAL-25. Admin yang mengganti email akunnya sendiri tetap login; toast diberi keterangan *"Gunakan email baru saat login berikutnya."* Nama baru akun sendiri langsung tampil di header dan menu HP.
 - **Pesan:** email kosong *"Isi email."*, format salah *"Format email tidak valid."*, sudah terdaftar (tanpa membedakan huruf besar) *"Email sudah dipakai. Pakai email lain."*; password *"Password minimal 8 karakter."*; Teknisi tanpa keahlian *"Pilih keahlian untuk Teknisi."* Peran diganti dari Teknisi mengosongkan keahlian.
 - **Akun sendiri (PRD US-AUTH-02 AC6):** pilihan peran terkunci dengan keterangan *"Anda tidak dapat mengubah peran akun sendiri."*, dan tombol "Atur ulang password" tidak ditampilkan. Nama dan email tetap dapat diubah.
 - **Referensi:** US-AUTH-02 (AC5, AC6); PRD Lampiran C (User).
@@ -892,7 +893,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Kolom:** waktu, pelaku (nama user atau "Sistem"), aksi, jenis objek, nama objek. Aksi: Buat, Ubah, Hapus, ditambah aksi bermakna Mulai WO, Selesaikan WO, Batalkan WO, Nonaktifkan user, Aktifkan user, Atur ulang password (label di `lib/labels.ts`, tech.md §4.1).
 - **Filter:** pelaku (termasuk user nonaktif dan "Sistem"), jenis objek, rentang tanggal.
 - **Rentang tanggal (keputusan PR 8):** dua kolom *"Dari"* dan *"Sampai"*, tanggal WIB, keduanya ikut (catatan 23.59 WIB tanggal Sampai masih termasuk). Sampai sebelum Dari: pesan *"Tanggal akhir tidak boleh sebelum tanggal awal."* dan filter tanggal tidak dipakai. Chip filter aktif *"Tanggal: 1 Des 2026 - 9 Des 2026"*.
-- **Urutan:** terbaru di atas, 25 baris per halaman. Waktu ditulis *"9 Des 2026, 08.12"* (WIB).
+- **Urutan:** terbaru di atas, 25 baris per halaman. Waktu ditulis *"9 Des 2026, 08.12"* (WIB). Satu aksi bisa menghasilkan beberapa catatan berurutan; misalnya pindah ke stok: baris *Ubah* device di atas, lalu satu baris *Hapus* untuk setiap cable yang dilepas tepat di bawahnya.
 - **Kosong:** *"Belum ada perubahan tercatat."*; hasil filter kosong: *"Tidak ada catatan yang cocok."*
 - **Aksi:** klik baris membuka MOD-09. Tidak ada aksi ubah atau hapus.
 - **Referensi:** US-AUD-01.
@@ -994,7 +995,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### MOD-12 Atur ulang password
 - **Template:** TPL-04 bergaya konfirmasi. **Dibuka dari:** HAL-26 mode ubah.
 - **Judul:** *"Atur ulang password Rina?"*. **Isi:** keterangan *"Password lama tidak berlaku dan Rina akan keluar dari semua perangkat."*, lalu kolom password baru (KOM-03 dengan tombol tampilkan).
-- **Tombol:** "Atur ulang password" (merah), "Batal". Toast *"Password diatur ulang"*.
+- **Tombol:** "Atur ulang password" (merah), "Batal". Toast *"Password diatur ulang"*. Password yang sama dengan yang sedang berlaku ditolak di kolom: *"Password baru harus berbeda dari password saat ini."* Admin lain boleh diatur ulang (PRD US-AUTH-02, catatan).
 - **Referensi:** US-AUTH-02 AC5.
 
 ---
@@ -1092,4 +1093,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.10 | 4 Des 2026 | Keputusan PR 6: teks HAL-08, HAL-09 (pesan posisi, status, dan server), HAL-10 (penempatan kosong, port kosong), MOD-06 device (contoh dampak, toast, varian status ditolak, maintenance plan ikut dihapus sesuai PRD v0.11); KOM-33 slot 6 px dan estimasi daya sebelum → sesudah; bagian HAL-10 dibangun bertahap per PR. |
 | 0.11 | 4 Des 2026 | Tinjauan preview PR 6 (P5-P7): KOM-33 selalu dua sisi dengan nomor U; mode pratinjau HAL-09 memakai ukuran penuh KOM-32 di kolom kanan form (HP: tombol "Lihat isi rack"), klik slot mengisi sisi dan posisi, full-depth disorot di kedua sisi, tabrakan hanya bergaris merah; mode ringkas 12 px untuk HAL-10; kolom sisi full-depth berlabel "Sisi panel depan" dengan keterangan. |
 | 0.12 | 4 Des 2026 | Mengikuti PRD v0.12 (PR 7). **Baru:** §4.8 warna cable (8 token `cable-*`, tokens.json v5). **Diubah:** KOM-36 jumlah device unik termasuk tidak langsung, satu baris per device, keterangan "Bila ... dimatikan:" di kelompok mana pun yang berisi device di hilir, label hanya untuk device di hilir; KOM-40 hanya device Aktif/Maintenance, keterangan port tersembunyi diringkas menjadi rentang, teks Ujung B dikosongkan; HAL-11 cari, teks kosong, nama device sebagai tautan; HAL-12 label disarankan, tipe terkunci Power untuk port daya, warna dari daftar, toast dan halaman tujuan setelah simpan; HAL-10 "Sambungkan" hanya untuk device Aktif/Maintenance. |
-| 0.13 | 16 Des 2026 | Mengikuti PRD v0.13 (PR 8). **Diubah:** HAL-04 dan KOM-31 (aturan hasil, batas 8/50, teks), HAL-10 tab Riwayat hanya untuk Admin (mengikuti matriks PRD §5) dengan teks kosong, HAL-25 dan HAL-26 (cari, akun sendiri, pesan, toast), HAL-27 (rentang tanggal WIB Dari/Sampai, urutan, teks kosong), KOM-45 cara menampilkan nilai, MOD-06 teks aktifkan user, MOD-09 isi panel, MOD-12 toast. **Baru:** §4.2 warna status user. Keputusan PR 8 (P3-P5). |
+| 0.13 | 16 Des 2026 | Mengikuti PRD v0.13 (PR 8). **Diubah:** HAL-04 dan KOM-31 (aturan hasil, batas 8/50, teks), HAL-10 tab Riwayat hanya untuk Admin (mengikuti matriks PRD §5) dengan teks kosong, HAL-25 dan HAL-26 (cari, akun sendiri, pesan, toast), HAL-27 (rentang tanggal WIB Dari/Sampai, urutan, teks kosong), KOM-45 cara menampilkan nilai, MOD-06 teks aktifkan user, MOD-09 isi panel, MOD-12 toast. **Baru:** §4.2 warna status user. Keputusan PR 8 (P3-P5). Tinjauan preview PR 8: §6.2 tombol Simpan mode ubah nonaktif sampai ada perubahan, KOM-22 keterangan toast, HAL-26 email akun sendiri, HAL-27 urutan catatan satu aksi, MOD-12 password sama ditolak. |

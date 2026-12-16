@@ -17,7 +17,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Domain: skema `domain/schemas/users.ts`, `user-rules.ts` (aksi terlarang pada akun sendiri), `user-messages.ts`, `search.ts`, `audit-diff.ts` (terjemahan snapshot untuk KOM-45), `wibDayRange` di `dates.ts`, `formatDateTime` di `lib/format.ts`.
 - Server: `server/actions/users.ts` (tambah, ubah, nonaktifkan, aktifkan, atur ulang password; langsung ke tabel Better Auth dalam satu transaksi bersama audit), `server/actions/search.ts` (action baca KOM-31), query `users.ts`, `search.ts`, `audit.ts`.
 - UI: HAL-25, HAL-26, MOD-06 user, MOD-12, KOM-31 di header (Ctrl K), HAL-04, HAL-27 dengan filter tanggal Dari/Sampai, MOD-09 di panel samping KOM-24 (`ui/sheet.tsx`), tab dan blok Riwayat di HAL-10.
-- Tes: 47 unit, 40 integrasi, 9 skenario E2E (17 run; Ctrl K hanya desktop). Tanpa migrasi, tanpa paket baru.
+- Tes awal: 47 unit, 40 integrasi, 9 skenario E2E (17 run; Ctrl K hanya desktop). Tanpa migrasi, tanpa paket baru.
 - Dokumen: PRD v0.13, design.md v0.13, tech.md v0.10, wireframe 02, `docs/penjelasan/pr-08-user-pencarian-audit.md`, `DOKUMEN.md`. PR dibuka tanpa `docs/testing/`.
 
 **Keputusan**
@@ -32,8 +32,13 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Jumlah WO terbuka per user selalu 0: di query satu tabel Drizzle menulis kolom tanpa nama tabel, sehingga `"id"` di subquery terbaca sebagai id WO. Nama tabel kini ditulis lengkap (ditemukan tes integrasi).
 - Dialog atur ulang password dirender di luar `<form>` user agar Enter di dialog tidak ikut mengirim form user.
 
+**Tinjauan preview (16 Des 2026)**
+- Tim menemukan lima hal; semuanya diputuskan sesuai rekomendasi: (1) sesama Admin boleh saling mengelola, dicatat di PRD US-AUTH-02 (catatan); (2) atur ulang password dengan password yang sama ditolak; (3) tombol Simpan mode ubah nonaktif sampai ada perubahan di semua form, dan `writeAudit` melewati Ubah tanpa perubahan; (4) ubah akun sendiri memuat ulang layout agar nama di header berganti, ganti email tidak mengeluarkan user (toast keterangan); (5) audit pindah ke stok memang satu catatan per cable, urutannya kini tetap (device di atas) lewat `clock_timestamp()`.
+- CI sempat gagal di E2E riwayat (tab dicek saat halaman dimuat ulang) dan karena nama user uji bentrok antar worker; keduanya diperbaiki di tes.
+- Tes PR 8 menjadi 47 unit, 45 integrasi, 10 skenario E2E (19 run).
+
 **Berikutnya**
-- Tim meninjau preview. Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/` sebagai commit terakhir.
+- Tim meninjau preview ulang. Setelah preview oke: `pnpm test:evidence`, cocokkan dengan tabel "Tes per PR", commit `docs/testing/` sebagai commit terakhir.
 - Setelah merge: perbarui "Status saat ini" dan baris Build `README.md`. Seed produksi tidak wajib (PR 8 tanpa data demo baru); bila tetap dijalankan, tunggu persetujuan tim.
 
 ---
