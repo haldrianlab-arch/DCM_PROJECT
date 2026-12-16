@@ -21,6 +21,7 @@ export function FormDialog({
   pending,
   error,
   submitLabel,
+  submitVariant = "primary",
   onSubmit,
   children,
 }: {
@@ -32,6 +33,8 @@ export function FormDialog({
   /** Pesan tingkat form, misalnya data sudah dihapus orang lain. */
   error?: string;
   submitLabel: string;
+  /** "danger" untuk modal bergaya konfirmasi (MOD-12 Atur ulang password). */
+  submitVariant?: "primary" | "danger";
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   children: React.ReactNode;
 }) {
@@ -56,7 +59,7 @@ export function FormDialog({
               <Button type="button" variant="secondary" onClick={requestClose} disabled={pending}>
                 Batal
               </Button>
-              <Button type="submit" loading={pending}>
+              <Button type="submit" variant={submitVariant} loading={pending}>
                 {submitLabel}
               </Button>
             </DialogFooter>

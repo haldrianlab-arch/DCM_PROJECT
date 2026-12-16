@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AuditTable } from "@/components/sirama/audit-table";
 import { DeviceActions } from "@/components/sirama/device-actions";
 import { DevicePortTable } from "@/components/sirama/device-port-table";
 import { ImpactPanel } from "@/components/sirama/impact-panel";
@@ -21,6 +22,7 @@ import { DEVICE_STATUS_LABEL, RACK_FACE_LABEL } from "@/lib/labels";
 import { paramOf } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
+import { getDeviceHistory, type AuditEntryView } from "@/server/queries/audit";
 import { getImpactPanel } from "@/server/queries/cables";
 import type { DeviceDetail } from "@/server/queries/devices";
 import { loadDevice } from "../load";
@@ -172,12 +174,23 @@ function DevicePorts({
   );
 }
 
+/** Tab Riwayat (desktop) dan blok Riwayat (HP): audit log device ini (US-AUD-01 AC4). */
+function DeviceHistory({ entries }: { entries: AuditEntryView[] }) {
+  if (entries.length === 0) {
+    return (
+      <p className="text-body text-ink-muted">Belum ada perubahan tercatat untuk device ini.</p>
+    );
+  }
+  return <AuditTable label="Riwayat device" entries={entries} compact />;
+}
+
 /**
  * HAL-10 Detail device (design.md §9, TPL-02; US-DEV-04, US-DEV-05, US-RAK-02 AC5,
  * US-IMP-01). Desktop: tab Ringkasan dan Port & cable (sambungan setiap port, aksi cable
  * Admin, lalu panel dampak KOM-36). HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail
- * dan Port & cable. `?tab=ports` membuka Port & cable (kembali dari form cable). Tab
- * Maintenance, Riwayat, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
+ * dan Port & cable. `?tab=ports` membuka Port & cable (kembali dari form cable). Tab Riwayat
+ * (PR 8, US-AUD-01 AC4) berisi audit device ini; hanya Admin yang boleh membuka audit log
+ * (PRD §5), jadi tab ini hanya tampil untuk Admin. Tab Maintenance, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
  * yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
  * Pensiunkan, Hapus.
  */
@@ -190,7 +203,9 @@ export default async function DeviceDetailPage({
   if (!device) notFound();
   const today = todayWIB();
   const canManage = user.role === "admin";
-  const impact = await getImpactPanel(getDb(), device.id);
+  const db = getDb();
+  const impact = await getImpactPanel(db, device.id);
+  const history = canManage ? await getDeviceHistory(db, device.id) : null;
   const portsTab = paramOf(await searchParams, "tab") === "ports";
 
   return (
@@ -245,6 +260,11 @@ export default async function DeviceDetailPage({
             <TabsTrigger value="ports" count={device.ports.length}>
               Port &amp; cable
             </TabsTrigger>
+            {history ? (
+              <TabsTrigger value="history" count={history.length}>
+                Riwayat
+              </TabsTrigger>
+            ) : null}
           </TabsList>
           <TabsContent value="summary">
             <DeviceSummary device={device} today={today} />
@@ -252,6 +272,11 @@ export default async function DeviceDetailPage({
           <TabsContent value="ports">
             <DevicePorts device={device} impact={impact} canManage={canManage} />
           </TabsContent>
+          {history ? (
+            <TabsContent value="history">
+              <DeviceHistory entries={history} />
+            </TabsContent>
+          ) : null}
         </Tabs>
       </div>
 
@@ -274,6 +299,16 @@ export default async function DeviceDetailPage({
               <DevicePorts device={device} impact={impact} canManage={canManage} />
             </CollapsibleContent>
           </Collapsible>
+          {history ? (
+            <Collapsible className="py-1">
+              <CollapsibleTrigger className="w-full text-body-strong text-ink">
+                Riwayat ({history.length})
+              </CollapsibleTrigger>
+              <CollapsibleContent className="pt-2 pb-4">
+                <DeviceHistory entries={history} />
+              </CollapsibleContent>
+            </Collapsible>
+          ) : null}
         </div>
       </div>
     </PageBody>
