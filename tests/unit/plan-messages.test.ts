@@ -26,8 +26,8 @@ describe("MOD-06 maintenance plan", () => {
     expect(activatePlanDescription("2026-10-11", "2026-10-11")).toBe(
       "WO preventif dibuat otomatis 7 hari sebelum tenggat berikutnya (11 Okt 2026).",
     );
-    expect(activatePlanDescription("2026-03-01", "2027-01-01")).toBe(
-      "Tenggat berikutnya dimajukan dari 1 Mar 2026 menjadi 1 Jan 2027. WO preventif dibuat otomatis 7 hari sebelumnya.",
+    expect(activatePlanDescription("2026-03-01", "2027-03-01")).toBe(
+      "Tenggat berikutnya dimajukan dari 1 Mar 2026 menjadi 1 Mar 2027. WO preventif dibuat otomatis 7 hari sebelumnya.",
     );
   });
 
