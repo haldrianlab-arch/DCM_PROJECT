@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AuditTable } from "@/components/sirama/audit-table";
 import { DeviceActions } from "@/components/sirama/device-actions";
+import { DevicePlans } from "@/components/sirama/device-plans";
 import { DevicePortTable } from "@/components/sirama/device-port-table";
 import { ImpactPanel } from "@/components/sirama/impact-panel";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
@@ -18,6 +19,7 @@ import { todayWIB, warrantyState } from "@/domain/dates";
 import { formatDate, formatUnitRange, formatU } from "@/lib/format";
 import type { ImpactPanelData } from "@/domain/chain-impact";
 import { canConnectDevice } from "@/domain/cable-rules";
+import { canHavePlan } from "@/domain/plan-rules";
 import { DEVICE_STATUS_LABEL, RACK_FACE_LABEL } from "@/lib/labels";
 import { paramOf } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
@@ -25,6 +27,7 @@ import { getDb } from "@/server/db/client";
 import { getDeviceHistory, type AuditEntryView } from "@/server/queries/audit";
 import { getImpactPanel } from "@/server/queries/cables";
 import type { DeviceDetail } from "@/server/queries/devices";
+import { getDevicePlans } from "@/server/queries/plans";
 import { loadDevice } from "../load";
 
 export async function generateMetadata({ params }: PageProps<"/devices/[id]">): Promise<Metadata> {
@@ -187,10 +190,12 @@ function DeviceHistory({ entries }: { entries: AuditEntryView[] }) {
 /**
  * HAL-10 Detail device (design.md §9, TPL-02; US-DEV-04, US-DEV-05, US-RAK-02 AC5,
  * US-IMP-01). Desktop: tab Ringkasan dan Port & cable (sambungan setiap port, aksi cable
- * Admin, lalu panel dampak KOM-36). HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail
- * dan Port & cable. `?tab=ports` membuka Port & cable (kembali dari form cable). Tab Riwayat
- * (PR 8, US-AUD-01 AC4) berisi audit device ini; hanya Admin yang boleh membuka audit log
- * (PRD §5), jadi tab ini hanya tampil untuk Admin. Tab Maintenance, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
+ * Admin, lalu panel dampak KOM-36), dan Maintenance (PR 9: maintenance plan aktif dan "Tambah
+ * maintenance plan"). HP: kartu lokasi (KOM-43), lalu blok buka-tutup Detail, Port & cable,
+ * dan Maintenance. `?tab=ports` dan `?tab=maintenance` membuka tab itu (kembali dari form
+ * cable atau maintenance plan). Tab Riwayat (PR 8, US-AUD-01 AC4) berisi audit device ini;
+ * hanya Admin yang boleh membuka audit log (PRD §5), jadi tab ini hanya tampil untuk Admin.
+ * WO di tab Maintenance, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
  * yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
  * Pensiunkan, Hapus.
  */
@@ -204,9 +209,14 @@ export default async function DeviceDetailPage({
   const today = todayWIB();
   const canManage = user.role === "admin";
   const db = getDb();
-  const impact = await getImpactPanel(db, device.id);
-  const history = canManage ? await getDeviceHistory(db, device.id) : null;
-  const portsTab = paramOf(await searchParams, "tab") === "ports";
+  const [impact, plans, history] = await Promise.all([
+    getImpactPanel(db, device.id),
+    getDevicePlans(db, device.id),
+    canManage ? getDeviceHistory(db, device.id) : Promise.resolve(null),
+  ]);
+  const tabParam = paramOf(await searchParams, "tab");
+  const tab = tabParam === "ports" || tabParam === "maintenance" ? tabParam : "summary";
+  const canAddPlan = canManage && canHavePlan(device.storedStatus);
 
   return (
     <PageBody>
@@ -254,11 +264,14 @@ export default async function DeviceDetailPage({
       </div>
 
       <div className="hidden md:block">
-        <Tabs defaultValue={portsTab ? "ports" : "summary"}>
+        <Tabs defaultValue={tab}>
           <TabsList aria-label="Bagian detail device">
             <TabsTrigger value="summary">Ringkasan</TabsTrigger>
             <TabsTrigger value="ports" count={device.ports.length}>
               Port &amp; cable
+            </TabsTrigger>
+            <TabsTrigger value="maintenance" count={plans.length}>
+              Maintenance
             </TabsTrigger>
             {history ? (
               <TabsTrigger value="history" count={history.length}>
@@ -271,6 +284,9 @@ export default async function DeviceDetailPage({
           </TabsContent>
           <TabsContent value="ports">
             <DevicePorts device={device} impact={impact} canManage={canManage} />
+          </TabsContent>
+          <TabsContent value="maintenance">
+            <DevicePlans deviceId={device.id} plans={plans} canAdd={canAddPlan} />
           </TabsContent>
           {history ? (
             <TabsContent value="history">
@@ -291,12 +307,20 @@ export default async function DeviceDetailPage({
               <DeviceSummary device={device} today={today} />
             </CollapsibleContent>
           </Collapsible>
-          <Collapsible className="py-1" defaultOpen={portsTab}>
+          <Collapsible className="py-1" defaultOpen={tab === "ports"}>
             <CollapsibleTrigger className="w-full text-body-strong text-ink">
               Port &amp; cable ({device.ports.length})
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-2 pb-4">
               <DevicePorts device={device} impact={impact} canManage={canManage} />
+            </CollapsibleContent>
+          </Collapsible>
+          <Collapsible className="py-1" defaultOpen={tab === "maintenance"}>
+            <CollapsibleTrigger className="w-full text-body-strong text-ink">
+              Maintenance ({plans.length})
+            </CollapsibleTrigger>
+            <CollapsibleContent className="pt-2 pb-4">
+              <DevicePlans deviceId={device.id} plans={plans} canAdd={canAddPlan} />
             </CollapsibleContent>
           </Collapsible>
           {history ? (
