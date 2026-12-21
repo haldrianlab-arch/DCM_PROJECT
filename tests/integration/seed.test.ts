@@ -5,9 +5,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { DEMO_CABLES, UPS_FED_PDUS } from "../../db/seed/cables";
 import { DEMO_MODELS } from "../../db/seed/catalog";
 import { DEMO_DEVICES } from "../../db/seed/devices";
+import { DEMO_PLANS } from "../../db/seed/plans";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
 import { DEMO_USERS } from "../../db/seed/users";
 import { addDays, todayWIB, warrantyState } from "@/domain/dates";
+import { canAssignTechnician } from "@/domain/plan-rules";
 import { nextAssetTag } from "@/server/counters";
 import { getDb } from "@/server/db/client";
 import {
@@ -15,6 +17,8 @@ import {
   cables,
   deviceFunctions,
   devices,
+  maintenancePlanItems,
+  maintenancePlans,
   manufacturers,
   models,
   ports,
@@ -38,6 +42,7 @@ const EXPECTED_SUMMARY = {
   devices: 34,
   ports: 657,
   cables: 46,
+  plans: 19,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -290,6 +295,64 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       ["eth3", "sw-tor-03", "uplink1"],
       ["eth4", "sw-tor-04", "uplink1"],
     ]);
+  });
+
+  it("PR 9: 19 maintenance plan demo (Lampiran A, keputusan P1): 18 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const today = todayWIB();
+    const rows = await db
+      .select({
+        id: maintenancePlans.id,
+        title: maintenancePlans.title,
+        device: devices.name,
+        category: deviceFunctions.category,
+        active: maintenancePlans.active,
+        intervalValue: maintenancePlans.intervalValue,
+        intervalUnit: maintenancePlans.intervalUnit,
+        nextDue: maintenancePlans.nextDue,
+        technician: user,
+      })
+      .from(maintenancePlans)
+      .innerJoin(devices, eq(devices.id, maintenancePlans.deviceId))
+      .innerJoin(deviceFunctions, eq(deviceFunctions.id, devices.functionId))
+      .leftJoin(user, eq(user.id, maintenancePlans.defaultTechnicianId));
+    expect(rows).toHaveLength(DEMO_PLANS.length);
+    expect(rows.filter((r) => r.active)).toHaveLength(18);
+    expect(rows.filter((r) => !r.active).map((r) => r.device)).toEqual(["srv-old-01"]);
+    expect(rows.map((r) => r.device)).not.toContain("srv-lms-02");
+
+    const byTitle = new Map(rows.map((r) => [r.title, r]));
+    expect(byTitle.get("Cek baterai ups-01")).toMatchObject({
+      intervalValue: 3,
+      intervalUnit: "month",
+      nextDue: addDays(today, 2),
+    });
+    expect(byTitle.get("Bersihkan filter crac-01")).toMatchObject({
+      intervalValue: 1,
+      nextDue: addDays(today, 3),
+      technician: null,
+    });
+    expect(byTitle.get("Update firmware sw-tor-01")).toMatchObject({
+      intervalValue: 6,
+      nextDue: addDays(today, 5),
+    });
+    expect(byTitle.get("Cek fisik server srv-db-01")?.nextDue).toBe(addDays(today, -3));
+    for (const row of rows) {
+      if (!row.technician) continue;
+      const tech = { ...row.technician, active: !row.technician.banned };
+      expect(canAssignTechnician(tech, row.category), row.title).toBe(true);
+    }
+
+    const items = await db
+      .select({ planId: maintenancePlanItems.planId, text: maintenancePlanItems.text })
+      .from(maintenancePlanItems)
+      .orderBy(asc(maintenancePlanItems.position));
+    for (const row of rows) {
+      expect(items.filter((i) => i.planId === row.id).length, row.title).toBeGreaterThan(0);
+    }
+    expect(
+      items.filter((i) => i.planId === byTitle.get("Cek baterai ups-01")?.id).map((i) => i.text),
+    ).toEqual(DEMO_PLANS[0].items);
   });
 
   it("seed menolak password pendek", async () => {

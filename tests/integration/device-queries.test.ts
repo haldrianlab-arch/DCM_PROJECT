@@ -190,7 +190,7 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
         positionU: 40,
         location: "RK-A01 · U40",
         inProgressWos: [],
-        impact: { cables: 3, activePlans: 0, plans: 0, scheduledWos: [], workOrders: 0 },
+        impact: { cables: 3, activePlans: 1, plans: 1, scheduledWos: [], workOrders: 0 },
       });
       expect(detail?.ports.map((p) => p.name)).toEqual(["eth0", "eth1", "PSU1", "PSU2"]);
       expect(detail?.rackResidents).toHaveLength(8);
