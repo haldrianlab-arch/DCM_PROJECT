@@ -181,7 +181,7 @@ Video E2E skenario baru (`us-mp-01-...`, desktop dan HP) ada di [`docs/testing/e
 
 ## 9. Cara mencoba sendiri
 
-1. Buka preview, login sebagai Andi (Admin).
+1. Buka aplikasi yang sudah berisi data demo PR 9 (lokal setelah `pnpm db:seed`, atau produksi setelah di-seed ulang), login sebagai Andi (Admin). Database preview disalin dari produksi sebelum seed ulang, jadi di preview daftar plan awalnya kosong.
 2. **Maintenance → Maintenance plan**: 19 plan. "Cek fisik server srv-db-01" paling atas karena tenggatnya sudah lewat; plan `srv-old-01` (Nonaktif) paling bawah. Coba cari `tor-03` dan filter Nonaktif.
 3. Buka **Inventaris → Device → srv-lms-02 → tab Maintenance**: masih kosong. Klik **Tambah maintenance plan**: device sudah terisi, panel dampak tampil.
 4. Buka pilihan **Teknisi bawaan**: hanya Rina (device IT). Isi tenggat kemarin lalu Simpan: ditolak. Ganti tenggat, tambah dua item checklist, naikkan item terakhir, lalu Simpan: halaman detail plan terbuka.
