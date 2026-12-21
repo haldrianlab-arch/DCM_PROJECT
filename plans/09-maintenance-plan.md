@@ -53,7 +53,7 @@ Tidak dicakup: pembuatan WO preventif dan notifikasi (US-WO-01, US-NOTIF, PR 11)
 - **B. Diizinkan.** Kelebihan: tanpa aturan tambahan. Kekurangan: WO terlambat langsung muncul di dashboard dan notifikasi Admin.
 
 **P4. Mengaktifkan kembali plan yang tenggatnya sudah lewat.** Contoh: plan `srv-old-01` nonaktif dengan tenggat 1 Mar. Bila diaktifkan apa adanya, cron berikutnya membuat WO yang sudah terlambat berbulan-bulan.
-- **A. Tenggat dimajukan per interval (rekomendasi).** Saat diaktifkan, bila tenggat berikutnya sebelum hari ini, tenggat ditambah interval berulang kali sampai tidak lagi sebelum hari ini (1 Mar + 3 bulan berulang → 1 Jan tahun berikutnya bila hari ini 16 Des), mengikuti irama jadwalnya. Dialog menyebutnya: *"Tenggat berikutnya dimajukan dari 1 Mar 2026 menjadi 1 Jan 2027."* Fungsi murni `resumeDue(nextDue, interval, today)` di `domain/dates.ts`, diuji unit (akhir bulan, kabisat, tepat hari ini). Ditulis sebagai catatan di US-MP-01 AC3 (PRD v0.14). Kelebihan: tidak ada WO terlambat palsu, satu klik. Kekurangan: satu aturan baru di PRD.
+- **A. Tenggat dimajukan per interval (rekomendasi).** Saat diaktifkan, bila tenggat berikutnya sebelum hari ini, tenggat ditambah interval berulang kali sampai tidak lagi sebelum hari ini (1 Mar + 3 bulan berulang → 1 Jun, 1 Sep, 1 Des, lalu 1 Mar tahun berikutnya bila hari ini 16 Des; contoh ini dikoreksi saat menulis dokumen, semula tertulis 1 Jan), mengikuti irama jadwalnya. Dialog menyebutnya: *"Tenggat berikutnya dimajukan dari 1 Mar 2026 menjadi 1 Mar 2027."* Fungsi murni `resumeDue(nextDue, interval, today)` di `domain/dates.ts`, diuji unit (akhir bulan, kabisat, tepat hari ini). Ditulis sebagai catatan di US-MP-01 AC3 (PRD v0.14). Kelebihan: tidak ada WO terlambat palsu, satu klik. Kekurangan: satu aturan baru di PRD.
 - **B. Dibiarkan, dialog memperingatkan** bahwa WO akan langsung dibuat dan terlambat; Admin bisa mengubah tenggat lewat Ubah. Kekurangan: mudah terlewat, WO terlambat palsu.
 - **C. Ditolak** sampai Admin mengubah tenggat lewat Ubah. Kekurangan: dua langkah, dan (bila P3 = A) Admin harus menghitung tanggal sendiri.
 
@@ -104,7 +104,7 @@ Tidak ada. KOM-38 dibangun dari `Input` dan `Button` yang ada (ikon Lucide `Chev
 
 **UI**
 - Halaman `src/app/(app)/maintenance-plans/` (`page.tsx`, `new/page.tsx`, `[id]/page.tsx`, `[id]/edit/page.tsx`, `load.ts`); form `requireRole('admin')`, daftar dan detail `requireUser()`.
-- `src/components/sirama/plan-form.tsx` (HAL-17), `checklist-editor.tsx` (KOM-38), `plan-actions.tsx` (menu HAL-18 dan MOD-06), `plan-status.tsx` (teks + ikon).
+- `src/components/sirama/plan-form.tsx` (HAL-17), `checklist-editor.tsx` (KOM-38), `plan-actions.tsx` (menu HAL-18 dan MOD-06), `plan-status.tsx` (teks + ikon), dan (ditambahkan saat mengerjakan) `device-plans.tsx` (tab Maintenance HAL-10) serta `wo-status-badge.tsx` (lencana status WO di tabel HAL-18, dipakai lagi PR 10).
 - `src/app/(app)/devices/[id]/page.tsx`: tab dan blok Maintenance.
 
 **Seed (bila P1 = A)**
