@@ -53,7 +53,13 @@ import {
   user,
 } from "@/server/db/schema";
 import { getImpactPanel } from "@/server/queries/cables";
-import { planOpenWoNumbers, planWorkOrderCount } from "@/server/queries/plans";
+import {
+  getPlanDetail,
+  planActionData,
+  planOpenWoNumbers,
+  planWorkOrderCount,
+  type PlanActionData,
+} from "@/server/queries/plans";
 import { adminMutation, type RevalidateTarget } from "./mutation";
 import { fail, ok, validationFailure, type ActionResult } from "./result";
 
@@ -360,4 +366,21 @@ export async function getPlanDeviceImpact(input: unknown): Promise<ActionResult<
   const parsed = planDeviceSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
   return ok(await getImpactPanel(getDb(), parsed.data.deviceId));
+}
+
+/**
+ * Data MOD-06 untuk menu baris HAL-16 (tinjauan preview PR 9: menu titik tiga seragam dengan
+ * tabel lain). Server action baca saja, hanya Admin; dibaca saat item menu dipilih agar daftar
+ * tidak menghitung dampak setiap baris. `today` WIB untuk kalimat tenggat yang dimajukan.
+ */
+export async function getPlanActionData(
+  input: unknown,
+): Promise<ActionResult<{ plan: PlanActionData; today: string }>> {
+  const auth = await authorize("admin");
+  if (!auth.ok) return fail(auth.code, auth.message);
+  const parsed = planIdSchema.safeParse(input);
+  if (!parsed.success) return validationFailure(parsed.error);
+  const plan = await getPlanDetail(getDb(), parsed.data.id);
+  if (!plan) return fail("not_found", PLAN_NOT_FOUND_MESSAGE);
+  return ok({ plan: planActionData(plan), today: todayWIB() });
 }

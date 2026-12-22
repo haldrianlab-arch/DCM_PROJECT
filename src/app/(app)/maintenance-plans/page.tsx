@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
+import { PlanRowMenu } from "@/components/sirama/plan-actions";
 import { PlanStatus } from "@/components/sirama/plan-status";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,8 @@ function AddPlanButton() {
  * HAL-16 Daftar maintenance plan (design.md §9, TPL-01; US-MP-01): judul, device, interval,
  * tenggat berikutnya, teknisi bawaan, status (teks dengan ikon). Cari judul atau device; filter
  * status dan device; aktif dulu, lalu tenggat terdekat. Baris membuka HAL-18. Semua peran;
- * Admin: "Tambah maintenance plan".
+ * Admin: "Tambah maintenance plan" dan menu baris Ubah, Nonaktifkan/Aktifkan, Hapus (tinjauan
+ * preview PR 9).
  */
 export default async function PlansPage({ searchParams }: PageProps<"/maintenance-plans">) {
   const user = await requireUser();
@@ -90,6 +92,7 @@ export default async function PlansPage({ searchParams }: PageProps<"/maintenanc
           <>
             <DataTable
               label="Daftar maintenance plan"
+              withMenu={canManage}
               columns={[
                 { key: "title", header: "Judul" },
                 { key: "device", header: "Device" },
@@ -113,6 +116,9 @@ export default async function PlansPage({ searchParams }: PageProps<"/maintenanc
                   row.technicianName ?? "—",
                   <PlanStatus key="status" active={row.active} />,
                 ],
+                menu: canManage ? (
+                  <PlanRowMenu plan={{ id: row.id, title: row.title, active: row.active }} />
+                ) : null,
               }))}
             />
             <TablePagination

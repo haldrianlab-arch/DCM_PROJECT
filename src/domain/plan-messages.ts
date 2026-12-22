@@ -113,3 +113,6 @@ export const PLAN_TOAST = {
   activated: "Maintenance plan diaktifkan",
   deleted: "Maintenance plan dihapus",
 } as const;
+
+/** Judul MOD-06 varian informasi bila data menu baris HAL-16 gagal dibaca (plan terhapus). */
+export const PLAN_LOAD_FAILED_TITLE = "Data tidak dapat dimuat";

@@ -343,3 +343,32 @@ export async function planOpenWoNumbers(db: DbLike, planId: string): Promise<str
     .orderBy(asc(workOrders.number));
   return rows.map((row) => row.number);
 }
+
+/** Data menu aksi plan (MOD-06 nonaktifkan, aktifkan, hapus) di header HAL-18 dan baris HAL-16. */
+export type PlanActionData = {
+  id: string;
+  title: string;
+  active: boolean;
+  nextDue: string;
+  intervalValue: number;
+  intervalUnit: IntervalUnit;
+  device: { name: string; status: DeviceStatus };
+  itemCount: number;
+  workOrderCount: number;
+  openWos: string[];
+};
+
+export function planActionData(plan: PlanDetail): PlanActionData {
+  return {
+    id: plan.id,
+    title: plan.title,
+    active: plan.active,
+    nextDue: plan.nextDue,
+    intervalValue: plan.intervalValue,
+    intervalUnit: plan.intervalUnit,
+    device: { name: plan.device.name, status: plan.device.status },
+    itemCount: plan.items.length,
+    workOrderCount: plan.workOrders.length,
+    openWos: plan.openWos,
+  };
+}

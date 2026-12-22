@@ -26,7 +26,7 @@ import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
 import { getDeviceHistory, type AuditEntryView } from "@/server/queries/audit";
 import { getImpactPanel } from "@/server/queries/cables";
-import type { DeviceDetail } from "@/server/queries/devices";
+import { deviceActionData, type DeviceDetail } from "@/server/queries/devices";
 import { getDevicePlans } from "@/server/queries/plans";
 import { loadDevice } from "../load";
 
@@ -230,30 +230,7 @@ export default async function DeviceDetailPage({
         />
         <PageHeader
           title={device.name}
-          actions={
-            canManage ? (
-              <DeviceActions
-                device={{
-                  id: device.id,
-                  name: device.name,
-                  storedStatus: device.storedStatus,
-                  maintenance: device.status === "maintenance",
-                  leaveImpact: {
-                    location: device.room ? device.location : null,
-                    cables: device.impact.cables,
-                    activePlans: device.impact.activePlans,
-                    scheduledWos: device.impact.scheduledWos,
-                  },
-                  deleteImpact: {
-                    ports: device.ports.length,
-                    cables: device.impact.cables,
-                    plans: device.impact.plans,
-                    workOrders: device.impact.workOrders,
-                  },
-                }}
-              />
-            ) : null
-          }
+          actions={canManage ? <DeviceActions device={deviceActionData(device)} /> : null}
         >
           <div className="flex flex-wrap items-center gap-2" data-testid="device-identity">
             <span className="sr-id text-body text-ink-muted">{device.assetTag}</span>

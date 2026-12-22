@@ -9,6 +9,7 @@ import { WoStatusBadge } from "@/components/sirama/wo-status-badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { DataTable } from "@/components/ui/data-table";
 import { todayWIB } from "@/domain/dates";
+import { planActionData } from "@/server/queries/plans";
 import { formatDate, formatInterval } from "@/lib/format";
 import { requireUser } from "@/server/authz";
 import { loadPlan } from "../load";
@@ -48,23 +49,7 @@ export default async function PlanDetailPage({ params }: PageProps<"/maintenance
         <PageHeader
           title={plan.title}
           actions={
-            canManage ? (
-              <PlanActions
-                today={todayWIB()}
-                plan={{
-                  id: plan.id,
-                  title: plan.title,
-                  active: plan.active,
-                  nextDue: plan.nextDue,
-                  intervalValue: plan.intervalValue,
-                  intervalUnit: plan.intervalUnit,
-                  device: { name: plan.device.name, status: plan.device.status },
-                  itemCount: plan.items.length,
-                  workOrderCount: plan.workOrders.length,
-                  openWos: plan.openWos,
-                }}
-              />
-            ) : null
+            canManage ? <PlanActions today={todayWIB()} plan={planActionData(plan)} /> : null
           }
         >
           <div data-testid="plan-status">
