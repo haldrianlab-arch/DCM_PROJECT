@@ -150,7 +150,8 @@ describe.skipIf(!canRunAuthTests)("server action cable", () => {
     });
 
     it("T8: cable daya yang dipilih dari sisi inlet disimpan dengan port A = outlet", async () => {
-      const input = await cableInput(["sw-tor-01", "PSU1"], ["pdu-a01-a", "outlet10"], {
+      // PSU2 srv-backup-01 sengaja kosong di data demo (PR 9): satu-satunya PSU server yang bebas.
+      const input = await cableInput(["srv-backup-01", "PSU2"], ["pdu-a04-b", "outlet10"], {
         type: "power",
       });
       const { id } = unwrap(await asAdmin(() => createCable(input)));
@@ -158,16 +159,17 @@ describe.skipIf(!canRunAuthTests)("server action cable", () => {
       expect([row.portAId, row.portBId]).toEqual([input.portBId, input.portAId]);
       const [audit] = await auditFor(id);
       expect(audit.after).toMatchObject({
-        endA: "pdu-a01-a · outlet10",
-        endB: "sw-tor-01 · PSU1",
+        endA: "pdu-a04-b · outlet10",
+        endB: "srv-backup-01 · PSU2",
       });
     });
 
     it("US-IMP-02 AC4: cable baru langsung tampil di panel dampak", async () => {
-      const [pdu] = await db.select().from(devices).where(eq(devices.name, "pdu-a01-a"));
+      const [pdu] = await db.select().from(devices).where(eq(devices.name, "pdu-a04-b"));
       const panel = await getImpactPanel(db, pdu.id);
-      const tor = panel.groups[0].rows.find((r) => r.deviceName === "sw-tor-01");
-      expect(tor).toMatchObject({ direction: "downstream", outcome: "down", depth: 1 });
+      const server = panel.groups[0].rows.find((r) => r.deviceName === "srv-backup-01");
+      // PSU1 masih dari pdu-a04-a, jadi kini punya jalur cadangan.
+      expect(server).toMatchObject({ direction: "downstream", outcome: "backup", depth: 1 });
     });
 
     it("AC2: port yang sudah tersambung ditolak, di kolom A maupun B cable lain, dengan label cable-nya", async () => {
@@ -199,10 +201,10 @@ describe.skipIf(!canRunAuthTests)("server action cable", () => {
     });
 
     it("AC4: inlet ke inlet dan outlet ke outlet ditolak", async () => {
-      const inlets = await cableInput(["sw-tor-02", "PSU1"], ["sw-tor-03", "PSU1"], {
+      const inlets = await cableInput(["ups-01", "inlet"], ["crac-01", "inlet"], {
         type: "power",
       });
-      const outlets = await cableInput(["pdu-a03-b", "outlet10"], ["pdu-a04-b", "outlet10"], {
+      const outlets = await cableInput(["pdu-a03-b", "outlet20"], ["pdu-a04-b", "outlet20"], {
         type: "power",
       });
       for (const input of [inlets, outlets]) {
@@ -261,7 +263,7 @@ describe.skipIf(!canRunAuthTests)("server action cable", () => {
     });
 
     it("AC8: tipe harus cocok dengan jenis port", async () => {
-      const powerAsCat6 = await cableInput(["pdu-a03-b", "outlet11"], ["sw-tor-03", "PSU1"]);
+      const powerAsCat6 = await cableInput(["pdu-a03-b", "outlet11"], ["crac-02", "inlet"]);
       expect(await asAdmin(() => createCable(powerAsCat6))).toMatchObject({
         ok: false,
         code: "validation",

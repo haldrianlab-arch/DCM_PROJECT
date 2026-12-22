@@ -303,6 +303,51 @@ test.describe("US-MP-01 maintenance plan (Admin)", () => {
   });
 });
 
+test.describe("HAL-16 menu baris (Admin, tinjauan preview PR 9)", () => {
+  test("AC3, AC4: Nonaktifkan dan Hapus dari menu titik tiga di daftar, tetap di daftar", async ({
+    page,
+  }, info) => {
+    test.setTimeout(120_000);
+    const device = await testDevice(info);
+    const plan = await createTestPlan(planPrefix(info), device.id);
+    await login(page, ANDI);
+    await page.goto(`/maintenance-plans?q=${encodeURIComponent(plan.title)}`);
+    const row = page.getByRole("row", { name: new RegExp(`^${plan.title}`) });
+    await expect(row).toContainText("Aktif");
+    const rowMenu = async (item: string) => {
+      await row.getByRole("button", { name: `Aksi untuk ${plan.title}` }).click();
+      await page.getByRole("menuitem", { name: item }).click();
+    };
+
+    await test.step("AC3: Nonaktifkan dari baris", async () => {
+      await rowMenu("Nonaktifkan");
+      const dialog = page.getByRole("alertdialog", { name: `Nonaktifkan ${plan.title}?` });
+      await expect(dialog).toContainText("Tidak ada WO baru yang dibuat.");
+      await jeda(page);
+      await dialog.getByRole("button", { name: "Nonaktifkan" }).click();
+      await expect(toast(page, "Maintenance plan dinonaktifkan")).toBeVisible({
+        timeout: SAVE_TIMEOUT,
+      });
+      await expect(row).toContainText("Nonaktif");
+      await jeda(page);
+    });
+
+    await test.step("AC4: Hapus dari baris, daftar dimuat ulang", async () => {
+      await rowMenu("Hapus");
+      const dialog = page.getByRole("alertdialog", { name: `Hapus ${plan.title}?` });
+      await expect(dialog).toContainText(
+        "Maintenance plan dan 1 item checklist-nya dihapus permanen.",
+      );
+      await jeda(page);
+      await dialog.getByRole("button", { name: "Hapus" }).click();
+      await expect(toast(page, "Maintenance plan dihapus")).toBeVisible({ timeout: SAVE_TIMEOUT });
+      await expect(page.getByText("Tidak ada maintenance plan yang cocok.")).toBeVisible();
+      await expect(page).toHaveURL(/\/maintenance-plans\?q=/);
+      await jeda(page);
+    });
+  });
+});
+
 test.describe("US-AUTH-03: Viewer dan Teknisi hanya melihat", () => {
   for (const email of [SARI, RINA]) {
     test(`${email}: daftar dan detail tanpa tombol Admin; form → Akses ditolak`, async ({
@@ -313,6 +358,7 @@ test.describe("US-AUTH-03: Viewer dan Teknisi hanya melihat", () => {
       await page.goto("/maintenance-plans?q=baterai");
       await expect(page.getByRole("heading", { level: 1, name: "Maintenance plan" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Tambah maintenance plan" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Aksi untuk/ })).toHaveCount(0);
       await page.getByRole("link", { name: "Cek baterai ups-01" }).click();
       // Batas 30 detik: server dev lokal mengompilasi HAL-18 saat pertama dibuka.
       await expect(page.getByRole("heading", { level: 1, name: "Cek baterai ups-01" })).toBeVisible(

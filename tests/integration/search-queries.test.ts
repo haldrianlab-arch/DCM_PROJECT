@@ -9,7 +9,7 @@ import { withRollback } from "./db-helpers";
 import { canRunAuthTests, SEED_PASSWORD, sessionHeaders } from "./helpers";
 
 /**
- * Pencarian device (US-SRCH-01 AC1; keputusan PR 8 P3) terhadap data demo (34 device): cocok
+ * Pencarian device (US-SRCH-01 AC1; keputusan PR 8 P3) terhadap data demo (35 device): cocok
  * sebagian pada nama, asset tag, dan serial; lokasi singkat dan status efektif; urutan dan batas
  * hasil; action KOM-31 wajib login.
  */

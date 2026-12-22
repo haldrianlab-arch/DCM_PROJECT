@@ -14,7 +14,7 @@ import { jeda } from "./pace";
 /**
  * E2E cable dan panel dampak (HAL-10 tab Port & cable, HAL-11, HAL-12, KOM-36, KOM-40, MOD-06;
  * US-CAB-01, US-CAB-02, US-IMP-01 s.d. US-IMP-05). Tes yang mengubah data memakai rack dan
- * device uji sendiri (nama memuat nama proyek dan nomor worker); 46 cable demo hanya dibaca.
+ * device uji sendiri (nama memuat nama proyek dan nomor worker); 61 cable demo hanya dibaca.
  * `jeda()` memperlambat langkah penting saat `pnpm test:evidence`.
  */
 test.skip(!PASSWORD, "SEED_PASSWORD kosong: jalankan pnpm db:seed dan isi .env.local.");
@@ -210,30 +210,38 @@ test.describe("US-CAB-02 mengubah dan melepas cable (Admin)", () => {
 });
 
 test.describe("KOM-36 panel dampak data demo (dibaca saja)", () => {
-  test("US-IMP-03, US-IMP-04: ups-01 → PDU dan server ikut mati, server RK-A03/A04 menyala lewat jalur cadangan", async ({
+  test("US-IMP-03, US-IMP-04: ups-01 (jalur A) → 4 PDU-A ikut mati, device di belakangnya menyala lewat PDU-B kecuali srv-backup-01", async ({
     page,
   }) => {
     test.setTimeout(90_000);
     await login(page, ANDI);
     await page.goto(`/devices/${await demoDeviceId("ups-01")}?tab=ports`);
     const panel = visible(page.getByTestId("impact-panel"));
-    await expect(panel).toContainText("18 device terhubung ke ups-01");
-    await expect(panel).toContainText("Daya (18)");
-    await expect(panel).toContainText("Bila ups-01 dimatikan:");
+    await expect(panel).toContainText(
+      "23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain",
+    );
+    await expect(panel).toContainText("Daya (23)");
+    await expect(panel).toContainText(
+      "Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan.",
+    );
     const row = (name: string) => panel.locator(`[data-device="${name}"]`);
     await expect(row("pdu-a01-a")).toContainText("Ikut mati, tanpa jalur cadangan");
     await expect(row("srv-db-01")).toContainText("lewat pdu-a01-a");
-    await expect(row("srv-db-01")).toContainText("Ikut mati, tanpa jalur cadangan");
-    await expect(row("srv-lms-01")).toContainText("lewat pdu-a04-a");
-    await expect(row("srv-lms-01")).toContainText("Tetap menyala lewat jalur cadangan");
-    await expect(panel.locator('[data-outcome="down"]')).toHaveCount(12);
-    await expect(panel.locator('[data-outcome="backup"]')).toHaveCount(6);
+    await expect(row("srv-db-01")).toContainText("Tetap menyala lewat jalur cadangan");
+    await expect(row("srv-backup-01")).toContainText("lewat pdu-a04-a");
+    await expect(row("srv-backup-01")).toContainText("Ikut mati, tanpa jalur cadangan");
+    await expect(panel.locator('[data-outcome="down"]')).toHaveCount(5);
+    await expect(panel.locator('[data-outcome="backup"]')).toHaveCount(18);
     await jeda(page, 2000);
 
     await test.step("US-IMP-05: core-sw-01 → 4 switch ToR dan 12 server ikut terputus", async () => {
       await page.goto(`/devices/${await demoDeviceId("core-sw-01")}?tab=ports`);
       const core = visible(page.getByTestId("impact-panel"));
-      await expect(core).toContainText("16 device terhubung ke core-sw-01");
+      // Ditambah dua PDU RK-A01 di hulu kelompok Daya (tanpa label).
+      await expect(core).toContainText(
+        "18 device terhubung ke core-sw-01: 6 langsung, 12 lewat device lain",
+      );
+      await expect(core).toContainText("Bila core-sw-01 dimatikan: 16 ikut terputus.");
       await expect(core.locator('[data-outcome="down"]')).toHaveCount(16);
       await expect(core.locator('[data-device="srv-web-01"]')).toContainText("lewat sw-tor-01");
       await jeda(page, 2000);

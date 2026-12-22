@@ -13,7 +13,7 @@ import { jeda } from "./pace";
 /**
  * E2E device (HAL-08, HAL-09, HAL-10, KOM-32, KOM-33, MOD-06; US-DEV-01 s.d. US-DEV-05, US-RAK-03 AC2).
  * Setiap tes memakai rack uji sendiri; nama data uji memuat nama proyek dan nomor worker
- * Playwright, dan setiap worker hanya membersihkan datanya sendiri. Device seed (34 device)
+ * Playwright, dan setiap worker hanya membersihkan datanya sendiri. Device seed (35 device)
  * hanya dibaca. `jeda()` memperlambat langkah penting saat `pnpm test:evidence`.
  */
 test.skip(!PASSWORD, "SEED_PASSWORD kosong: jalankan pnpm db:seed dan isi .env.local.");
@@ -356,6 +356,49 @@ test.describe("US-DEV-05 hapus device (Admin)", () => {
   });
 });
 
+test.describe("HAL-08 menu baris (Admin, tinjauan preview PR 9)", () => {
+  test("Pensiunkan dan Hapus dari menu titik tiga di daftar; dialog sama dengan detail, tetap di daftar", async ({
+    page,
+  }, info) => {
+    test.setTimeout(120_000);
+    const prefix = devicePrefix(info);
+    const rack = await createTestRack(prefix);
+    const device = await createTestDevice(prefix, { roomId: rack.roomId }, { label: "baris" });
+    await login(page, ANDI);
+    await page.goto(`/devices?q=${device.name}`);
+    const row = page.getByRole("row", { name: new RegExp(`^${device.name}`) });
+    await expect(row).toContainText("Aktif");
+    const rowMenu = async (item: string) => {
+      await row.getByRole("button", { name: `Aksi untuk ${device.name}` }).click();
+      await page.getByRole("menuitem", { name: item }).click();
+    };
+
+    await test.step("US-DEV-03 AC3: Pensiunkan dari baris", async () => {
+      await rowMenu("Pensiunkan");
+      const dialog = page.getByRole("alertdialog", { name: `Pensiunkan ${device.name}?` });
+      await expect(dialog).toBeVisible();
+      await jeda(page);
+      await dialog.getByRole("button", { name: "Pensiunkan" }).click();
+      await expect(toast(page, "Device dipensiunkan")).toBeVisible({ timeout: SAVE_TIMEOUT });
+      await expect(row).toContainText("Pensiun");
+      await expect(page).toHaveURL(/\/devices\?q=/);
+      await jeda(page);
+    });
+
+    await test.step("US-DEV-05 AC1: Hapus dari baris, daftar dimuat ulang", async () => {
+      await rowMenu("Hapus");
+      const dialog = page.getByRole("alertdialog", { name: `Hapus ${device.name}?` });
+      await expect(dialog).toContainText("Device dan 4 port dihapus permanen.");
+      await jeda(page);
+      await dialog.getByRole("button", { name: "Hapus" }).click();
+      await expect(toast(page, "Device dihapus")).toBeVisible({ timeout: SAVE_TIMEOUT });
+      await expect(page.getByText("Tidak ada device yang cocok.")).toBeVisible();
+      await expect(page).toHaveURL(/\/devices\?q=/);
+      await jeda(page);
+    });
+  });
+});
+
 test.describe("HAL-08 daftar device dan hak akses", () => {
   test("US-DEV-04 AC2: cari dan filter lewat URL; penanda garansi; Viewer tanpa tombol Admin", async ({
     page,
@@ -365,6 +408,7 @@ test.describe("HAL-08 daftar device dan hak akses", () => {
     await page.goto("/devices");
     await expect(page.getByRole("heading", { level: 1, name: "Device" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tambah device" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Aksi untuk/ })).toHaveCount(0);
 
     await test.step("Cari srv-db-01: lokasi singkat dan Garansi habis", async () => {
       // Diulang bila ketikan jatuh sebelum halaman selesai hidrasi (server dev sibuk).
@@ -396,7 +440,7 @@ test.describe("HAL-08 daftar device dan hak akses", () => {
       await page.getByRole("button", { name: "Rack", exact: true }).click();
       await page.getByRole("menuitemradio", { name: "Tanpa rack" }).click();
       await expect(page).toHaveURL(/rack=none/);
-      for (const name of ["ups-01", "crac-01", "crac-02"]) {
+      for (const name of ["ups-01", "ups-02", "crac-01", "crac-02"]) {
         await expect(page.getByRole("row", { name: new RegExp(`^${name}`) })).toContainText(
           "Ruang Server Gedung A · tanpa rack",
         );

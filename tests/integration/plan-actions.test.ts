@@ -33,8 +33,15 @@ let currentHeaders = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => currentHeaders }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { activatePlan, createPlan, deactivatePlan, deletePlan, getPlanDeviceImpact, updatePlan } =
-  await import("@/server/actions/plans");
+const {
+  activatePlan,
+  createPlan,
+  deactivatePlan,
+  deletePlan,
+  getPlanActionData,
+  getPlanDeviceImpact,
+  updatePlan,
+} = await import("@/server/actions/plans");
 
 const db = getDb();
 const as = {} as Record<"admin" | "technician" | "viewer", Headers>;
@@ -480,6 +487,7 @@ describe.skipIf(!canRunAuthTests)("server action maintenance plan", () => {
           await activatePlan({ id: plan.id }),
           await deletePlan({ id: plan.id }),
           await getPlanDeviceImpact({ deviceId: plan.deviceId }),
+          await getPlanActionData({ id: plan.id }),
         ];
         for (const result of results)
           expect(result).toMatchObject({ ok: false, code: "forbidden" });
@@ -507,12 +515,35 @@ describe.skipIf(!canRunAuthTests)("server action maintenance plan", () => {
     });
   });
 
-  it("US-IMP-02 AC3: panel dampak HAL-17 untuk device terpilih (ups-01 menyuplai 6 PDU)", async () => {
+  it("menu baris HAL-16: data MOD-06 sama dengan header HAL-18 (jumlah item, riwayat WO, WO terbuka, hari ini WIB)", async () => {
+    const id = await newPlan(await deviceId("srv-lms-01"), {
+      items: [{ text: "A" }, { text: "B" }],
+    });
+    const wo = await newWo(id);
+    const data = unwrap(await asAdmin(() => getPlanActionData({ id })));
+    expect(data).toEqual({
+      today: todayWIB(),
+      plan: expect.objectContaining({
+        id,
+        active: true,
+        device: { name: "srv-lms-01", status: "active" },
+        itemCount: 2,
+        workOrderCount: 1,
+        openWos: [wo.number],
+      }),
+    });
+    expect(await asAdmin(() => getPlanActionData({ id: anyId }))).toMatchObject({
+      ok: false,
+      code: "not_found",
+    });
+  });
+
+  it("US-IMP-02 AC3: panel dampak HAL-17 untuk device terpilih (ups-01 menyuplai 4 PDU-A)", async () => {
     const result = await asAdmin(async () =>
       getPlanDeviceImpact({ deviceId: await deviceId("ups-01") }),
     );
     const panel = unwrap(result);
-    expect(panel.total).toBeGreaterThan(6);
+    expect([panel.total, panel.direct]).toEqual([23, 4]);
     expect(panel.groups.map((g) => g.group)).toEqual(["power"]);
   });
 });

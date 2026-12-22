@@ -139,7 +139,7 @@ describe.skipIf(!canRunAuthTests)("query maintenance plan", () => {
     it("BR-16: hanya device Aktif/Maintenance; 3 device Stok/Pensiun disembunyikan", async () => {
       const options = await getPlanFormOptions(db);
       const names = options.devices.map((d) => d.name);
-      expect(names).toHaveLength(31);
+      expect(names).toHaveLength(32);
       expect(names).not.toContain("srv-app-03");
       expect(names).not.toContain("srv-old-01");
       expect(options.hiddenDevices).toBe(3);
