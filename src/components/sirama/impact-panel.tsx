@@ -101,13 +101,13 @@ export function ImpactPanel({ deviceName, panel }: { deviceName: string; panel: 
   }
   return (
     <section
-      aria-label={impactPanelTitle(panel.total, deviceName)}
+      aria-label={impactPanelTitle(panel.total, deviceName, panel.direct)}
       className="flex flex-col gap-4 rounded-card border border-status-amber-line bg-status-amber-soft px-4 py-3"
       data-testid="impact-panel"
     >
       <h3 className="flex items-center gap-2 text-body-strong text-ink">
         <TriangleAlert className="size-icon-inline shrink-0 text-status-amber" aria-hidden />
-        <span className="sr-id">{impactPanelTitle(panel.total, deviceName)}</span>
+        <span className="sr-id">{impactPanelTitle(panel.total, deviceName, panel.direct)}</span>
       </h3>
       {panel.groups.map((group) => (
         <div
@@ -119,7 +119,9 @@ export function ImpactPanel({ deviceName, panel }: { deviceName: string; panel: 
             {IMPACT_GROUP_LABEL[group.group]} ({group.deviceCount.toLocaleString("id-ID")})
           </p>
           {group.rows.some((row) => row.outcome) ? (
-            <p className="sr-id text-small text-ink-muted">{impactCaption(deviceName)}</p>
+            <p className="sr-id text-small text-ink-muted">
+              {impactCaption(deviceName, group.group, group.outcomes)}
+            </p>
           ) : null}
           <ul className="flex flex-col divide-y divide-status-amber-line">
             {group.rows.map((row) => (

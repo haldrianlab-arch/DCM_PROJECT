@@ -157,11 +157,19 @@ export type PanelRow = {
   outcome: ImpactOutcome | null;
 };
 
-export type PanelGroup = { group: ImpactGroup; deviceCount: number; rows: PanelRow[] };
+export type PanelGroup = {
+  group: ImpactGroup;
+  deviceCount: number;
+  /** Jumlah device hilir per label (ringkasan di bawah judul kelompok). */
+  outcomes: Record<ImpactOutcome, number>;
+  rows: PanelRow[];
+};
 
 export type ImpactPanelData = {
   /** Jumlah device unik di kedua kelompok, termasuk yang terdampak tidak langsung. */
   total: number;
+  /** Jumlah device unik yang tersambung cable langsung ke device yang dibahas. */
+  direct: number;
   /** Data lalu Daya; kelompok kosong tidak ada. */
   groups: PanelGroup[];
 };
@@ -269,11 +277,22 @@ export function impactPanel(
   );
   const groups: PanelGroup[] = [];
   const all = new Set<string>();
+  const direct = new Set<string>();
   for (const group of ["data", "power"] as const) {
     const rows = groupRows(root, group, sorted, name);
     if (rows.length === 0) continue;
-    for (const row of rows) all.add(row.deviceId);
-    groups.push({ group, deviceCount: new Set(rows.map((r) => r.deviceId)).size, rows });
+    const outcomes: Record<ImpactOutcome, number> = { down: 0, backup: 0 };
+    for (const row of rows) {
+      all.add(row.deviceId);
+      if (row.depth === 1) direct.add(row.deviceId);
+      if (row.outcome) outcomes[row.outcome] += 1;
+    }
+    groups.push({
+      group,
+      deviceCount: new Set(rows.map((r) => r.deviceId)).size,
+      outcomes,
+      rows,
+    });
   }
-  return { total: all.size, groups };
+  return { total: all.size, direct: direct.size, groups };
 }
