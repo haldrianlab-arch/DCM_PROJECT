@@ -37,7 +37,7 @@ Proyek ini dikembangkan dengan **AI-Native SDLC** (Anthropic, 2026) bersama Clau
 | Tahap | Artefak | Status |
 |---|---|---|
 | Plan | [`intent/asset-maintenance.md`](intent/asset-maintenance.md) | ✅ Selesai |
-| Design | [`specs/PRD.md`](specs/PRD.md) v0.13, [`specs/design.md`](specs/design.md) v0.13, [design system](specs/design-system/), [`specs/tech.md`](specs/tech.md) v0.10 (lihat [indeks](specs/README.md)) | ✅ Selesai (tech.md diperbarui selama Build) |
+| Design | [`specs/PRD.md`](specs/PRD.md) v0.15, [`specs/design.md`](specs/design.md) v0.15, [design system](specs/design-system/), [`specs/tech.md`](specs/tech.md) v0.12 (lihat [indeks](specs/README.md)) | ✅ Selesai (tech.md diperbarui selama Build) |
 | Build | [`CLAUDE.md`](CLAUDE.md), [`plans/`](plans/), source code, [`docs/penjelasan/`](docs/penjelasan/) | ⏳ Berjalan: PR 1, PR 2 (auth), PR 3 (skema + seed), PR 4 (lokasi dan rack), PR 5 (katalog), PR 6 (device), PR 7 (cable dan impact analysis), dan PR 8 (user, pencarian, audit log) selesai, berikutnya PR 9 (maintenance plan) |
 | Test | Test suite + [bukti testing](docs/testing/README.md) (tabel blackbox + video), berjalan di setiap PR | ⏳ Berjalan bersama Build |
 | Deploy | Vercel | — |

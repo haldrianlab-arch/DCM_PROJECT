@@ -130,15 +130,39 @@ export function cableEndText(deviceName: string, portName: string): string {
 
 export const NO_CONNECTIONS_MESSAGE = "Tidak ada device terhubung.";
 
-export function impactPanelTitle(total: number, deviceName: string): string {
-  return `${total.toLocaleString("id-ID")} device terhubung ke ${deviceName}`;
+const formatCount = (n: number) => n.toLocaleString("id-ID");
+
+/**
+ * Judul KOM-36. Bila ada device tidak langsung, judul menyebut berapa yang tersambung langsung
+ * (tinjauan preview PR 9: "18 device terhubung ke ups-01" terbaca seolah 18 cable ke ups-01).
+ */
+export function impactPanelTitle(total: number, deviceName: string, direct = total): string {
+  const head = `${formatCount(total)} device terhubung ke ${deviceName}`;
+  if (direct >= total) return head;
+  return `${head}: ${formatCount(direct)} langsung, ${formatCount(total - direct)} lewat device lain`;
 }
 
 export const IMPACT_GROUP_LABEL: Record<ImpactGroup, string> = { data: "Data", power: "Daya" };
 
-/** Keterangan di bawah judul kelompok (US-IMP-03): label menggambarkan akibat, bukan kondisi. */
-export function impactCaption(deviceName: string): string {
-  return `Bila ${deviceName} dimatikan:`;
+/** Bentuk pendek label hasil untuk ringkasan kelompok. */
+const IMPACT_OUTCOME_SHORT: Record<ImpactGroup, Record<ImpactOutcome, string>> = {
+  power: { down: "ikut mati", backup: "tetap menyala lewat jalur cadangan" },
+  data: { down: "ikut terputus", backup: "tetap terhubung lewat jalur cadangan" },
+};
+
+/**
+ * Keterangan di bawah judul kelompok (US-IMP-03): label menggambarkan akibat, bukan kondisi,
+ * diikuti ringkasan jumlah per label (tinjauan preview PR 9) agar pembaca tidak menghitung baris.
+ */
+export function impactCaption(
+  deviceName: string,
+  group: ImpactGroup,
+  outcomes: Record<ImpactOutcome, number>,
+): string {
+  const parts = (["down", "backup"] as const)
+    .filter((outcome) => outcomes[outcome] > 0)
+    .map((outcome) => `${formatCount(outcomes[outcome])} ${IMPACT_OUTCOME_SHORT[group][outcome]}`);
+  return `Bila ${deviceName} dimatikan: ${joinList(parts)}.`;
 }
 
 /** Label di ujung baris device hilir (US-IMP-03, US-IMP-05 AC2). */

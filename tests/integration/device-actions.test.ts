@@ -33,7 +33,7 @@ let currentHeaders = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => currentHeaders }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const { changeDeviceStatus, createDevice, deleteDevice, updateDevice } =
+const { changeDeviceStatus, createDevice, deleteDevice, getDeviceActionData, updateDevice } =
   await import("@/server/actions/devices");
 
 const db = getDb();
@@ -201,6 +201,7 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
         updateDevice({ ...deviceInput({ functionId: anyId, roomId: anyId }), id: anyId }),
       changeDeviceStatus: () => changeDeviceStatus({ id: anyId, status: "retired" }),
       deleteDevice: () => deleteDevice({ id: anyId }),
+      getDeviceActionData: () => getDeviceActionData({ id: anyId }),
     };
 
     for (const role of ["technician", "viewer"] as const) {
@@ -720,6 +721,28 @@ describe.skipIf(!canRunAuthTests)("server action device", () => {
       expect(audit[1].before).toMatchObject({ ports: ["eth0", "eth1", "PSU1", "PSU2"] });
       expect((await auditFor(cable.id)).map((a) => a.action)).toEqual(["delete"]);
       expect((await auditFor(plan.id)).map((a) => a.action)).toEqual(["delete"]);
+    });
+
+    it("menu baris HAL-08: data MOD-06 sama dengan header HAL-10 (port, cable, plan, WO)", async () => {
+      const id = await newDevice();
+      const peer = await newDevice();
+      await connect(id, peer);
+      await newPlan(id);
+      const wo = await newWo(id);
+      const data = await asAdmin(() => getDeviceActionData({ id }));
+      expect(data).toMatchObject({
+        ok: true,
+        data: {
+          id,
+          storedStatus: "active",
+          maintenance: false,
+          leaveImpact: { cables: 1, activePlans: 1, scheduledWos: [wo.number] },
+          deleteImpact: { ports: 4, cables: 1, plans: 1, workOrders: 1 },
+        },
+      });
+      expect(
+        await asAdmin(() => getDeviceActionData({ id: "6f1c2b8e-4a5d-4c3b-9e7f-1a2b3c4d5e6f" })),
+      ).toMatchObject({ ok: false, code: "not_found" });
     });
 
     it("AC2: punya riwayat WO (Selesai atau Dibatalkan) → ditolak dengan saran Pensiun", async () => {

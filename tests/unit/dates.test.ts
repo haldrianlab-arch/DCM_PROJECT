@@ -4,6 +4,7 @@ import {
   addDays,
   addInterval,
   isIsoDate,
+  resumeDue,
   todayWIB,
   warrantyState,
   wibDayRange,
@@ -88,5 +89,32 @@ describe("rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9)", () =>
   it("Sampai di akhir tahun melewati pergantian tahun; kosong = tanpa batas", () => {
     expect(wibDayRange(null, "2026-12-31").end?.toISOString()).toBe("2026-12-31T17:00:00.000Z");
     expect(wibDayRange(null, null)).toEqual({ start: null, end: null });
+  });
+});
+
+describe("tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4)", () => {
+  it("tenggat yang belum lewat atau tepat hari ini tidak dimajukan", () => {
+    expect(resumeDue("2026-12-21", 3, "month", "2026-12-21")).toBe("2026-12-21");
+    expect(resumeDue("2027-01-10", 3, "month", "2026-12-21")).toBe("2027-01-10");
+  });
+
+  it("lewat satu hari dimajukan satu interval (hari, minggu, bulan)", () => {
+    expect(resumeDue("2026-12-20", 10, "day", "2026-12-21")).toBe("2026-12-30");
+    expect(resumeDue("2026-12-20", 2, "week", "2026-12-21")).toBe("2027-01-03");
+    expect(resumeDue("2026-12-20", 1, "month", "2026-12-21")).toBe("2027-01-20");
+  });
+
+  it("dimajukan berkali-kali sampai tidak sebelum hari ini; boleh jatuh tepat hari ini", () => {
+    expect(resumeDue("2026-03-01", 3, "month", "2026-12-16")).toBe("2027-03-01");
+    expect(resumeDue("2026-03-01", 3, "month", "2026-12-01")).toBe("2026-12-01");
+  });
+
+  it("kelipatan dari tenggat lama: tanggal 31 tidak bergeser, termasuk tahun kabisat", () => {
+    expect(resumeDue("2027-01-31", 1, "month", "2027-03-15")).toBe("2027-03-31");
+    expect(resumeDue("2028-01-31", 1, "month", "2028-02-10")).toBe("2028-02-29");
+  });
+
+  it("lewat bertahun-tahun dengan interval harian tetap selesai", () => {
+    expect(resumeDue("2020-01-01", 1, "day", "2026-12-21")).toBe("2026-12-21");
   });
 });

@@ -9,8 +9,9 @@
 import { and, asc, count, eq, gte, ilike, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
 
 import { addDays, warrantyState, WARRANTY_SOON_DAYS, type WarrantyState } from "@/domain/dates";
+import type { LeaveServiceImpact } from "@/domain/device-messages";
 import { effectiveStatus } from "@/domain/device-status";
-import type { EffectiveDeviceStatus, PortKind, RackFace } from "@/domain/enums";
+import type { DeviceStatus, EffectiveDeviceStatus, PortKind, RackFace } from "@/domain/enums";
 import { formatShortLocation } from "@/lib/format";
 import { clampPage, likePattern, PAGE_SIZE, type ListParams } from "@/lib/list-params";
 import {
@@ -477,6 +478,39 @@ export async function getDeviceDetail(db: DbLike, id: string): Promise<DeviceDet
       plans: planRows.length,
       scheduledWos: scheduled.map((wo) => wo.number),
       workOrders: woCount[0]?.n ?? 0,
+    },
+  };
+}
+
+/** Data menu aksi device (MOD-06 pindah status dan hapus) di header HAL-10 dan baris HAL-08. */
+export type DeviceActionData = {
+  id: string;
+  name: string;
+  storedStatus: DeviceStatus;
+  /** Device Maintenance: aksi pindah status nonaktif (US-DEV-03 AC5). */
+  maintenance: boolean;
+  leaveImpact: LeaveServiceImpact;
+  deleteImpact: { ports: number; cables: number; plans: number; workOrders: number };
+};
+
+/** Angka MOD-06 dari detail device (US-DEV-03 AC3, US-DEV-05). */
+export function deviceActionData(device: DeviceDetail): DeviceActionData {
+  return {
+    id: device.id,
+    name: device.name,
+    storedStatus: device.storedStatus,
+    maintenance: device.status === "maintenance",
+    leaveImpact: {
+      location: device.room ? device.location : null,
+      cables: device.impact.cables,
+      activePlans: device.impact.activePlans,
+      scheduledWos: device.impact.scheduledWos,
+    },
+    deleteImpact: {
+      ports: device.ports.length,
+      cables: device.impact.cables,
+      plans: device.impact.plans,
+      workOrders: device.impact.workOrders,
     },
   };
 }

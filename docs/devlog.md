@@ -6,7 +6,48 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 8 di-merge ke `main` (PR 8 user, pencarian, dan audit log, PR #17, 16 Des 2026). Produksi https://dcmproject.vercel.app berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); PR 8 tidak menambah data demo dan tanpa migrasi, jadi produksi tidak perlu di-seed ulang. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), dan Audit log berjalan. Branch Neon `preview/feat/08-user-pencarian-audit` perlu dihapus tim. Berikutnya: PR 9 (maintenance plan) di sesi baru
+**Status saat ini:** Tahap Build. PR 1 sampai PR 8 di-merge ke `main` (PR 8 user, pencarian, dan audit log, PR #17, 16 Des 2026). Produksi https://dcmproject.vercel.app berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); PR 8 tidak menambah data demo dan tanpa migrasi, jadi produksi tidak perlu di-seed ulang. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), dan Audit log berjalan. Branch Neon `preview/feat/08-user-pencarian-audit` perlu dihapus tim. PR 9 (maintenance plan) sedang dikerjakan di branch `feat/09-maintenance-plan` (sesi 21)
+
+---
+
+## Sesi 21: PR 9 Maintenance plan (Tahap Build, PR dibuka, tinjauan preview)
+
+**Dikerjakan**
+- PR #18 sudah di-merge dan `main` ditarik; branch `feat/09-maintenance-plan` dibuat dari `main`.
+- Rencana `plans/09-maintenance-plan.md` disetujui di plan mode (lima pertanyaan dengan pilihan ganda, dijelaskan ulang dengan contoh atas permintaan tim; semuanya memilih rekomendasi).
+- Domain: skema `domain/schemas/plans.ts`, `plan-rules.ts` (BR-12, BR-14, BR-16, P2-P4), `plan-messages.ts`, `resumeDue` di `dates.ts`, `formatInterval` di `lib/format.ts`, checklist dan status plan di `audit-diff.ts`.
+- Server: `server/actions/plans.ts` (buat, ubah, nonaktifkan, aktifkan, hapus; action baca panel dampak), `server/queries/plans.ts`.
+- UI: HAL-16, HAL-17 (panel dampak, teknisi tersaring, KOM-38), HAL-18 (menu aksi, MOD-06, tabel WO), tab dan blok Maintenance di HAL-10.
+- Seed 19 maintenance plan (`db/seed/plans.ts`).
+- Tes: 49 unit, 40 integrasi, 6 skenario E2E (12 run). Tanpa migrasi, tanpa paket baru.
+- Dokumen: PRD v0.14, design.md v0.14, tech.md v0.11, wireframe 03 dan 05, `docs/penjelasan/pr-09-maintenance-plan.md`, `DOKUMEN.md`. PR dibuka tanpa `docs/testing/`.
+
+**Keputusan**
+- P1: seed 19 plan sekarang; `srv-lms-02` tanpa plan untuk demo, `crac-01` tanpa teknisi bawaan (PRD Lampiran A, keputusan 48).
+- P2: device plan tidak dapat diganti; tenggat terkunci selama ada WO terbuka (BR-09 akan menimpanya).
+- P3: tenggat baru atau yang diubah tidak boleh sebelum hari ini WIB; tenggat lama yang tidak diubah tetap boleh disimpan.
+- P4: aktifkan kembali memajukan tenggat yang sudah lewat per interval (dari tanggal asal) sampai tidak sebelum hari ini; plan device Stok/Pensiun tidak dapat diaktifkan (keputusan 49).
+- P5: status plan sebagai teks dengan ikon, teks dialog, pesan, keterangan pilihan tersembunyi (design.md v0.14).
+
+**Temuan saat build**
+- Kolom tenggat yang dinonaktifkan tidak terkirim oleh react-hook-form, sehingga tenggat terkunci ditampilkan sebagai teks.
+- Tes integrasi `device-queries` diperbarui: ups-01 kini punya 1 maintenance plan aktif.
+- Contoh di rencana P4 salah hitung (1 Mar + kelipatan 3 bulan tidak jatuh di 1 Jan); dikoreksi menjadi 1 Mar tahun berikutnya di rencana, design.md, dan tes kalimat.
+- Saat `devices.spec.ts`, `cables.spec.ts`, dan `audit-log.spec.ts` dijalankan bersama di lokal, dua tes lama (device 0U di desktop, sambung cable di HP) sekali melewati batas 5 detik; diulang 8 dari 8 lulus. Bukan akibat PR 9, dipantau di CI.
+
+**Tinjauan preview (22 Des 2026)**
+- Tim bingung membaca panel dampak ups-01. Hitungannya benar, tetapi data demo kelistrikan tidak realistis: ups-01 menyuplai PDU-A dan PDU-B sekaligus di RK-A01/RK-A02, PDU-B RK-A03/RK-A04 tanpa sumber, hanya server yang punya cable daya. Dijelaskan dengan diagram (halaman artifact Claude) mulai dari konsep PLN → panel → UPS → PDU → PSU jalur A dan B.
+- Keputusan 50 (PRD v0.15): `ups-02` baru (DCM-0035, paling akhir agar asset tag lain tetap); ups-01 → 4 PDU-A, ups-02 → 4 PDU-B; switch ToR, core switch, firewall, storage ikut dicolok ke kedua PDU; PSU2 `srv-backup-01` sengaja kosong. 35 device, 664 port, 61 cable.
+- Panel dampak (design.md v0.15 KOM-36): judul *"23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain"*, keterangan kelompok *"Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan."* Kata "terhubung" dipertahankan karena untuk server panel juga berisi device di hulu yang tidak terdampak.
+- Menu titik tiga di HAL-08 dan HAL-16 agar seragam; isi sama dengan header detail. Angka MOD-06 dibaca saat item dipilih (`getDeviceActionData`, `getPlanActionData`, Admin). `ClickableRow` mengabaikan klik dari dialog (portal).
+- Diagram topologi otomatis di aplikasi ditanyakan tim: tetap fitur Could ("visual graf topologi"), ditunda sampai Must selesai.
+- Ditemukan saat E2E: hydration mismatch di editor checklist (id input dari `field.id` acak); diganti `useId`.
+- Tes PR 9 setelah tinjauan: 55 unit, 49 integrasi, 9 skenario E2E (18 run). Tes lama yang bergantung pada label cable dan jumlah device disesuaikan (cable-actions memakai port yang masih kosong).
+
+**Berikutnya**
+- Tim meninjau ulang preview. Database preview salinan produksi, jadi kelistrikan baru dan 19 plan baru terlihat setelah produksi di-seed ulang; perubahan tampilan (judul panel, menu baris) sudah terlihat.
+- Setelah preview oke: `pnpm test:evidence` (sekitar 20 menit), commit `docs/testing/` sebagai commit terakhir, baru merge.
+- Setelah merge: produksi perlu di-seed ulang agar berisi 35 device, 61 cable, dan 19 maintenance plan (menunggu persetujuan tim; cek host `.env.production.local` bukan branch `dev`).
 
 ---
 

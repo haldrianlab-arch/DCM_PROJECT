@@ -2,6 +2,7 @@ import { Plus, Server } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { DeviceRowMenu } from "@/components/sirama/device-actions";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { WarrantyBadge } from "@/components/sirama/warranty-badge";
@@ -43,7 +44,8 @@ function oneOf<T extends string>(value: string | undefined, allowed: readonly T[
  * HAL-08 Daftar device (design.md §9, TPL-01; US-DEV-01, US-DEV-04 AC2): nama, asset tag,
  * device function, model, lokasi singkat, status, dan akhir garansi dengan penandanya.
  * Cari pada nama, asset tag, dan serial; filter status (termasuk Maintenance), device
- * function, room, rack ("Tanpa rack"), dan garansi. Admin: "Tambah device" (HAL-09).
+ * function, room, rack ("Tanpa rack"), dan garansi. Admin: "Tambah device" (HAL-09) dan menu
+ * baris Ubah, Pindah ke stok, Pensiunkan, Hapus (tinjauan preview PR 9).
  */
 export default async function DevicesPage({ searchParams }: PageProps<"/devices">) {
   const user = await requireUser();
@@ -135,6 +137,7 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
           <>
             <DataTable
               label="Daftar device"
+              withMenu={canManage}
               columns={[
                 { key: "name", header: "Nama" },
                 { key: "tag", header: "Asset tag" },
@@ -169,6 +172,16 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
                     ""
                   ),
                 ],
+                menu: canManage ? (
+                  <DeviceRowMenu
+                    device={{
+                      id: row.id,
+                      name: row.name,
+                      storedStatus: row.status === "maintenance" ? "active" : row.status,
+                      maintenance: row.status === "maintenance",
+                    }}
+                  />
+                ) : null,
               }))}
             />
             <TablePagination

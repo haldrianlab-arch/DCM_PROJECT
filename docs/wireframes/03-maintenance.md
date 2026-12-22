@@ -357,6 +357,8 @@ Tambah maintenance plan
 
 Mode ubah: label "Tenggat pertama" menjadi "Tenggat berikutnya".
 
+Keputusan PR 9 (P2): pada mode ubah device tampil sebagai teks tetap (*"Device tidak dapat diganti. Buat maintenance plan baru untuk device lain."*), dan selama plan punya WO terbuka tenggat tampil sebagai teks (*"Tenggat berikutnya dihitung ulang saat WO-0012 selesai atau dibatalkan."*). Tenggat sebelum hari ini ditolak bila diisi atau diubah (P3). Teks lain di design.md HAL-17.
+
 ---
 
 ## HAL-18 Detail maintenance plan

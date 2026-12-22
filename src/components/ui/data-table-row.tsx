@@ -25,6 +25,9 @@ export function ClickableRow({
       className={cn("cursor-pointer", className)}
       onClick={(event) => {
         const target = event.target as Element;
+        // Event dari dialog menu baris (portal) ikut naik lewat pohon React walau elemennya
+        // tidak berada di dalam baris; klik di sana tidak boleh membuka detail.
+        if (!event.currentTarget.contains(target)) return;
         if (target.closest("a, button, [role='menu'], [role='menuitem']")) return;
         router.push(href);
       }}

@@ -1,3 +1,6 @@
+import type { IntervalUnit } from "@/domain/enums";
+import { INTERVAL_UNIT_LABEL } from "@/lib/labels";
+
 /**
  * Format angka Indonesia (design.md §6.5, tech.md §10): titik untuk ribuan, koma untuk
  * desimal. Semua angka di antarmuka lewat berkas ini (CLAUDE.md).
@@ -107,4 +110,9 @@ export function formatDateTime(value: Date | string, withZone = false): string {
     parts.find((p) => p.type === type)?.value ?? "";
   const text = `${part("day")} ${part("month").replace(".", "")} ${part("year")}, ${part("hour")}.${part("minute")}`;
   return withZone ? `${text} WIB` : text;
+}
+
+/** Interval maintenance plan (design.md HAL-16): 3, "month" → "setiap 3 bulan". */
+export function formatInterval(value: number, unit: IntervalUnit): string {
+  return `setiap ${formatNumber(value)} ${INTERVAL_UNIT_LABEL[unit]}`;
 }

@@ -72,6 +72,8 @@ Varian "Aktifkan" memakai tombol utama (`[# Aktifkan ]`), bukan merah.
 └──────────────────────────────────────────────────────┘
 ```
 
+Keputusan PR 9 (P5): judul dialog ditulis tanpa tanda kutip (*"Hapus Cek fisik server srv-app-04?"*), isi hapus menyebut jumlah item checklist (*"Maintenance plan dan 4 item checklist-nya dihapus permanen."*), dan varian aktifkan menyebut tenggat berikutnya, atau tenggat lama dan baru bila dimajukan (PRD US-MP-01, catatan). Varian informasi untuk plan dengan riwayat WO dan untuk device Stok/Pensiun ada di design.md MOD-06.
+
 ## Nonaktifkan user
 
 ```
