@@ -150,3 +150,15 @@ Semua alur modal dan form memanggil `jeda(page)`; spec baru dijalankan dengan `-
 | Plan dibuat atau diaktifkan bersamaan dengan device dipindah ke Stok/Pensiun | Kunci device `FOR SHARE` sebelum memeriksa status, urutan sama dengan `leaveService` |
 | Teknisi bawaan tidak lagi memenuhi BR-12 setelah user diubah | Server memeriksa setiap Simpan; form menandai teknisi yang tidak memenuhi syarat; cron PR 11 memeriksa ulang |
 | Tes E2E mengubah plan demo sehingga hitungan tes lain berubah | Hanya plan di device uji milik worker sendiri; tes tidak menghitung jumlah plan demo |
+
+## Tambahan setelah tinjauan preview (22 Des 2026)
+
+Tim meninjau preview dan menemukan dua hal. Keduanya disetujui dikerjakan di PR 9 (sesuai rekomendasi):
+
+1. **Panel dampak ups-01 membingungkan.** Hitungannya benar, tetapi data demo kelistrikannya tidak realistis: ups-01 menyuplai PDU-A sekaligus PDU-B di RK-A01 dan RK-A02, PDU-B RK-A03 dan RK-A04 tidak punya sumber, dan hanya server yang punya cable daya. Judul "18 device terhubung ke ups-01" juga terbaca seolah 18 cable langsung.
+   - Data (PRD keputusan 50): `ups-02` baru untuk jalur B; ups-01 → 4 PDU-A, ups-02 → 4 PDU-B; switch ToR, core switch, firewall, dan storage ikut dicolok ke PDU-A dan PDU-B; `PSU2` `srv-backup-01` sengaja kosong sebagai contoh device yang ikut mati. 35 device, 61 cable. `ups-02` ditaruh paling akhir agar asset tag lain tetap.
+   - Tampilan (design.md KOM-36): judul *"23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain"*; keterangan kelompok *"Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan."*
+   - Diagram dari Claude (halaman artifact) dipakai untuk menjelaskan; diagram otomatis di aplikasi tetap fitur Could ("visual graf topologi"), ditunda sampai Must selesai.
+2. **Menu titik tiga di tabel device (HAL-08) dan maintenance plan (HAL-16)** agar seragam dengan tabel lain. Isinya sama dengan header detail: device (Ubah, Pindah ke stok, Pensiunkan, Hapus), plan (Ubah, Nonaktifkan/Aktifkan, Hapus). Angka MOD-06 dibaca saat item dipilih lewat action baca `getDeviceActionData`/`getPlanActionData` (Admin), agar daftar tidak menghitung dampak 25 baris sekaligus.
+
+Tes tambahan: unit (`impactPanel` direct/outcomes, judul dan ringkasan panel), integrasi (seed 35/61, panel ups-01/ups-02/pdu-a04-a, action data menu dan hak aksesnya, tes lain yang bergantung pada label cable), E2E (panel ups-01 baru, menu baris device dan plan, Viewer tanpa menu baris).

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.14 (aturan ubah, tenggat, dan aktifkan kembali maintenance plan; rincian 19 maintenance plan demo) |
-| Tanggal | 21 Desember 2026 |
+| Versi | 0.15 (data demo kelistrikan: jalur daya A dan B dari dua UPS) |
+| Tanggal | 22 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -533,15 +533,20 @@ Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) +
 **Device (34):**
 - Setiap rack: 1 switch ToR (half-depth, sisi belakang, U42), 2 PDU 0U (PDU-A dan PDU-B), dan 3 server full-depth.
 - `RK-A01` juga berisi core switch dan firewall; `RK-A04` berisi patch panel dan storage.
-- Device tanpa rack (berdiri di lantai room): 1 UPS, 2 CRAC.
+- Device tanpa rack (berdiri di lantai room): 2 UPS (`ups-01` untuk jalur A, `ups-02` untuk jalur B), 2 CRAC.
 - 2 device berstatus Stok (tanpa penempatan) dan 1 device Pensiun.
-- Rincian: 28 device di dalam rack, 3 device tanpa rack, 3 device tanpa penempatan. Status: 30 Aktif, 1 Maintenance, 2 Stok, 1 Pensiun.
+- Rincian: 28 device di dalam rack, 4 device tanpa rack, 3 device tanpa penempatan. Status: 31 Aktif, 1 Maintenance, 2 Stok, 1 Pensiun. Asset tag `ups-02` = DCM-0035 (ditambahkan PR 9 paling akhir agar asset tag device lain tetap).
 
-**Cable (46):** label `C-0001` s.d. `C-0046` (keputusan 46):
-- 12 cable data Cat6: `eth0` setiap server ke switch ToR rack-nya (`port1`-`port3`).
-- 24 cable daya: setiap server dengan dua power inlet, `PSU1` ke PDU-A dan `PSU2` ke PDU-B (redundan).
-- 4 cable data Fiber: core switch (`eth1`-`eth4`) ke `uplink1` setiap switch ToR.
-- 6 cable daya dari UPS (`outlet1`-`outlet6`) ke `inlet` keempat PDU-A serta PDU-B `RK-A01` dan `RK-A02`. Akibatnya bila UPS dimatikan, server `RK-A01` dan `RK-A02` ikut mati, sedangkan server `RK-A03` dan `RK-A04` tetap menyala lewat PDU-B (jalur cadangan, US-IMP-03 dan US-IMP-04).
+**Kelistrikan:** dua jalur daya terpisah seperti ruang server sungguhan. Jalur A: `ups-01` → keempat PDU-A → `PSU1` setiap device. Jalur B: `ups-02` → keempat PDU-B → `PSU2`. Sumber listrik UPS (panel gedung, PLN, genset) dan CRAC (disuplai panel, bukan UPS) berada di luar SIRAMA sehingga tidak punya cable daya. Satu kesalahan pasang disengaja: `PSU2` `srv-backup-01` belum dicolok, sebagai contoh temuan impact analysis (keputusan 50).
+
+**Cable (61):** label `C-0001` s.d. `C-0061` (keputusan 46 dan 50):
+- `C-0001`-`C-0012`, 12 cable data Cat6: `eth0` setiap server ke switch ToR rack-nya (`port1`-`port3`).
+- `C-0013`-`C-0035`, 23 cable daya server: `PSU1` ke PDU-A dan `PSU2` ke PDU-B rack-nya (`outlet1`-`outlet3`), kecuali `PSU2` `srv-backup-01`.
+- `C-0036`-`C-0039`, 4 cable data Fiber: core switch (`eth1`-`eth4`) ke `uplink1` setiap switch ToR.
+- `C-0040`-`C-0047`, 8 cable daya UPS: `ups-01` `outlet1`-`outlet4` ke `inlet` PDU-A `RK-A01` s.d. `RK-A04`, `ups-02` `outlet1`-`outlet4` ke `inlet` PDU-B.
+- `C-0048`-`C-0061`, 14 cable daya device lain di rack: switch ToR, core switch, firewall, dan storage, `PSU1` ke PDU-A dan `PSU2` ke PDU-B (mulai `outlet4`). Patch panel tidak memakai listrik.
+
+Akibatnya di panel dampak: `ups-01` dimatikan → 4 PDU-A ikut mati, 18 device di belakangnya tetap menyala lewat PDU-B, dan `srv-backup-01` ikut mati karena hanya punya satu jalur (US-IMP-03, US-IMP-04). `ups-02` dimatikan → 4 PDU-B ikut mati dan 18 device tetap menyala lewat PDU-A.
 
 **Maintenance plan (19; 18 aktif, 1 nonaktif):** cek baterai UPS (3 bulan), bersihkan filter CRAC (1 bulan), update firmware switch ToR (6 bulan), dan cek fisik server (3 bulan). Rincian (keputusan 48, PR 9), tenggat relatif terhadap hari demo:
 
@@ -617,6 +622,7 @@ Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) +
 | 47 | Aturan sambung cable | Device Stok atau Pensiun tidak dapat disambung (US-CAB-01 AC7) dan tipe cable harus cocok dengan jenis port (AC8); label disarankan otomatis dan warna dipilih dari daftar tetap (PR 7). Alasan: data cable tetap konsisten dengan status device dan bisa dibaca impact analysis |
 | 48 | Rincian 19 maintenance plan demo | Satu plan untuk UPS, setiap CRAC, setiap switch ToR, dan setiap server aktif kecuali `srv-lms-02`, ditambah plan nonaktif `srv-old-01`; tenggat relatif terhadap hari demo mengikuti mockup (PR 9). Alasan: daftar, detail, dan tab Maintenance langsung berisi saat demo, dan satu server tanpa plan tersisa untuk demo membuat plan |
 | 49 | Aturan ubah maintenance plan | Device tetap; tenggat terkunci selama ada WO terbuka; tenggat baru tidak boleh sebelum hari ini; aktifkan kembali memajukan tenggat yang sudah lewat per interval dan ditolak untuk device Stok/Pensiun (catatan US-MP-01, PR 9 P2-P4). Alasan: riwayat WO tetap milik device asalnya, perubahan tenggat tidak diam-diam ditimpa BR-09, dan tidak muncul WO terlambat palsu |
+| 50 | Kelistrikan data demo | `ups-02` ditambahkan; jalur A (`ups-01` → PDU-A → `PSU1`) dan jalur B (`ups-02` → PDU-B → `PSU2`) dipisah; switch, firewall, dan storage ikut diberi cable daya; `PSU2` `srv-backup-01` sengaja kosong. 35 device, 61 cable (menggantikan rincian keputusan 46; PR 9, tinjauan preview). Alasan: data lama mencampur jalur A dan B di satu UPS, membiarkan dua PDU tanpa sumber, dan hanya server yang punya cable daya, sehingga panel dampak `ups-01` membingungkan saat ditinjau |
 
 ---
 
@@ -785,3 +791,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.12 | 4 Des 2026 | **US-CAB-01 AC7-AC8:** device Stok/Pensiun tidak dapat disambung; tipe cable cocok dengan jenis port. **Lampiran A:** rincian 46 cable demo (termasuk 6 cable UPS ke PDU). **Lampiran C Cable:** label disarankan, warna dari daftar tetap, panjang dua desimal. Keputusan 46-47 (PR 7). |
 | 0.13 | 16 Des 2026 | **US-AUTH-02 AC6:** Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri. Keputusan PR 8 (P2). **Catatan US-AUTH-02:** semua Admin setara; password baru saat atur ulang harus berbeda dari yang berlaku (tinjauan preview PR 8). |
 | 0.14 | 21 Des 2026 | **Catatan US-MP-01:** device plan tidak dapat diganti, tenggat terkunci selama ada WO terbuka, tenggat baru tidak boleh sebelum hari ini, plan device Stok/Pensiun tidak dapat diaktifkan, dan aktifkan kembali memajukan tenggat yang sudah lewat per interval. **Lampiran A:** rincian 19 maintenance plan demo. Keputusan 48-49 (PR 9, P1-P4). |
+| 0.15 | 22 Des 2026 | **Lampiran A:** kelistrikan dua jalur (`ups-02` baru, 35 device, 61 cable), switch, firewall, dan storage diberi cable daya, `PSU2` `srv-backup-01` sengaja kosong. Keputusan 50 (PR 9, tinjauan preview). |

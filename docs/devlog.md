@@ -10,7 +10,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
-## Sesi 21: PR 9 Maintenance plan (Tahap Build, PR dibuka)
+## Sesi 21: PR 9 Maintenance plan (Tahap Build, PR dibuka, tinjauan preview)
 
 **Dikerjakan**
 - PR #18 sudah di-merge dan `main` ditarik; branch `feat/09-maintenance-plan` dibuat dari `main`.
@@ -35,9 +35,19 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Contoh di rencana P4 salah hitung (1 Mar + kelipatan 3 bulan tidak jatuh di 1 Jan); dikoreksi menjadi 1 Mar tahun berikutnya di rencana, design.md, dan tes kalimat.
 - Saat `devices.spec.ts`, `cables.spec.ts`, dan `audit-log.spec.ts` dijalankan bersama di lokal, dua tes lama (device 0U di desktop, sambung cable di HP) sekali melewati batas 5 detik; diulang 8 dari 8 lulus. Bukan akibat PR 9, dipantau di CI.
 
+**Tinjauan preview (22 Des 2026)**
+- Tim bingung membaca panel dampak ups-01. Hitungannya benar, tetapi data demo kelistrikan tidak realistis: ups-01 menyuplai PDU-A dan PDU-B sekaligus di RK-A01/RK-A02, PDU-B RK-A03/RK-A04 tanpa sumber, hanya server yang punya cable daya. Dijelaskan dengan diagram (halaman artifact Claude) mulai dari konsep PLN → panel → UPS → PDU → PSU jalur A dan B.
+- Keputusan 50 (PRD v0.15): `ups-02` baru (DCM-0035, paling akhir agar asset tag lain tetap); ups-01 → 4 PDU-A, ups-02 → 4 PDU-B; switch ToR, core switch, firewall, storage ikut dicolok ke kedua PDU; PSU2 `srv-backup-01` sengaja kosong. 35 device, 664 port, 61 cable.
+- Panel dampak (design.md v0.15 KOM-36): judul *"23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain"*, keterangan kelompok *"Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan."* Kata "terhubung" dipertahankan karena untuk server panel juga berisi device di hulu yang tidak terdampak.
+- Menu titik tiga di HAL-08 dan HAL-16 agar seragam; isi sama dengan header detail. Angka MOD-06 dibaca saat item dipilih (`getDeviceActionData`, `getPlanActionData`, Admin). `ClickableRow` mengabaikan klik dari dialog (portal).
+- Diagram topologi otomatis di aplikasi ditanyakan tim: tetap fitur Could ("visual graf topologi"), ditunda sampai Must selesai.
+- Ditemukan saat E2E: hydration mismatch di editor checklist (id input dari `field.id` acak); diganti `useId`.
+- Tes PR 9 setelah tinjauan: 55 unit, 49 integrasi, 9 skenario E2E (18 run). Tes lama yang bergantung pada label cable dan jumlah device disesuaikan (cable-actions memakai port yang masih kosong).
+
 **Berikutnya**
-- Tim meninjau preview. Setelah preview oke: `pnpm test:evidence` (sekitar 20 menit), commit `docs/testing/` sebagai commit terakhir, baru merge.
-- Setelah merge: produksi perlu di-seed ulang agar berisi 19 maintenance plan (menunggu persetujuan tim; cek host `.env.production.local` bukan branch `dev`).
+- Tim meninjau ulang preview. Database preview salinan produksi, jadi kelistrikan baru dan 19 plan baru terlihat setelah produksi di-seed ulang; perubahan tampilan (judul panel, menu baris) sudah terlihat.
+- Setelah preview oke: `pnpm test:evidence` (sekitar 20 menit), commit `docs/testing/` sebagai commit terakhir, baru merge.
+- Setelah merge: produksi perlu di-seed ulang agar berisi 35 device, 61 cable, dan 19 maintenance plan (menunggu persetujuan tim; cek host `.env.production.local` bukan branch `dev`).
 
 ---
 
