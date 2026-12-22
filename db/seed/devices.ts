@@ -9,8 +9,8 @@ import { portsFromTemplates } from "../../src/server/devices";
 import { DEMO_MODELS, type CatalogIds } from "./catalog";
 
 /**
- * Device demo (PRD Lampiran A, keputusan PR 6): 34 device = 28 di rack, 3 tanpa rack, dan
- * 3 tanpa penempatan (2 Stok, 1 Pensiun). Setiap rack: 1 switch ToR (half-depth, sisi
+ * Device demo (PRD Lampiran A, keputusan PR 6 dan PR 9): 35 device = 28 di rack, 4 tanpa
+ * rack, dan 3 tanpa penempatan (2 Stok, 1 Pensiun). Setiap rack: 1 switch ToR (half-depth, sisi
  * belakang, U42), 2 PDU 0U, dan server full-depth; RK-A01 juga berisi core switch dan
  * firewall; RK-A04 berisi patch panel dan storage.
  *
@@ -18,6 +18,10 @@ import { DEMO_MODELS, type CatalogIds } from "./catalog";
  * = 4.300 W dari kapasitas 5.000 W (86%), 2 PDU tanpa data daya; 5,5U terpakai (13%).
  * Posisi mengikuti wireframe 02 (sw-tor-01 belakang U42, srv-web-01 U40, srv-db-01 U38,
  * core-sw-01 U35, fw-01 U34, srv-web-02 U31).
+ *
+ * Dua UPS memisahkan jalur daya: ups-01 menyuplai keempat PDU-A (jalur A), ups-02 keempat PDU-B
+ * (jalur B), sama seperti ruang server sungguhan (keputusan PR 9, tinjauan preview). ups-02
+ * ditaruh paling akhir agar asset tag device lain tetap (ups-02 = DCM-0035).
  *
  * Status Maintenance srv-db-01 (Lampiran A) baru terjadi setelah WO Dikerjakan di-seed (PR 10).
  *
@@ -126,6 +130,8 @@ export const DEMO_DEVICES: readonly DemoDevice[] = [
   { name: "srv-app-03", model: R640, fn: "Server", status: "stock", warrantyInDays: 1046 },
   { name: "sw-spare-01", model: C9300, fn: "Switch", status: "stock", warrantyInDays: 700 },
   { name: "srv-old-01", model: R640, fn: "Server", status: "retired", warrantyInDays: null },
+  // Jalur B (PR 9); berdiri di lantai room seperti ups-01.
+  { name: "ups-02", model: "APC Smart-UPS SRT10K", fn: "UPS", rack: null, warrantyInDays: 700 },
 ];
 
 const VENDORS = ["PT Mitra Solusi", "PT Data Prima"];
