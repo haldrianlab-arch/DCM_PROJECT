@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
-import type { FieldArrayWithId, UseFieldArrayReturn, UseFormReturn } from "react-hook-form";
+import * as React from "react";
+import type { UseFieldArrayReturn, UseFormReturn } from "react-hook-form";
 
 import { errorProps } from "@/components/sirama/use-action-submit";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,6 @@ export function ChecklistEditor({
           {items.fields.map((field, index) => (
             <ChecklistRow
               key={field.id}
-              field={field}
               index={index}
               count={count}
               form={form}
@@ -74,7 +74,6 @@ export function ChecklistEditor({
 }
 
 function ChecklistRow({
-  field,
   index,
   count,
   form,
@@ -82,7 +81,6 @@ function ChecklistRow({
   onMove,
   onRemove,
 }: {
-  field: FieldArrayWithId<PlanFormValues, "items">;
   index: number;
   count: number;
   form: Form;
@@ -91,7 +89,9 @@ function ChecklistRow({
   onRemove: () => void;
 }) {
   const number = index + 1;
-  const inputId = `plan-item-${field.id}`;
+  // useId, bukan `field.id`: id dari useFieldArray dibuat acak di server dan di browser, sehingga
+  // berbeda saat hydration. Baris di-key `field.id`, jadi id tetap ikut barisnya saat diurutkan.
+  const inputId = `plan-item-${React.useId()}`;
   return (
     <li className="flex flex-col gap-1" data-testid="checklist-row">
       <div className="flex items-center gap-1">
