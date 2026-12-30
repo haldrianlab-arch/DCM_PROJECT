@@ -6,7 +6,32 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 9 di-merge ke `main` (PR 9 maintenance plan, PR #19, 30 Des 2026). Produksi https://dcmproject.vercel.app masih berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); data demo PR 9 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 19 maintenance plan) menunggu persetujuan tim untuk seed ulang produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, dan Maintenance plan berjalan. Branch Neon `preview/feat/09-maintenance-plan` perlu dihapus tim. Berikutnya PR 10 (work order).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 9 di-merge ke `main` (PR 9 maintenance plan, PR #19, 30 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 9 pada 30 Des 2026 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 19 maintenance plan; WO dan audit kosong). Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, dan Maintenance plan berjalan. PR 10 (work order) sedang dikerjakan di branch `feat/10-work-order` (sesi 23).
+
+---
+
+## Sesi 23: PR 10 Work order, rencana dan kode (Tahap Build)
+
+**Produksi di-seed ulang dengan data demo PR 9 (30 Des 2026, disetujui tim)**
+- Pemeriksaan baca saja sebelum seed: host `ep-steep-hall` (bukan host branch `dev`); isi sama dengan catatan devlog: 4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 11 model, 221 port template, 34 device, 657 port, 46 cable; maintenance plan, WO, dan audit kosong; migrasi 2 dari 2.
+- Hasil seed: 35 device (`ups-02` = DCM-0035), 664 port, 61 cable, 19 maintenance plan (18 aktif, 77 item checklist); WO dan audit kosong.
+
+**Dikerjakan**
+- Rencana `plans/10-work-order.md`; tim memilih A untuk P1 sampai P6 (30 Des 2026).
+- Pertanyaan tim yang dijawab di rencana: notifikasi hanya di dalam aplikasi (lonceng dan HAL-05 di PR 11; email masih Could); progres checklist terlihat di HAL-15 untuk semua peran dan tercatat di audit; WO tidak dapat diubah setelah dibuat kecuali teknisinya (tidak ada story dan halaman ubah WO, WO preventif adalah salinan plan, tenggat yang bisa dimundurkan menyembunyikan Terlambat; salah isi: batalkan lalu buat baru).
+- Kode di branch `feat/10-work-order`: aturan dan pesan WO di `domain/`, panel dampak dengan jalur cadangan Maintenance (P1), action dan query WO, notifikasi penugasan (P3), halaman HAL-13, HAL-14, HAL-15, HAL-03, tab Maintenance HAL-10, tautan WO di HAL-18, seed 16 WO dan plan `ups-02` (P2), tes unit, integrasi, dan E2E.
+
+**Keputusan**
+- Seed WO: nomor diberikan menurut waktu dibuat; tenggat riwayat plan dirantai maju dengan BR-09, sehingga di akhir bulan tenggat plan bisa bergeser paling banyak 3 hari (srv-db-01 ke arah lebih awal agar WO-0010 tetap Terlambat).
+- KOM-37: centang dikirim berurutan dan tombol Selesaikan menunggu semua centang tersimpan.
+
+- Tes baru: 91 unit, 66 integrasi, 6 skenario E2E (12 run, lulus dua kali berturut-turut). Tes lama yang menghitung data demo diperbarui (device-queries, plan-queries, search-queries, user-queries, search.spec). Suite integrasi penuh lokal: 292 tes.
+- Dokumen: PRD v0.16 (keputusan 51-53), design.md v0.16, tech.md v0.13, `docs/penjelasan/pr-10-work-order.md`.
+- Ikon lencana Terlambat memakai `triangle-alert` sesuai design.md §4 (satu makna satu ikon); usulan `clock-alert` di rencana dikoreksi.
+
+**Berikutnya**
+- Tim meninjau preview PR 10. Database preview disalin dari produksi (tanpa WO): untuk melihat 16 WO demo, preview perlu di-seed (tanya Haldrian dulu).
+- Setelah preview disetujui: `pnpm test:evidence`, commit `docs/testing/` terakhir, baru merge. Seed produksi setelah merge menunggu persetujuan Haldrian.
 
 ---
 
