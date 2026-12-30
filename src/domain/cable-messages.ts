@@ -146,34 +146,60 @@ export const IMPACT_GROUP_LABEL: Record<ImpactGroup, string> = { data: "Data", p
 
 /** Bentuk pendek label hasil untuk ringkasan kelompok. */
 const IMPACT_OUTCOME_SHORT: Record<ImpactGroup, Record<ImpactOutcome, string>> = {
-  power: { down: "ikut mati", backup: "tetap menyala lewat jalur cadangan" },
-  data: { down: "ikut terputus", backup: "tetap terhubung lewat jalur cadangan" },
+  power: {
+    down: "ikut mati",
+    backup: "tetap menyala lewat jalur cadangan",
+    backup_maintenance: "jalur cadangannya sedang Maintenance",
+  },
+  data: {
+    down: "ikut terputus",
+    backup: "tetap terhubung lewat jalur cadangan",
+    backup_maintenance: "jalur cadangannya sedang Maintenance",
+  },
 };
+
+/** Penyebab label jalur cadangan Maintenance: "ups-02, WO-0017" (keputusan PR 10, P1). */
+export function maintenanceCauseText(
+  causes: readonly { name: string; woNumbers: readonly string[] }[],
+): string {
+  return causes.map((cause) => [cause.name, ...cause.woNumbers].join(", ")).join("; ");
+}
 
 /**
  * Keterangan di bawah judul kelompok (US-IMP-03): label menggambarkan akibat, bukan kondisi,
  * diikuti ringkasan jumlah per label (tinjauan preview PR 9) agar pembaca tidak menghitung baris.
+ * Device yang jalur cadangannya sedang Maintenance menyebut penyebabnya (keputusan PR 10, P1):
+ * "Bila ups-01 dimatikan: 5 ikut mati dan 18 jalur cadangannya sedang Maintenance (ups-02,
+ * WO-0017)."
  */
 export function impactCaption(
   deviceName: string,
   group: ImpactGroup,
-  outcomes: Record<ImpactOutcome, number>,
+  outcomes: { down: number; backup: number; backup_maintenance?: number },
+  causes: readonly { name: string; woNumbers: readonly string[] }[] = [],
 ): string {
-  const parts = (["down", "backup"] as const)
-    .filter((outcome) => outcomes[outcome] > 0)
-    .map((outcome) => `${formatCount(outcomes[outcome])} ${IMPACT_OUTCOME_SHORT[group][outcome]}`);
+  const parts = (["down", "backup", "backup_maintenance"] as const)
+    .filter((outcome) => (outcomes[outcome] ?? 0) > 0)
+    .map((outcome) => {
+      const text = `${formatCount(outcomes[outcome] ?? 0)} ${IMPACT_OUTCOME_SHORT[group][outcome]}`;
+      return outcome === "backup_maintenance" && causes.length > 0
+        ? `${text} (${maintenanceCauseText(causes)})`
+        : text;
+    });
   return `Bila ${deviceName} dimatikan: ${joinList(parts)}.`;
 }
 
-/** Label di ujung baris device hilir (US-IMP-03, US-IMP-05 AC2). */
+/** Label di ujung baris device hilir (US-IMP-03, US-IMP-05 AC2; keputusan PR 10, P1). */
 export const IMPACT_OUTCOME_LABEL: Record<ImpactGroup, Record<ImpactOutcome, string>> = {
   power: {
     down: "Ikut mati, tanpa jalur cadangan",
     backup: "Tetap menyala lewat jalur cadangan",
+    backup_maintenance: "Jalur cadangan sedang Maintenance",
   },
   data: {
     down: "Ikut terputus, tanpa jalur cadangan",
     backup: "Tetap terhubung lewat jalur cadangan",
+    backup_maintenance: "Jalur cadangan sedang Maintenance",
   },
 };
 

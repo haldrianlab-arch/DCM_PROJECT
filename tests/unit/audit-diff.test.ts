@@ -185,6 +185,42 @@ describe("maintenance plan di audit (keputusan PR 9)", () => {
   });
 });
 
+describe("work order di audit (keputusan PR 10, P4)", () => {
+  it("centang checklist tampil sebagai perubahan Checklist dengan tanda [x]", () => {
+    const wo = {
+      id: "w1",
+      number: "WO-0010",
+      type: "preventive",
+      status: "in_progress",
+      items: ["[x] Periksa lampu indikator", "[ ] Periksa kipas dan aliran udara"],
+    };
+    const rows = auditDiff("work_order", wo, {
+      ...wo,
+      items: ["[x] Periksa lampu indikator", "[x] Periksa kipas dan aliran udara"],
+    });
+    expect(rows[0]).toMatchObject({
+      field: "items",
+      label: "Checklist",
+      before: "[x] Periksa lampu indikator, [ ] Periksa kipas dan aliran udara",
+      after: "[x] Periksa lampu indikator, [x] Periksa kipas dan aliran udara",
+      changed: true,
+    });
+  });
+
+  it("status dan jenis WO memakai label WO, bukan label device atau cable", () => {
+    const rows = auditDiff(
+      "work_order",
+      { status: "scheduled", type: "corrective" },
+      { status: "in_progress", type: "corrective" },
+    );
+    expect(rows.find((r) => r.field === "status")).toMatchObject({
+      before: "Terjadwal",
+      after: "Dikerjakan",
+    });
+    expect(rows.find((r) => r.field === "type")).toMatchObject({ after: "Korektif" });
+  });
+});
+
 describe("auditRefIds dan auditEntityHref", () => {
   it("mengumpulkan id per jenis objek dari kedua sisi tanpa ganda", () => {
     const ids = auditRefIds([
@@ -195,11 +231,11 @@ describe("auditRefIds dan auditEntityHref", () => {
     expect(ids.has("site")).toBe(false);
   });
 
-  it("tautan objek MOD-09 sesuai sitemap; maintenance plan ke HAL-18, WO belum punya halaman", () => {
+  it("tautan objek MOD-09 sesuai sitemap; maintenance plan ke HAL-18, WO ke HAL-15", () => {
     expect(auditEntityHref("device", "x")).toBe("/devices/x");
     expect(auditEntityHref("user", "x")).toBe("/users/x/edit");
     expect(auditEntityHref("room", "x")).toBe("/locations");
     expect(auditEntityHref("maintenance_plan", "x")).toBe("/maintenance-plans/x");
-    expect(auditEntityHref("work_order", "x")).toBeNull();
+    expect(auditEntityHref("work_order", "x")).toBe("/work-orders/x");
   });
 });

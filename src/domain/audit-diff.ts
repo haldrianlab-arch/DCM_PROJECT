@@ -283,8 +283,8 @@ export function auditRefIds(
 
 /**
  * Tautan objek di MOD-09 bila halamannya ada (design.md §5.1). Site dan room tampil di halaman
- * Lokasi; manufacturer dan device function di daftarnya; maintenance plan di HAL-18 (PR 9). WO
- * menyusul di PR 10. Server tetap memastikan objeknya masih ada sebelum memakai tautan ini.
+ * Lokasi; manufacturer dan device function di daftarnya; maintenance plan di HAL-18 (PR 9); WO
+ * di HAL-15 (PR 10). Server tetap memastikan objeknya masih ada sebelum memakai tautan ini.
  */
 export function auditEntityHref(entity: AuditEntity, id: string): string | null {
   switch (entity) {
@@ -308,6 +308,6 @@ export function auditEntityHref(entity: AuditEntity, id: string): string | null 
     case "maintenance_plan":
       return `/maintenance-plans/${id}`;
     case "work_order":
-      return null;
+      return `/work-orders/${id}`;
   }
 }
