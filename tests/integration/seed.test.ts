@@ -8,9 +8,10 @@ import { DEMO_DEVICES } from "../../db/seed/devices";
 import { DEMO_PLANS } from "../../db/seed/plans";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
 import { DEMO_USERS } from "../../db/seed/users";
-import { addDays, todayWIB, warrantyState } from "@/domain/dates";
+import { addDays, addInterval, todayWIB, warrantyState } from "@/domain/dates";
 import { canAssignTechnician } from "@/domain/plan-rules";
-import { nextAssetTag } from "@/server/counters";
+import { isOverdue } from "@/domain/work-order-rules";
+import { nextAssetTag, nextWoNumber } from "@/server/counters";
 import { getDb } from "@/server/db/client";
 import {
   auditLogs,
@@ -26,7 +27,10 @@ import {
   racks,
   rooms,
   sites,
+  notifications,
   user,
+  workOrderItems,
+  workOrders,
 } from "@/server/db/schema";
 import { getRackDetail } from "@/server/queries/locations";
 import { canRunAuthTests, SEED_PASSWORD } from "./helpers";
@@ -42,7 +46,8 @@ const EXPECTED_SUMMARY = {
   devices: 35,
   ports: 664,
   cables: 61,
-  plans: 19,
+  plans: 20,
+  workOrders: 16,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -330,7 +335,7 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     ]);
   });
 
-  it("PR 9: 19 maintenance plan demo (Lampiran A, keputusan P1): 18 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12", async () => {
+  it("PR 9, PR 10: 20 maintenance plan demo (Lampiran A, keputusan P1 PR 9 dan P2 PR 10): 19 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12", async () => {
     await resetDemoData(db, SEED_PASSWORD);
     const today = todayWIB();
     const rows = await db
@@ -350,26 +355,40 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       .innerJoin(deviceFunctions, eq(deviceFunctions.id, devices.functionId))
       .leftJoin(user, eq(user.id, maintenancePlans.defaultTechnicianId));
     expect(rows).toHaveLength(DEMO_PLANS.length);
-    expect(rows.filter((r) => r.active)).toHaveLength(18);
+    expect(rows.filter((r) => r.active)).toHaveLength(19);
     expect(rows.filter((r) => !r.active).map((r) => r.device)).toEqual(["srv-old-01"]);
     expect(rows.map((r) => r.device)).not.toContain("srv-lms-02");
 
     const byTitle = new Map(rows.map((r) => [r.title, r]));
+    // Plan yang punya riwayat WO boleh bergeser paling banyak 3 hari di akhir bulan agar BR-09
+    // tetap benar (db/seed/work-orders.ts): lebih lambat, kecuali srv-db-01 lebih awal.
+    const near = (title: string, days: number, shift: 1 | -1 = 1) => {
+      const due = byTitle.get(title)?.nextDue ?? "";
+      const [from, to] = shift === 1 ? [days, days + 3] : [days - 3, days];
+      expect(due >= addDays(today, from) && due <= addDays(today, to), `${title} ${due}`).toBe(
+        true,
+      );
+    };
     expect(byTitle.get("Cek baterai ups-01")).toMatchObject({
       intervalValue: 3,
       intervalUnit: "month",
-      nextDue: addDays(today, 2),
     });
+    near("Cek baterai ups-01", 2);
     expect(byTitle.get("Bersihkan filter crac-01")).toMatchObject({
       intervalValue: 1,
-      nextDue: addDays(today, 3),
       technician: null,
     });
+    near("Bersihkan filter crac-01", 3);
     expect(byTitle.get("Update firmware sw-tor-01")).toMatchObject({
       intervalValue: 6,
       nextDue: addDays(today, 5),
     });
-    expect(byTitle.get("Cek fisik server srv-db-01")?.nextDue).toBe(addDays(today, -3));
+    near("Cek fisik server srv-db-01", -3, -1);
+    expect(byTitle.get("Cek baterai ups-02")).toMatchObject({
+      device: "ups-02",
+      intervalValue: 3,
+      nextDue: addDays(today, 47),
+    });
     for (const row of rows) {
       if (!row.technician) continue;
       const tech = { ...row.technician, active: !row.technician.banned };
@@ -386,6 +405,127 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     expect(
       items.filter((i) => i.planId === byTitle.get("Cek baterai ups-01")?.id).map((i) => i.text),
     ).toEqual(DEMO_PLANS[0].items);
+  });
+
+  it("PR 10: 16 work order demo (Lampiran A, keputusan P2): 7 terbuka, 1 Dikerjakan dan terlambat, 1 tanpa teknisi, nomor menurut waktu dibuat", async () => {
+    const summary = await resetDemoData(db, SEED_PASSWORD);
+    expect(summary.workOrders).toBe(16);
+    const today = todayWIB();
+    const rows = await db
+      .select({
+        wo: workOrders,
+        device: devices.name,
+        category: deviceFunctions.category,
+        tech: user,
+      })
+      .from(workOrders)
+      .innerJoin(devices, eq(devices.id, workOrders.deviceId))
+      .innerJoin(deviceFunctions, eq(deviceFunctions.id, devices.functionId))
+      .leftJoin(user, eq(user.id, workOrders.technicianId))
+      .orderBy(asc(workOrders.number));
+    const wos = rows.map((r) => r.wo);
+    expect(wos.map((w) => w.number)).toEqual(
+      Array.from({ length: 16 }, (_, i) => `WO-${String(i + 1).padStart(4, "0")}`),
+    );
+    // BR-15: nomor berurutan sama dengan urutan waktu dibuat.
+    const byCreated = [...wos].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    expect(byCreated.map((w) => w.number)).toEqual(wos.map((w) => w.number));
+    expect(await db.transaction((tx) => nextWoNumber(tx))).toBe("WO-0017");
+
+    const count = (status: string) => wos.filter((w) => w.status === status).length;
+    expect([count("scheduled"), count("in_progress"), count("done"), count("cancelled")]).toEqual([
+      6, 1, 8, 1,
+    ]);
+    expect(wos.filter((w) => isOverdue(w, today)).map((w) => w.title)).toEqual([
+      "Cek fisik server srv-db-01",
+    ]);
+    expect(wos.filter((w) => !w.technicianId).map((w) => [w.title, w.status])).toEqual([
+      ["Bersihkan filter crac-01", "scheduled"],
+    ]);
+    expect(wos.filter((w) => w.type === "corrective")).toHaveLength(6);
+
+    const andi = (await db.select().from(user).where(eq(user.email, "andi@kampus.ac.id")))[0];
+    for (const { wo, category, tech } of rows) {
+      // US-WO-06 AC2-AC3: preventif dibuat Sistem 7 hari sebelum tenggat pukul 07.00 WIB.
+      if (wo.type === "preventive") {
+        expect(wo.createdBy, wo.number).toBeNull();
+        expect(wo.createdAt.toISOString(), wo.number).toBe(
+          new Date(`${addDays(wo.due, -7)}T07:00:00+07:00`).toISOString(),
+        );
+      } else {
+        expect(wo.createdBy, wo.number).toBe(andi.id);
+        expect(wo.problem, wo.number).toBeTruthy();
+      }
+      if (tech) {
+        expect(canAssignTechnician({ ...tech, active: !tech.banned }, category), wo.number).toBe(
+          true,
+        );
+      }
+    }
+
+    // BR-11 dan Lampiran A: srv-db-01 satu-satunya device Maintenance.
+    expect(rows.filter((r) => r.wo.status === "in_progress").map((r) => r.device)).toEqual([
+      "srv-db-01",
+    ]);
+
+    // Checklist: WO Selesai semua tercentang oleh teknisinya, WO Dikerjakan 2 dari 4.
+    const items = await db.select().from(workOrderItems).orderBy(asc(workOrderItems.position));
+    for (const wo of wos) {
+      const own = items.filter((i) => i.workOrderId === wo.id);
+      if (wo.status === "done") {
+        expect(
+          own.every((i) => i.done && i.doneBy === wo.technicianId),
+          wo.number,
+        ).toBe(true);
+        expect(wo.completedAt && wo.resultNote, wo.number).toBeTruthy();
+      } else if (wo.status === "in_progress") {
+        expect(own.map((i) => i.done)).toEqual([true, true, false, false]);
+      } else {
+        expect(
+          own.some((i) => i.done),
+          wo.number,
+        ).toBe(false);
+      }
+    }
+    expect(wos.find((w) => w.title === "Alarm kelembapan tinggi crac-02")).toBeDefined();
+    expect(
+      items.filter(
+        (i) => i.workOrderId === wos.find((w) => w.title === "Alarm kelembapan tinggi crac-02")!.id,
+      ),
+    ).toEqual([]);
+    const condensate = wos.find((w) => w.title === "Air kondensasi menetes dari crac-02")!;
+    expect(wos.find((w) => w.status === "cancelled")?.cancelReason).toBe(
+      `Filter sudah dibersihkan saat perbaikan ${condensate.number}.`,
+    );
+
+    expect(await db.select().from(auditLogs)).toEqual([]);
+    expect(await db.select().from(notifications)).toEqual([]);
+  });
+
+  it("PR 10: riwayat setiap maintenance plan memenuhi BR-08, BR-09, dan BR-18", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const today = todayWIB();
+    const plans = await db.select().from(maintenancePlans);
+    const wos = await db.select().from(workOrders).orderBy(asc(workOrders.due));
+    for (const plan of plans) {
+      const own = wos.filter((w) => w.planId === plan.id);
+      const open = own.filter((w) => w.status === "scheduled" || w.status === "in_progress");
+      const closed = own.filter((w) => w.status === "done" || w.status === "cancelled");
+      expect(open.length, plan.title).toBeLessThanOrEqual(1);
+      // BR-09: setiap WO berikutnya = tenggat WO sebelumnya + interval.
+      const step = (due: string) => addInterval(due, plan.intervalValue, plan.intervalUnit);
+      for (let i = 1; i < own.length; i++) {
+        expect(own[i].due, `${plan.title} ${own[i].number}`).toBe(step(own[i - 1].due));
+      }
+      if (closed.length > 0 && open.length === 0) {
+        expect(plan.nextDue, plan.title).toBe(step(closed.at(-1)!.due));
+      }
+      if (open.length === 1) expect(open[0].due, plan.title).toBe(plan.nextDue);
+      // BR-18: plan aktif yang tenggatnya 7 hari lagi atau kurang sudah punya WO terbuka.
+      if (plan.active && plan.nextDue <= addDays(today, 7)) {
+        expect(open.length, plan.title).toBe(1);
+      }
+    }
   });
 
   it("seed menolak password pendek", async () => {

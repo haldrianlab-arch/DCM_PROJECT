@@ -13,11 +13,12 @@ import {
 } from "../../src/server/db/schema";
 
 /**
- * Maintenance plan demo (PRD Lampiran A, keputusan PR 9 P1): 19 plan, 18 aktif dan 1 nonaktif.
+ * Maintenance plan demo (PRD Lampiran A, keputusan PR 9 P1 dan PR 10 P2): 20 plan, 19 aktif dan
+ * 1 nonaktif.
  *
  * | Plan                       | Device                               | Interval | Teknisi |
  * |----------------------------|--------------------------------------|----------|---------|
- * | Cek baterai                | ups-01                               | 3 bulan  | Joko    |
+ * | Cek baterai                | ups-01, ups-02 (PR 10)               | 3 bulan  | Joko    |
  * | Bersihkan filter           | crac-01 (tanpa teknisi), crac-02     | 1 bulan  | Joko    |
  * | Update firmware            | sw-tor-01 s.d. sw-tor-04             | 6 bulan  | Rina    |
  * | Cek fisik server           | 11 server aktif (kecuali srv-lms-02) | 3 bulan  | Rina    |
@@ -28,7 +29,9 @@ import {
  *
  * Tenggat relatif terhadap hari ini (WIB), mengikuti mockup (hari demo 9 Okt 2026): ups-01
  * +2 hari, crac-01 +3, sw-tor-01 +5, srv-db-01 -3 (sudah lewat, untuk WO terlambat di PR 10),
- * srv-old-01 -222 (1 Mar 2026 di mockup); sisanya tersebar 2-12 minggu ke depan.
+ * srv-old-01 -222 (1 Mar 2026 di mockup), ups-02 +47; sisanya tersebar 2-12 minggu ke depan.
+ * Plan yang punya riwayat WO bisa bergeser sampai 3 hari di akhir bulan agar BR-09 tetap
+ * benar (lihat `work-orders.ts`).
  *
  * Aturan yang sama dengan aplikasi: plan aktif hanya untuk device Aktif (BR-16, `canHavePlan`)
  * dan teknisi bawaan memenuhi BR-12 (`canAssignTechnician`). Disimpan dengan dua insert.
@@ -139,6 +142,17 @@ export const DEMO_PLANS: readonly DemoPlan[] = [
   server("srv-backup-01", 70),
   server("srv-lms-01", 84),
   server("srv-old-01", -222, false),
+  // PR 10 (P2): kedua UPS sama-sama dicek baterainya. Tenggat sengaja jauh dari ups-01 karena
+  // kedua jalur daya tidak boleh di-maintenance bersamaan. Paling akhir agar urutan lain tetap.
+  {
+    title: "Cek baterai ups-02",
+    device: "ups-02",
+    intervalValue: 3,
+    intervalUnit: "month",
+    dueInDays: 47,
+    technician: JOKO,
+    items: UPS_ITEMS,
+  },
 ];
 
 /** Isi maintenance plan demo beserta checklist-nya. Mengembalikan jumlah plan. */

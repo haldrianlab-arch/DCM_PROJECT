@@ -50,6 +50,8 @@ describe.skipIf(!canRunAuthTests)("query user", () => {
   it("jumlah WO terbuka milik user (dampak MOD-06 nonaktifkan); WO selesai tidak dihitung", async () => {
     await withRollback(async (tx) => {
       const [rina] = await tx.select().from(user).where(eq(user.email, "rina@kampus.ac.id"));
+      // Data demo PR 10: Rina punya 4 WO terbuka (WO-0010, WO-0013, WO-0014, WO-0015).
+      expect((await getUserForEdit(tx, rina.id))?.openWorkOrders).toBe(4);
       const [device] = await tx.select().from(devices).where(eq(devices.name, "srv-db-01"));
       const wo = (number: string, status: "scheduled" | "in_progress" | "done") => ({
         number,
@@ -67,7 +69,7 @@ describe.skipIf(!canRunAuthTests)("query user", () => {
           wo("WO-TES-2", "in_progress"),
           wo("WO-TES-3", "done"),
         ]);
-      expect((await getUserForEdit(tx, rina.id))?.openWorkOrders).toBe(2);
+      expect((await getUserForEdit(tx, rina.id))?.openWorkOrders).toBe(6);
     });
   });
 

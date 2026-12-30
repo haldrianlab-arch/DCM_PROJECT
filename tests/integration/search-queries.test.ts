@@ -31,7 +31,9 @@ describe.skipIf(!canRunAuthTests)("pencarian device", () => {
     const { rows, total } = await searchDevices(db, "SRV-DB", 50);
     expect(total).toBe(2);
     expect(rows.map((row) => row.name)).toEqual(["srv-db-01", "srv-db-02"]);
-    expect(rows[0]).toMatchObject({ location: "RK-A01 · U38", status: "active" });
+    // Data demo PR 10: srv-db-01 punya WO Dikerjakan (WO-0010), jadi tampil Maintenance (T14).
+    expect(rows[0]).toMatchObject({ location: "RK-A01 · U38", status: "maintenance" });
+    expect(rows[1]).toMatchObject({ status: "active" });
     expect(rows[0].assetTag).toMatch(/^DCM-\d{4}$/);
   });
 

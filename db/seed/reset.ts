@@ -9,6 +9,7 @@ import { seedDevices } from "./devices";
 import { seedLocations } from "./locations";
 import { seedPlans } from "./plans";
 import { seedUsers } from "./users";
+import { seedWorkOrders } from "./work-orders";
 
 /**
  * Semua tabel aplikasi, dibaca langsung dari skema. Tabel baru di PR berikutnya otomatis
@@ -30,12 +31,13 @@ export type SeedSummary = {
   ports: number;
   cables: number;
   plans: number;
+  workOrders: number;
 };
 
 /**
  * Kembalikan database ke data demo (tech.md §11, NFR-08) dalam satu transaksi: kosongkan
- * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, cable, dan
- * maintenance plan. Gagal di tengah jalan berarti tidak ada yang berubah. Satu `TRUNCATE` untuk
+ * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, cable,
+ * maintenance plan, dan work order. Gagal di tengah jalan berarti tidak ada yang berubah. Satu `TRUNCATE` untuk
  * semua tabel tidak terhalang foreign key (urutan hapus tidak perlu diatur) dan ikut
  * mengosongkan counter, sehingga asset tag dan nomor WO mulai lagi dari 0001.
  */
@@ -52,6 +54,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
     const inventory = await seedDevices(tx, catalog, racks);
     const cableCount = await seedCables(tx);
     const planCount = await seedPlans(tx, users);
+    const woCount = await seedWorkOrders(tx, users);
 
     const [counts] = (
       await tx.execute<{ sites: number; rooms: number; manufacturers: number }>(
@@ -72,6 +75,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
       ports: inventory.ports,
       cables: cableCount,
       plans: planCount,
+      workOrders: woCount,
     };
   });
 }
