@@ -8,6 +8,7 @@ import {
   maintenancePlans,
   manufacturers,
   models,
+  notifications,
   ports,
   racks,
   rooms,
@@ -98,7 +99,10 @@ export async function createTestDevice(
   return { ...device, name };
 }
 
-/** Hapus cable, device, WO, maintenance plan, serta site, room, dan rack uji milik `prefix`. */
+/**
+ * Hapus cable, device, WO beserta notifikasinya, maintenance plan, serta site, room, dan rack
+ * uji milik `prefix`.
+ */
 export async function removeDeviceTestData(prefix: string) {
   const db = getDb();
   const rows = await db
@@ -115,6 +119,12 @@ export async function removeDeviceTestData(prefix: string) {
     await db
       .delete(cables)
       .where(or(inArray(cables.portAId, portIds), inArray(cables.portBId, portIds)));
+    // Notifikasi penugasan (PR 10) menahan WO (restrict); checklist WO ikut terhapus (cascade).
+    const woIds = db
+      .select({ id: workOrders.id })
+      .from(workOrders)
+      .where(inArray(workOrders.deviceId, deviceIds));
+    await db.delete(notifications).where(inArray(notifications.workOrderId, woIds));
     await db.delete(workOrders).where(inArray(workOrders.deviceId, deviceIds));
     // Plan menahan device (restrict); checklist-nya ikut terhapus (cascade).
     await db.delete(maintenancePlans).where(inArray(maintenancePlans.deviceId, deviceIds));
