@@ -416,8 +416,8 @@ test.describe("HAL-08 daftar device dan hak akses", () => {
       await expect(async () => {
         await box.fill("");
         await box.fill("srv-db-01");
-        await expect(page).toHaveURL(/q=srv-db-01/, { timeout: 3_000 });
-      }).toPass({ timeout: 20_000 });
+        await expect(page).toHaveURL(/q=srv-db-01/, { timeout: 10_000 });
+      }).toPass({ timeout: 40_000 });
       const row = page.getByRole("row", { name: /srv-db-01/ });
       await expect(row).toContainText("RK-A01 · U38");
       await expect(row).toContainText("Garansi habis");
@@ -437,9 +437,15 @@ test.describe("HAL-08 daftar device dan hak akses", () => {
 
     await test.step("Filter rack Tanpa rack lewat menu filter", async () => {
       await page.goto("/devices");
-      await page.getByRole("button", { name: "Rack", exact: true }).click();
-      await page.getByRole("menuitemradio", { name: "Tanpa rack" }).click();
-      await expect(page).toHaveURL(/rack=none/);
+      // URL baru berubah setelah server selesai merender daftar; di lokal server menunggu Neon
+      // us-east-2, sehingga saat banyak worker berjalan perlu lebih dari 5 detik. Diulang bila
+      // klik jatuh sebelum halaman selesai hidrasi (menu tertutup tanpa navigasi).
+      await expect(async () => {
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Rack", exact: true }).click();
+        await page.getByRole("menuitemradio", { name: "Tanpa rack" }).click({ timeout: 3_000 });
+        await expect(page).toHaveURL(/rack=none/, { timeout: 10_000 });
+      }).toPass({ timeout: 40_000 });
       for (const name of ["ups-01", "ups-02", "crac-01", "crac-02"]) {
         await expect(page.getByRole("row", { name: new RegExp(`^${name}`) })).toContainText(
           "Ruang Server Gedung A · tanpa rack",
