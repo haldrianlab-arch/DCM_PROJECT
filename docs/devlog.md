@@ -6,7 +6,39 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 8 di-merge ke `main` (PR 8 user, pencarian, dan audit log, PR #17, 16 Des 2026). Produksi https://dcmproject.vercel.app berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); PR 8 tidak menambah data demo dan tanpa migrasi, jadi produksi tidak perlu di-seed ulang. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), dan Audit log berjalan. Branch Neon `preview/feat/08-user-pencarian-audit` perlu dihapus tim. PR 9 (maintenance plan) sedang dikerjakan di branch `feat/09-maintenance-plan` (sesi 21)
+**Status saat ini:** Tahap Build. PR 1 sampai PR 9 di-merge ke `main` (PR 9 maintenance plan, PR #19, 30 Des 2026). Produksi https://dcmproject.vercel.app masih berisi data demo sampai PR 7 (4 akun demo, 34 device, 657 port, 46 cable); data demo PR 9 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 19 maintenance plan) menunggu persetujuan tim untuk seed ulang produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, dan Maintenance plan berjalan. Branch Neon `preview/feat/09-maintenance-plan` perlu dihapus tim. Berikutnya PR 10 (work order).
+
+---
+
+## Sesi 22: PR 9 di-merge, pelajaran kelistrikan data center (Tahap Build)
+
+**Dikerjakan**
+- Tim menyetujui preview pada 30 Des 2026. `pnpm test:evidence` dijalankan (lihat sesi 21), `docs/testing/` di-commit sebagai commit terakhir, dan tim me-merge PR #19.
+- Branch `docs/status-pr-09`: status di devlog, README, `DOKUMEN.md`, dan catatan data demo di `CLAUDE.md` agar sesi berikutnya tahu isi data demo dan alasannya.
+
+**Pelajaran: konsep dasar kelistrikan data center**
+
+Saat meninjau preview, tim bingung membaca panel dampak ups-01. Hitungan aplikasi benar, tetapi data demonya tidak seperti ruang server sungguhan. Tim lalu mempelajari konsep dasarnya lewat diagram (dibuat di halaman artifact Claude milik Haldrian):
+
+```
+PLN / genset → panel listrik gedung → UPS-A → PDU-A (di rack) → PSU1 setiap device
+                                    → UPS-B → PDU-B (di rack) → PSU2 setiap device
+```
+
+- **UPS** menyimpan daya di baterai agar device tetap hidup beberapa menit saat listrik PLN padam, sampai genset menyala. **PDU** adalah stop kontak besar di dalam rack yang membagi daya dari UPS ke device. **PSU** adalah power supply di dalam device; server dan switch biasanya punya dua.
+- **Redundansi jalur A/B**: dua PSU dicolok ke dua jalur yang berbeda sampai ke UPS-nya. Gunanya untuk maintenance: UPS-A bisa dimatikan untuk ganti baterai dan semua device tetap hidup lewat jalur B. Device yang hanya tersambung ke satu jalur adalah risiko yang dicari impact analysis.
+- **Yang salah di data lama** (PR 7): `ups-01` menyuplai PDU-A dan PDU-B sekaligus di RK-A01 dan RK-A02 (dua jalur bersumber satu UPS, jadi bukan redundansi sungguhan), PDU-B RK-A03 dan RK-A04 tidak punya sumber, dan hanya server yang punya cable daya (switch, firewall, storage seolah tanpa listrik).
+- **Data sekarang** (PRD Lampiran A, keputusan 50): `ups-01` → 4 PDU-A, `ups-02` → 4 PDU-B; server, switch ToR, core switch, firewall, dan storage dicolok ke kedua PDU di rack-nya; PSU2 `srv-backup-01` sengaja kosong. Total 35 device (`ups-02` = DCM-0035), 664 port, 61 cable (C-0001..0012 data, C-0013..0035 daya server, C-0036..0039 fiber core → ToR, C-0040..0043 ups-01 → PDU-A, C-0044..0047 ups-02 → PDU-B, C-0048..0061 daya device lain), dan 19 maintenance plan.
+- **Cara membaca panel**: ups-01 menampilkan *"23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain"* dan *"Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan."* Yang ikut mati adalah 4 PDU-A dan `srv-backup-01`.
+
+**Keputusan**
+- Catatan data demo masuk `CLAUDE.md` (bagian "Data demo"), bukan hanya devlog, karena dibaca otomatis setiap sesi: data demo harus realistis, device baru ditaruh di akhir seed, dan perubahan data demo selalu bersama tesnya.
+- Diagram topologi otomatis di aplikasi tetap fitur Could ("visual graf topologi"), ditunda sampai semua Must selesai.
+
+**Berikutnya**
+- Seed ulang produksi agar berisi data demo PR 9 (menunggu persetujuan tim; cek host `.env.production.local` bukan branch `dev` dan cocokkan isi produksi dengan status di atas, perintah baca saja).
+- Tim menghapus branch Neon `preview/feat/09-maintenance-plan`; berkas `.env.preview.local` di laptop Haldrian boleh dihapus.
+- PR 10 (work order). Pertanyaan terbuka untuk rencananya: BR-21 belum memperhitungkan jalur cadangan yang device-nya sedang Maintenance (status Maintenance baru muncul saat WO dikerjakan).
 
 ---
 

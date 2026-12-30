@@ -125,6 +125,14 @@ Format: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`, ringkas
 
 Sebelum commit pertama, pastikan tidak ada perubahan lain yang sudah masuk daftar commit (`git status`; `git mv` langsung memasukkannya). Masukkan berkas per commit dengan path folder, bukan path berkas yang sudah dipindah.
 
+## Data demo (PRD Lampiran A)
+
+Data demo harus masuk akal untuk ruang server sungguhan, karena tim dan dosen membaca layar dari data itu. Bila tim bingung membaca suatu layar, periksa dulu apakah datanya realistis sebelum mengubah tampilan (pelajaran tinjauan preview PR 9: panel dampak ups-01 benar hitungannya tetapi datanya mencampur jalur daya).
+
+- Kelistrikan dua jalur (PRD keputusan 50): `ups-01` → keempat PDU-A → PSU1 setiap device, `ups-02` → keempat PDU-B → PSU2. Setiap device yang butuh listrik (server, switch, firewall, storage) dicolok ke kedua jalur. PSU2 `srv-backup-01` sengaja kosong sebagai contoh device yang ikut mati. PLN, genset, dan panel listrik gedung tidak dicatat (aplikasi mulai dari UPS). Konsepnya dijelaskan di `docs/penjelasan/pr-09-maintenance-plan.md` bagian kelistrikan.
+- Device demo baru ditambahkan di akhir daftar seed agar asset tag device lain tidak bergeser. Label cable dan jumlah device dipakai tes integrasi dan E2E (seed, cable-queries, device-queries, plan-queries, cables.spec, devices.spec), jadi ubah data demo bersama tesnya, dan perbarui PRD Lampiran A (tanya tim dulu).
+- Panel dampak (BR-21) hanya melihat cable, belum status device: jalur cadangan yang device-nya sedang Maintenance tetap dihitung menyala. Diputuskan di rencana PR 10.
+
 ## Area rawan (PRD §11)
 
 Validasi posisi rack, cron (duplikasi dan zona waktu), status device dan WO, impact analysis (arah cable A/B). Tulis tes paling lengkap di sini dan sebutkan di PR bila menyentuhnya.
