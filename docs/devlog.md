@@ -45,8 +45,9 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Tes PR 9 setelah tinjauan: 55 unit, 49 integrasi, 9 skenario E2E (18 run). Tes lama yang bergantung pada label cable dan jumlah device disesuaikan (cable-actions memakai port yang masih kosong).
 
 **Berikutnya**
-- Tim meninjau ulang preview. Database preview salinan produksi, jadi kelistrikan baru dan 19 plan baru terlihat setelah produksi di-seed ulang; perubahan tampilan (judul panel, menu baris) sudah terlihat.
+- Database preview (branch Neon `preview/feat/09-maintenance-plan`, host `ep-flat-sound`) di-seed atas persetujuan tim pada 30 Des 2026 agar data PR 9 terlihat (35 device, 61 cable, 19 plan); produksi tidak tersentuh. Tim menyatakan preview oke pada 30 Des 2026. Catatan: buka preview lewat tautan di PR GitHub, bukan tautan dari Neon console, karena tautan Neon bisa menunjuk deployment lama.
 - Setelah preview oke: `pnpm test:evidence` (sekitar 20 menit), commit `docs/testing/` sebagai commit terakhir, baru merge.
+- Pertanyaan terbuka untuk rencana PR 10 (ditemukan tim saat tinjauan): BR-21 hanya melihat cable, sehingga panel dampak ups-01 tetap menulis "Tetap menyala lewat jalur cadangan" walaupun `ups-02` sedang Maintenance. Status Maintenance baru bisa terjadi setelah WO dikerjakan (PR 10), jadi diputuskan dan diuji di sana (pilihan: jalur cadangan yang sedang Maintenance dihitung ikut mati, atau diberi peringatan).
 - Setelah merge: produksi perlu di-seed ulang agar berisi 35 device, 61 cable, dan 19 maintenance plan (menunggu persetujuan tim; cek host `.env.production.local` bukan branch `dev`).
 
 ---
