@@ -9,6 +9,7 @@ import {
   formatShortLocation,
   formatDate,
   formatDateTime,
+  formatInterval,
   formatWatt,
   parseIdNumber,
 } from "@/lib/format";
@@ -109,5 +110,13 @@ describe("waktu kejadian dalam WIB (design.md §6.5, audit log)", () => {
   it("17.30 UTC sudah berganti tanggal di WIB; jam memakai 00, bukan 24", () => {
     expect(formatDateTime("2026-12-31T17:00:00Z")).toBe("1 Jan 2027, 00.00");
     expect(formatDateTime("2026-05-04T16:59:00Z")).toBe("4 Mei 2026, 23.59");
+  });
+});
+
+describe("interval maintenance plan (design.md HAL-16)", () => {
+  it("setiap 3 bulan, setiap 2 minggu, setiap 14 hari", () => {
+    expect(formatInterval(3, "month")).toBe("setiap 3 bulan");
+    expect(formatInterval(2, "week")).toBe("setiap 2 minggu");
+    expect(formatInterval(14, "day")).toBe("setiap 14 hari");
   });
 });

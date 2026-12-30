@@ -361,6 +361,7 @@ describe("impactPanel (KOM-36)", () => {
   it("device tanpa cable: total 0 dan tanpa kelompok (US-IMP-01 AC2)", () => {
     expect(impactPanel("srv", [power("pdu", "outlet1", "x", "PSU1")], names([]))).toEqual({
       total: 0,
+      direct: 0,
       groups: [],
     });
   });
@@ -425,6 +426,24 @@ describe("impactPanel (KOM-36)", () => {
     ]);
     expect(rows[0].deviceName).toBe("pdu-a01-a");
     expect(rows[1].links).toEqual([]);
+  });
+
+  it("ringkasan: jumlah device langsung dan jumlah per label (tinjauan preview PR 9)", () => {
+    // Jalur A dan B terpisah: ups-a → pdu-a, ups-b → pdu-b; srv-1 dua PSU, srv-2 hanya PSU1.
+    const cables = [
+      power("ups-a", "outlet1", "pdu-a", "inlet"),
+      power("ups-b", "outlet1", "pdu-b", "inlet"),
+      power("pdu-a", "outlet1", "srv-1", "PSU1"),
+      power("pdu-b", "outlet1", "srv-1", "PSU2"),
+      power("pdu-a", "outlet2", "srv-2", "PSU1"),
+    ];
+    const panel = impactPanel("ups-a", cables, names([]));
+    expect([panel.total, panel.direct]).toEqual([3, 1]);
+    expect(panel.groups[0].outcomes).toEqual({ down: 2, backup: 1 });
+    // Server: semua tetangga di hulu, tanpa label hasil.
+    const server = impactPanel("srv-1", cables, names([]));
+    expect([server.total, server.direct]).toEqual([2, 2]);
+    expect(server.groups[0].outcomes).toEqual({ down: 0, backup: 0 });
   });
 
   it("satu device lewat dua cable tampil sekali dengan dua pasangan port", () => {

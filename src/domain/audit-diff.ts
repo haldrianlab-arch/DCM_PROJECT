@@ -114,11 +114,18 @@ const FIELDS: Record<string, FieldDef> = {
   cancelledAt: { label: "Waktu dibatalkan", format: { kind: "datetime" } },
   createdBy: { label: "Dibuat oleh", format: ref("user") },
   ports: { label: "Port", format: { kind: "list" } },
+  items: { label: "Checklist", format: { kind: "list" } },
   portTemplates: { label: "Port template", format: { kind: "portTemplates" } },
 };
 
-/** Arti field yang berbeda per entitas (status dan tipe WO). */
+/** Status maintenance plan disimpan sebagai kolom `active` (keputusan PR 9, P5). */
+const PLAN_STATUS_LABEL: Record<string, string> = { true: "Aktif", false: "Nonaktif" };
+
+/** Arti field yang berbeda per entitas (status dan tipe WO, status maintenance plan). */
 const ENTITY_FIELDS: Partial<Record<AuditEntity, Record<string, FieldDef>>> = {
+  maintenance_plan: {
+    active: { label: "Status", format: enumOf(PLAN_STATUS_LABEL) },
+  },
   work_order: {
     status: { label: "Status", format: enumOf(WO_STATUS_LABEL) },
     type: { label: "Jenis", format: enumOf(WO_TYPE_LABEL) },
@@ -276,8 +283,8 @@ export function auditRefIds(
 
 /**
  * Tautan objek di MOD-09 bila halamannya ada (design.md §5.1). Site dan room tampil di halaman
- * Lokasi; manufacturer dan device function di daftarnya. Maintenance plan dan WO menyusul di
- * PR 9-10. Server tetap memastikan objeknya masih ada sebelum memakai tautan ini.
+ * Lokasi; manufacturer dan device function di daftarnya; maintenance plan di HAL-18 (PR 9). WO
+ * menyusul di PR 10. Server tetap memastikan objeknya masih ada sebelum memakai tautan ini.
  */
 export function auditEntityHref(entity: AuditEntity, id: string): string | null {
   switch (entity) {
@@ -299,6 +306,7 @@ export function auditEntityHref(entity: AuditEntity, id: string): string | null 
     case "device_function":
       return "/device-functions";
     case "maintenance_plan":
+      return `/maintenance-plans/${id}`;
     case "work_order":
       return null;
   }

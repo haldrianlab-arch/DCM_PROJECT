@@ -8,7 +8,7 @@ import { canRunDbTests } from "./db-helpers";
 /**
  * Nomor berurutan (T15). Counter dikosongkan sebelum setiap tes, sehingga nomor pertama
  * selalu 0001. Isi counter dikembalikan di akhir: device seed (PR 6) sudah memakai
- * DCM-0001 s.d. DCM-0034, jadi counter kosong akan membuat asset tag berikutnya bentrok.
+ * DCM-0001 s.d. DCM-0035, jadi counter kosong akan membuat asset tag berikutnya bentrok.
  */
 describe.skipIf(!canRunDbTests)("counter nomor berurutan (BR-07, BR-15)", () => {
   const db = getDb();

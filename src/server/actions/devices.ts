@@ -39,6 +39,7 @@ import {
   deviceSchema,
   updateDeviceSchema,
 } from "@/domain/schemas/devices";
+import { authorize } from "@/server/authz";
 import { writeAudit } from "@/server/audit";
 import { getDb, type Tx } from "@/server/db/client";
 import { constraintOf, PG_UNIQUE_VIOLATION, pgError } from "@/server/db/errors";
@@ -60,8 +61,9 @@ import {
   readModelShared,
   type DeviceRow,
 } from "@/server/devices";
+import { deviceActionData, getDeviceDetail, type DeviceActionData } from "@/server/queries/devices";
 import { adminMutation, duplicate, type RevalidateTarget } from "./mutation";
-import { fail, ok, type ActionFailure, type ActionResult } from "./result";
+import { fail, ok, validationFailure, type ActionFailure, type ActionResult } from "./result";
 
 type Reader = Pick<Tx, "select">;
 
@@ -389,4 +391,19 @@ export async function deleteDevice(input: unknown): Promise<ActionResult<undefin
       return ok(undefined);
     },
   });
+}
+
+/**
+ * Data MOD-06 untuk menu baris HAL-08 (tinjauan preview PR 9: menu titik tiga seragam dengan
+ * tabel lain). Server action baca saja, hanya Admin; dibaca saat item menu dipilih agar daftar
+ * tidak menghitung dampak setiap baris.
+ */
+export async function getDeviceActionData(input: unknown): Promise<ActionResult<DeviceActionData>> {
+  const auth = await authorize("admin");
+  if (!auth.ok) return fail(auth.code, auth.message);
+  const parsed = deleteDeviceSchema.safeParse(input);
+  if (!parsed.success) return validationFailure(parsed.error);
+  const device = await getDeviceDetail(getDb(), parsed.data.id);
+  if (!device) return fail("not_found", DEVICE_NOT_FOUND);
+  return ok(deviceActionData(device));
 }

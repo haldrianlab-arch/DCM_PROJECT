@@ -173,3 +173,6 @@ export const ZERO_U_NOTE = "Device 0U dipasang tanpa posisi U.";
 
 /** Keterangan model terkunci pada mode ubah (design.md HAL-09). */
 export const MODEL_LOCKED_NOTE = "Model tidak dapat diubah karena port sudah terbentuk";
+
+/** Judul MOD-06 varian informasi bila data menu baris HAL-08 gagal dibaca (device terhapus). */
+export const ACTION_LOAD_FAILED_TITLE = "Data tidak dapat dimuat";

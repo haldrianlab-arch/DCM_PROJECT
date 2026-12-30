@@ -56,6 +56,30 @@ export function addInterval(date: IsoDate, value: number, unit: IntervalUnit): I
   return format(next, ISO_FORMAT);
 }
 
+/**
+ * Tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4). Tenggat yang belum
+ * lewat (termasuk hari ini, BR-10) dipakai apa adanya. Tenggat yang sudah lewat dimajukan
+ * kelipatan interval dari tenggat lama sampai tidak lagi sebelum hari ini, sehingga irama
+ * jadwalnya tetap: 1 Mar + 3 bulan berulang → 1 Jan tahun berikutnya bila hari ini 16 Des.
+ * Kelipatan dihitung dari tenggat lama (bukan ditambah satu per satu), sehingga tanggal 31
+ * tidak bergeser: 31 Jan + 2 bulan = 31 Mar, bukan 28 Mar.
+ */
+export function resumeDue(
+  nextDue: IsoDate,
+  value: number,
+  unit: IntervalUnit,
+  today: IsoDate,
+): IsoDate {
+  if (nextDue >= today || value <= 0) return nextDue;
+  let step = 1;
+  let candidate = addInterval(nextDue, value, unit);
+  while (candidate < today) {
+    step++;
+    candidate = addInterval(nextDue, value * step, unit);
+  }
+  return candidate;
+}
+
 /** Batas "Garansi segera habis" (US-DEV-04 AC2): 30 hari atau kurang. */
 export const WARRANTY_SOON_DAYS = 30;
 

@@ -96,7 +96,10 @@ describe("pesan cable", () => {
 describe("teks panel dampak (KOM-36)", () => {
   it("judul, keterangan, via, dan label hasil", () => {
     expect(impactPanelTitle(3, "srv-db-01")).toBe("3 device terhubung ke srv-db-01");
-    expect(impactCaption("pdu-a01-a")).toBe("Bila pdu-a01-a dimatikan:");
+    expect(impactPanelTitle(3, "srv-db-01", 3)).toBe("3 device terhubung ke srv-db-01");
+    expect(impactCaption("pdu-a01-a", "power", { down: 0, backup: 6 })).toBe(
+      "Bila pdu-a01-a dimatikan: 6 tetap menyala lewat jalur cadangan.",
+    );
     expect(impactViaText("pdu-a01-a")).toBe("lewat pdu-a01-a");
     expect(IMPACT_OUTCOME_LABEL).toEqual({
       power: {
@@ -108,5 +111,31 @@ describe("teks panel dampak (KOM-36)", () => {
         backup: "Tetap terhubung lewat jalur cadangan",
       },
     });
+  });
+
+  it("judul menyebut jumlah langsung bila ada device lewat device lain (tinjauan preview PR 9)", () => {
+    expect(impactPanelTitle(23, "ups-01", 4)).toBe(
+      "23 device terhubung ke ups-01: 4 langsung, 19 lewat device lain",
+    );
+    expect(impactPanelTitle(1250, "ups-01", 4)).toBe(
+      "1.250 device terhubung ke ups-01: 4 langsung, 1.246 lewat device lain",
+    );
+  });
+
+  it.each([
+    [
+      "power",
+      { down: 5, backup: 18 },
+      "Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan.",
+    ],
+    ["power", { down: 2, backup: 0 }, "Bila ups-01 dimatikan: 2 ikut mati."],
+    ["data", { down: 16, backup: 0 }, "Bila ups-01 dimatikan: 16 ikut terputus."],
+    [
+      "data",
+      { down: 1, backup: 2 },
+      "Bila ups-01 dimatikan: 1 ikut terputus dan 2 tetap terhubung lewat jalur cadangan.",
+    ],
+  ] as const)("ringkasan kelompok %s %o", (group, outcomes, text) => {
+    expect(impactCaption("ups-01", group, outcomes)).toBe(text);
   });
 });

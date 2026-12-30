@@ -7,6 +7,7 @@ import { seedCables } from "./cables";
 import { seedCatalog } from "./catalog";
 import { seedDevices } from "./devices";
 import { seedLocations } from "./locations";
+import { seedPlans } from "./plans";
 import { seedUsers } from "./users";
 
 /**
@@ -28,14 +29,15 @@ export type SeedSummary = {
   devices: number;
   ports: number;
   cables: number;
+  plans: number;
 };
 
 /**
  * Kembalikan database ke data demo (tech.md §11, NFR-08) dalam satu transaksi: kosongkan
- * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, dan cable. Gagal di tengah jalan
- * berarti tidak ada yang berubah. Satu `TRUNCATE` untuk semua tabel tidak terhalang foreign
- * key (urutan hapus tidak perlu diatur) dan ikut mengosongkan counter, sehingga asset tag
- * dan nomor WO mulai lagi dari 0001.
+ * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, cable, dan
+ * maintenance plan. Gagal di tengah jalan berarti tidak ada yang berubah. Satu `TRUNCATE` untuk
+ * semua tabel tidak terhalang foreign key (urutan hapus tidak perlu diatur) dan ikut
+ * mengosongkan counter, sehingga asset tag dan nomor WO mulai lagi dari 0001.
  */
 export async function resetDemoData(db: Db, password: string): Promise<SeedSummary> {
   if (password.length < 8) throw new Error("SEED_PASSWORD minimal 8 karakter.");
@@ -49,6 +51,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
     const catalog = await seedCatalog(tx);
     const inventory = await seedDevices(tx, catalog, racks);
     const cableCount = await seedCables(tx);
+    const planCount = await seedPlans(tx, users);
 
     const [counts] = (
       await tx.execute<{ sites: number; rooms: number; manufacturers: number }>(
@@ -68,6 +71,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
       devices: inventory.devices,
       ports: inventory.ports,
       cables: cableCount,
+      plans: planCount,
     };
   });
 }

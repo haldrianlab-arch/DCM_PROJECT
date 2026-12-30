@@ -6,17 +6,19 @@ import type { Tx } from "../../src/server/db/client";
 import { cables, devices, ports } from "../../src/server/db/schema";
 
 /**
- * Cable demo (PRD Lampiran A, keputusan PR 7 P1): 46 cable.
+ * Cable demo (PRD Lampiran A, keputusan PR 7 P1 dan PR 9): 61 cable.
  *
- * | Label           | Jumlah | Sambungan                                                    |
- * |-----------------|--------|--------------------------------------------------------------|
- * | C-0001..C-0012  | 12     | `eth0` setiap server → switch ToR rack-nya `port1`-`port3`   |
- * | C-0013..C-0036  | 24     | PDU-A `outletN` → server `PSU1`; PDU-B `outletN` → `PSU2`    |
- * | C-0037..C-0040  | 4      | `core-sw-01` `eth1`-`eth4` → `uplink1` setiap switch ToR     |
- * | C-0041..C-0046  | 6      | `ups-01` `outlet1`-`outlet6` → `inlet` empat PDU-A, PDU-B RK-A01 dan RK-A02 |
+ * | Label           | Jumlah | Sambungan                                                       |
+ * |-----------------|--------|-----------------------------------------------------------------|
+ * | C-0001..C-0012  | 12     | `eth0` setiap server → switch ToR rack-nya `port1`-`port3`      |
+ * | C-0013..C-0035  | 23     | PDU-A `outletN` → server `PSU1`; PDU-B `outletN` → `PSU2`, kecuali PSU2 srv-backup-01 |
+ * | C-0036..C-0039  | 4      | `core-sw-01` `eth1`-`eth4` → `uplink1` setiap switch ToR        |
+ * | C-0040..C-0047  | 8      | `ups-01` `outlet1`-`outlet4` → `inlet` PDU-A; `ups-02` → PDU-B   |
+ * | C-0048..C-0061  | 14     | PDU-A → `PSU1`, PDU-B → `PSU2` switch ToR, core switch, firewall, storage |
  *
- * Akibatnya di panel dampak: ups-01 dimatikan → 6 PDU dan 6 server RK-A01/RK-A02 ikut mati,
- * 6 server RK-A03/RK-A04 tetap menyala lewat PDU-B (jalur cadangan); core-sw-01 → 4 ToR dan
+ * Jalur daya A dan B terpisah seperti ruang server sungguhan: ups-01 dimatikan → 4 PDU-A ikut
+ * mati, semua device di belakangnya tetap menyala lewat PDU-B, kecuali srv-backup-01 yang PSU2-nya
+ * sengaja tidak dicolok (contoh temuan impact analysis, US-IMP-03). core-sw-01 → 4 ToR dan
  * 12 server ikut terputus. Port uplink sudah benar dari katalog (`eth0` server dan `uplink1`
  * C9300 bertanda uplink, port Nexus tidak), sehingga arah data core → ToR → server terbentuk.
  *
@@ -41,15 +43,31 @@ export const RACK_SERVERS: Readonly<Record<string, readonly string[]>> = {
   a04: ["srv-backup-01", "srv-lms-01", "srv-lms-02"],
 };
 
-/** PDU yang disuplai ups-01, urut outlet1 s.d. outlet6. */
-export const UPS_FED_PDUS = [
-  "pdu-a01-a",
-  "pdu-a02-a",
-  "pdu-a03-a",
-  "pdu-a04-a",
-  "pdu-a01-b",
-  "pdu-a02-b",
-] as const;
+/** Device selain server yang dicolok ke kedua PDU rack-nya, mulai `outlet4`. */
+export const RACK_OTHERS: Readonly<Record<string, readonly string[]>> = {
+  a01: ["sw-tor-01", "core-sw-01", "fw-01"],
+  a02: ["sw-tor-02"],
+  a03: ["sw-tor-03"],
+  a04: ["sw-tor-04", "stor-01"],
+};
+
+/** Device yang hanya dicolok ke PDU-A: PSU2 belum dipasang (temuan di panel dampak ups-01). */
+export const SINGLE_FED = "srv-backup-01";
+
+/** UPS per jalur: ups-01 → PDU-A, ups-02 → PDU-B. */
+export const UPS_BY_SIDE = { a: "ups-01", b: "ups-02" } as const;
+
+function powerPair(rack: string, device: string, outlet: number): DemoCable[] {
+  return (["a", "b"] as const)
+    .filter((side) => side === "a" || device !== SINGLE_FED)
+    .map((side): DemoCable => ({
+      a: [`pdu-${rack}-${side}`, `outlet${outlet}`],
+      b: [device, side === "a" ? "PSU1" : "PSU2"],
+      type: "power",
+      color: "black",
+      lengthM: 1.5,
+    }));
+}
 
 function demoCables(): DemoCable[] {
   const racks = Object.entries(RACK_SERVERS);
@@ -62,16 +80,8 @@ function demoCables(): DemoCable[] {
       lengthM: 1,
     })),
   );
-  const powerCables = racks.flatMap(([rack, servers]) =>
-    servers.flatMap((server, i): DemoCable[] =>
-      (["a", "b"] as const).map((side, s) => ({
-        a: [`pdu-${rack}-${side}`, `outlet${i + 1}`],
-        b: [server, `PSU${s + 1}`],
-        type: "power",
-        color: "black",
-        lengthM: 1.5,
-      })),
-    ),
+  const serverPower = racks.flatMap(([rack, servers]) =>
+    servers.flatMap((server, i) => powerPair(rack, server, i + 1)),
   );
   const uplinks = racks.map(([rack], i): DemoCable => ({
     a: ["core-sw-01", `eth${i + 1}`],
@@ -80,14 +90,21 @@ function demoCables(): DemoCable[] {
     color: "yellow",
     lengthM: 3,
   }));
-  const ups = UPS_FED_PDUS.map((pdu, i): DemoCable => ({
-    a: ["ups-01", `outlet${i + 1}`],
-    b: [pdu, "inlet"],
-    type: "power",
-    color: "black",
-    lengthM: 5,
-  }));
-  return [...dataCables, ...powerCables, ...uplinks, ...ups];
+  const ups = (["a", "b"] as const).flatMap((side) =>
+    racks.map(([rack], i): DemoCable => ({
+      a: [UPS_BY_SIDE[side], `outlet${i + 1}`],
+      b: [`pdu-${rack}-${side}`, "inlet"],
+      type: "power",
+      color: "black",
+      lengthM: 5,
+    })),
+  );
+  const otherPower = racks.flatMap(([rack, servers]) =>
+    (RACK_OTHERS[rack] ?? []).flatMap((device, i) =>
+      powerPair(rack, device, servers.length + i + 1),
+    ),
+  );
+  return [...dataCables, ...serverPower, ...uplinks, ...ups, ...otherPower];
 }
 
 export const DEMO_CABLES: readonly DemoCable[] = demoCables();

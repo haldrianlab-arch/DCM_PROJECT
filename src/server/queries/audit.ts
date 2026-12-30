@@ -150,6 +150,7 @@ const ENTITY_KIND: Partial<Record<AuditEntity, AuditRefKind | "cable">> = {
   device_function: "device_function",
   model: "model",
   device: "device",
+  maintenance_plan: "maintenance_plan",
   user: "user",
   cable: "cable",
 };

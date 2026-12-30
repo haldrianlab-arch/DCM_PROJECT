@@ -2,12 +2,14 @@ import { alias } from "drizzle-orm/pg-core";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { DEMO_CABLES, UPS_FED_PDUS } from "../../db/seed/cables";
+import { DEMO_CABLES } from "../../db/seed/cables";
 import { DEMO_MODELS } from "../../db/seed/catalog";
 import { DEMO_DEVICES } from "../../db/seed/devices";
+import { DEMO_PLANS } from "../../db/seed/plans";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
 import { DEMO_USERS } from "../../db/seed/users";
 import { addDays, todayWIB, warrantyState } from "@/domain/dates";
+import { canAssignTechnician } from "@/domain/plan-rules";
 import { nextAssetTag } from "@/server/counters";
 import { getDb } from "@/server/db/client";
 import {
@@ -15,6 +17,8 @@ import {
   cables,
   deviceFunctions,
   devices,
+  maintenancePlanItems,
+  maintenancePlans,
   manufacturers,
   models,
   ports,
@@ -35,9 +39,10 @@ const EXPECTED_SUMMARY = {
   manufacturers: 6,
   deviceFunctions: 8,
   models: 11,
-  devices: 34,
-  ports: 657,
-  cables: 46,
+  devices: 35,
+  ports: 664,
+  cables: 61,
+  plans: 19,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -102,15 +107,20 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     await db.transaction(async (tx) => nextAssetTag(tx));
     const again = await resetDemoData(db, SEED_PASSWORD);
     expect(again).toEqual(EXPECTED_SUMMARY);
-    expect(await db.transaction(async (tx) => nextAssetTag(tx))).toBe("DCM-0035");
+    expect(await db.transaction(async (tx) => nextAssetTag(tx))).toBe("DCM-0036");
   });
 
-  it("NFR-08: 34 device demo (PRD Lampiran A): 28 di rack, 3 tanpa rack, 2 Stok, 1 Pensiun; asset tag DCM-0001 s.d. DCM-0034", async () => {
+  it("NFR-08: 35 device demo (PRD Lampiran A): 28 di rack, 4 tanpa rack, 2 Stok, 1 Pensiun; asset tag DCM-0001 s.d. DCM-0035", async () => {
     await resetDemoData(db, SEED_PASSWORD);
     const rows = await db.select().from(devices);
     expect(rows).toHaveLength(DEMO_DEVICES.length);
     expect(rows.filter((d) => d.rackId !== null)).toHaveLength(28);
-    expect(rows.filter((d) => d.status === "active" && d.rackId === null)).toHaveLength(3);
+    expect(
+      rows
+        .filter((d) => d.status === "active" && d.rackId === null)
+        .map((d) => d.name)
+        .sort(),
+    ).toEqual(["crac-01", "crac-02", "ups-01", "ups-02"]);
     expect(
       rows
         .filter((d) => d.status === "stock")
@@ -122,9 +132,11 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       expect([d.roomId, d.rackId, d.face, d.positionU]).toEqual([null, null, null, null]);
     }
     expect(rows.map((d) => d.assetTag).sort()).toEqual(
-      Array.from({ length: 34 }, (_, i) => `DCM-${String(i + 1).padStart(4, "0")}`),
+      Array.from({ length: 35 }, (_, i) => `DCM-${String(i + 1).padStart(4, "0")}`),
     );
     expect(rows.find((d) => d.name === "srv-web-01")?.assetTag).toBe("DCM-0001");
+    // ups-02 ditambahkan PR 9 paling akhir agar asset tag device lain tidak bergeser.
+    expect(rows.find((d) => d.name === "ups-02")?.assetTag).toBe("DCM-0035");
   });
 
   it("NFR-08: RK-A01 = 5,5U terpakai (13%), 4.300 / 5.000 W (86%), 2 PDU 0U tanpa data daya (wireframe 02)", async () => {
@@ -234,7 +246,7 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     expect(rows.find((r) => r.name === "AP8941")?.heightU).toBe(0);
   });
 
-  it("PR 7: 46 cable demo (Lampiran A, keputusan P1); cable daya selalu outlet di port A (T8)", async () => {
+  it("PR 9: 61 cable demo (Lampiran A, keputusan 46 dan 50); jalur daya A dari ups-01, jalur B dari ups-02; cable daya selalu outlet di port A (T8)", async () => {
     await resetDemoData(db, SEED_PASSWORD);
     const portA = alias(ports, "port_a");
     const portB = alias(ports, "port_b");
@@ -262,10 +274,10 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
 
     expect(rows).toHaveLength(DEMO_CABLES.length);
     expect(rows.map((r) => r.label)).toEqual(
-      Array.from({ length: 46 }, (_, i) => `C-${String(i + 1).padStart(4, "0")}`),
+      Array.from({ length: 61 }, (_, i) => `C-${String(i + 1).padStart(4, "0")}`),
     );
     const count = (type: string) => rows.filter((r) => r.type === type).length;
-    expect([count("cat6"), count("power"), count("fiber"), count("dac")]).toEqual([12, 30, 4, 0]);
+    expect([count("cat6"), count("power"), count("fiber"), count("dac")]).toEqual([12, 45, 4, 0]);
     for (const row of rows.filter((r) => r.type === "power")) {
       expect([row.aKind, row.bKind], row.label).toEqual(["power_outlet", "power_inlet"]);
     }
@@ -281,8 +293,34 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       bPort: "port1",
       bKind: "data",
     });
-    expect(rows.filter((r) => r.a === "ups-01").map((r) => [r.aPort, r.b, r.bPort])).toEqual(
-      UPS_FED_PDUS.map((pdu, i) => [`outlet${i + 1}`, pdu, "inlet"]),
+    const racks = ["a01", "a02", "a03", "a04"];
+    for (const [ups, side] of [
+      ["ups-01", "a"],
+      ["ups-02", "b"],
+    ]) {
+      expect(rows.filter((r) => r.a === ups).map((r) => [r.aPort, r.b, r.bPort])).toEqual(
+        racks.map((rack, i) => [`outlet${i + 1}`, `pdu-${rack}-${side}`, "inlet"]),
+      );
+    }
+    // Setiap device ber-PSU di rack dicolok ke PDU-A (PSU1) dan PDU-B (PSU2) rack-nya, kecuali
+    // PSU2 srv-backup-01 yang sengaja kosong (contoh temuan panel dampak).
+    const fed = rows.filter((r) => r.type === "power" && r.a.startsWith("pdu-"));
+    const psu = (side: "a" | "b") =>
+      fed
+        .filter((r) => r.a.endsWith(`-${side}`))
+        .map((r) => `${r.b} ${r.bPort} ${r.a.slice(4, 7)}`);
+    const inRack = Object.entries({
+      a01: ["srv-web-01", "srv-db-01", "srv-web-02", "sw-tor-01", "core-sw-01", "fw-01"],
+      a02: ["srv-app-01", "srv-app-02", "srv-db-02", "sw-tor-02"],
+      a03: ["srv-web-03", "srv-mail-01", "srv-file-01", "sw-tor-03"],
+      a04: ["srv-backup-01", "srv-lms-01", "srv-lms-02", "sw-tor-04", "stor-01"],
+    }).flatMap(([rack, names]) => names.map((name) => ({ rack, name })));
+    expect(psu("a").sort()).toEqual(inRack.map((d) => `${d.name} PSU1 ${d.rack}`).sort());
+    expect(psu("b").sort()).toEqual(
+      inRack
+        .filter((d) => d.name !== "srv-backup-01")
+        .map((d) => `${d.name} PSU2 ${d.rack}`)
+        .sort(),
     );
     expect(rows.filter((r) => r.a === "core-sw-01").map((r) => [r.aPort, r.b, r.bPort])).toEqual([
       ["eth1", "sw-tor-01", "uplink1"],
@@ -290,6 +328,64 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
       ["eth3", "sw-tor-03", "uplink1"],
       ["eth4", "sw-tor-04", "uplink1"],
     ]);
+  });
+
+  it("PR 9: 19 maintenance plan demo (Lampiran A, keputusan P1): 18 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12", async () => {
+    await resetDemoData(db, SEED_PASSWORD);
+    const today = todayWIB();
+    const rows = await db
+      .select({
+        id: maintenancePlans.id,
+        title: maintenancePlans.title,
+        device: devices.name,
+        category: deviceFunctions.category,
+        active: maintenancePlans.active,
+        intervalValue: maintenancePlans.intervalValue,
+        intervalUnit: maintenancePlans.intervalUnit,
+        nextDue: maintenancePlans.nextDue,
+        technician: user,
+      })
+      .from(maintenancePlans)
+      .innerJoin(devices, eq(devices.id, maintenancePlans.deviceId))
+      .innerJoin(deviceFunctions, eq(deviceFunctions.id, devices.functionId))
+      .leftJoin(user, eq(user.id, maintenancePlans.defaultTechnicianId));
+    expect(rows).toHaveLength(DEMO_PLANS.length);
+    expect(rows.filter((r) => r.active)).toHaveLength(18);
+    expect(rows.filter((r) => !r.active).map((r) => r.device)).toEqual(["srv-old-01"]);
+    expect(rows.map((r) => r.device)).not.toContain("srv-lms-02");
+
+    const byTitle = new Map(rows.map((r) => [r.title, r]));
+    expect(byTitle.get("Cek baterai ups-01")).toMatchObject({
+      intervalValue: 3,
+      intervalUnit: "month",
+      nextDue: addDays(today, 2),
+    });
+    expect(byTitle.get("Bersihkan filter crac-01")).toMatchObject({
+      intervalValue: 1,
+      nextDue: addDays(today, 3),
+      technician: null,
+    });
+    expect(byTitle.get("Update firmware sw-tor-01")).toMatchObject({
+      intervalValue: 6,
+      nextDue: addDays(today, 5),
+    });
+    expect(byTitle.get("Cek fisik server srv-db-01")?.nextDue).toBe(addDays(today, -3));
+    for (const row of rows) {
+      if (!row.technician) continue;
+      const tech = { ...row.technician, active: !row.technician.banned };
+      expect(canAssignTechnician(tech, row.category), row.title).toBe(true);
+    }
+
+    const items = await db
+      .select({ planId: maintenancePlanItems.planId, text: maintenancePlanItems.text })
+      .from(maintenancePlanItems)
+      .orderBy(asc(maintenancePlanItems.position));
+    for (const row of rows) {
+      expect(items.filter((i) => i.planId === row.id).length, row.title).toBeGreaterThan(0);
+    }
+    expect(
+      items.filter((i) => i.planId === byTitle.get("Cek baterai ups-01")?.id).map((i) => i.text),
+    ).toEqual(DEMO_PLANS[0].items);
   });
 
   it("seed menolak password pendek", async () => {

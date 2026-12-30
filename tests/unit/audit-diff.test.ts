@@ -158,6 +158,33 @@ describe("auditDiff", () => {
   });
 });
 
+describe("maintenance plan di audit (keputusan PR 9)", () => {
+  it("checklist tampil sebagai daftar dan status plan sebagai Aktif/Nonaktif", () => {
+    const plan = {
+      id: "p1",
+      title: "Cek baterai ups-01",
+      active: true,
+      items: ["Periksa panel indikator", "Jalankan self-test UPS"],
+    };
+    const rows = auditDiff("maintenance_plan", plan, {
+      ...plan,
+      active: false,
+      items: ["Periksa panel indikator"],
+    });
+    expect(rows.find((r) => r.field === "items")).toMatchObject({
+      label: "Checklist",
+      before: "Periksa panel indikator, Jalankan self-test UPS",
+      after: "Periksa panel indikator",
+      changed: true,
+    });
+    expect(rows.find((r) => r.field === "active")).toMatchObject({
+      label: "Status",
+      before: "Aktif",
+      after: "Nonaktif",
+    });
+  });
+});
+
 describe("auditRefIds dan auditEntityHref", () => {
   it("mengumpulkan id per jenis objek dari kedua sisi tanpa ganda", () => {
     const ids = auditRefIds([
@@ -168,10 +195,11 @@ describe("auditRefIds dan auditEntityHref", () => {
     expect(ids.has("site")).toBe(false);
   });
 
-  it("tautan objek MOD-09 sesuai sitemap; WO dan maintenance plan belum punya halaman", () => {
+  it("tautan objek MOD-09 sesuai sitemap; maintenance plan ke HAL-18, WO belum punya halaman", () => {
     expect(auditEntityHref("device", "x")).toBe("/devices/x");
     expect(auditEntityHref("user", "x")).toBe("/users/x/edit");
     expect(auditEntityHref("room", "x")).toBe("/locations");
+    expect(auditEntityHref("maintenance_plan", "x")).toBe("/maintenance-plans/x");
     expect(auditEntityHref("work_order", "x")).toBeNull();
   });
 });

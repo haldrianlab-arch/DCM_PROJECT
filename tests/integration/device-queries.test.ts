@@ -18,7 +18,7 @@ import { withRollback } from "./db-helpers";
 import { canRunAuthTests, SEED_PASSWORD } from "./helpers";
 
 /**
- * Query halaman device (HAL-08, HAL-09, HAL-10) terhadap data demo (34 device, PR 6). Data
+ * Query halaman device (HAL-08, HAL-09, HAL-10) terhadap data demo (35 device, PR 6 dan PR 9). Data
  * tambahan (WO Dikerjakan, device baru) disisipkan di transaksi yang selalu dibatalkan.
  */
 const db = getDb();
@@ -38,11 +38,11 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
   describe("HAL-08 daftar device", () => {
     it("25 baris per halaman, urut nama; halaman 2 berisi sisanya", async () => {
       const first = await listDevices(db, all, today);
-      expect(first.total).toBe(34);
+      expect(first.total).toBe(35);
       expect(first.rows).toHaveLength(25);
       expect(first.rows[0].name).toBe("core-sw-01");
       const second = await listDevices(db, { ...all, page: 2 }, today);
-      expect(second.rows).toHaveLength(9);
+      expect(second.rows).toHaveLength(10);
       expect(await listDevices(db, { ...all, page: 99 }, today)).toMatchObject({ page: 2 });
     });
 
@@ -102,7 +102,7 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
 
     it("filter device function, room, rack, dan Tanpa rack", async () => {
       const [ups] = await db.select().from(deviceFunctions).where(eq(deviceFunctions.name, "UPS"));
-      expect(await names({ functionId: ups.id })).toEqual(["ups-01"]);
+      expect(await names({ functionId: ups.id })).toEqual(["ups-01", "ups-02"]);
       const [roomB] = await db.select().from(rooms).where(eq(rooms.name, "Ruang Server Gedung B"));
       expect(await names({ roomId: roomB.id })).toEqual([]);
       const [a03] = await db.select().from(racks).where(eq(racks.name, "RK-A03"));
@@ -114,7 +114,7 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
         "srv-web-03",
         "sw-tor-03",
       ]);
-      expect(await names({ rack: NO_RACK })).toEqual(["crac-01", "crac-02", "ups-01"]);
+      expect(await names({ rack: NO_RACK })).toEqual(["crac-01", "crac-02", "ups-01", "ups-02"]);
     });
 
     it("filter garansi: habis dan segera habis (≤ 30 hari); batas hari ke-30 ikut", async () => {
@@ -190,7 +190,7 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
         positionU: 40,
         location: "RK-A01 · U40",
         inProgressWos: [],
-        impact: { cables: 3, activePlans: 0, plans: 0, scheduledWos: [], workOrders: 0 },
+        impact: { cables: 3, activePlans: 1, plans: 1, scheduledWos: [], workOrders: 0 },
       });
       expect(detail?.ports.map((p) => p.name)).toEqual(["eth0", "eth1", "PSU1", "PSU2"]);
       expect(detail?.rackResidents).toHaveLength(8);

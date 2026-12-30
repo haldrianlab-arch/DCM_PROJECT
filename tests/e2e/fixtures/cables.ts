@@ -6,7 +6,7 @@ import { createTestDevice, createTestRack, uniqueName } from "./devices";
 
 /**
  * Data uji E2E cable (US-CAB-01, US-CAB-02). Setiap tes memakai rack dan device uji sendiri
- * (server R650, switch ToR C9300, PDU AP8941), sehingga 46 cable demo tidak berubah dan proyek
+ * (server R650, switch ToR C9300, PDU AP8941), sehingga 61 cable demo tidak berubah dan proyek
  * desktop serta HP tidak berebut port. Nama diawali `cablePrefix` (nama proyek dan nomor
  * worker); pembersihan lewat `removeDeviceTestData(prefix)`, yang menghapus cable lebih dulu.
  */
