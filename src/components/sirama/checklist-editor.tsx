@@ -2,31 +2,40 @@
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
-import type { UseFieldArrayReturn, UseFormReturn } from "react-hook-form";
+import type { ArrayPath, FieldValues, UseFieldArrayReturn, UseFormReturn } from "react-hook-form";
 
 import { errorProps } from "@/components/sirama/use-action-submit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PLAN_ITEMS_MAX, type PlanFormValues } from "@/domain/schemas/plans";
+import { PLAN_ITEMS_MAX } from "@/domain/schemas/plans";
 
-type Form = UseFormReturn<PlanFormValues, unknown, unknown>;
-type ItemFields = UseFieldArrayReturn<PlanFormValues, "items">;
+/** Form apa pun yang punya daftar `items: { text }[]` (HAL-17, HAL-14). */
+type ChecklistValues = FieldValues & { items: { text: string }[] };
+type Form = UseFormReturn<ChecklistValues, unknown, unknown>;
+type ItemFields = UseFieldArrayReturn<ChecklistValues, "items">;
 
 /**
  * KOM-38 Editor checklist (design.md §8.4; US-MP-01 AC1). Setiap item satu kolom teks dengan
  * tombol naik, turun, dan hapus; "Tambah item" di bawah menambah item kosong yang langsung
- * difokuskan. Di HAL-17 minimal satu item (PRD Lampiran C), dicek skema saat Simpan.
+ * difokuskan. Di HAL-17 minimal satu item (PRD Lampiran C), dicek skema saat Simpan; di
+ * HAL-14 boleh kosong (US-WO-02 AC2).
  */
-export function ChecklistEditor({
-  form,
-  items,
+export function ChecklistEditor<T extends ChecklistValues>({
+  form: typedForm,
+  items: typedItems,
   error,
+  errorId = "plan-items-error",
 }: {
-  form: Form;
-  items: ItemFields;
+  form: UseFormReturn<T, unknown, unknown>;
+  items: UseFieldArrayReturn<T, ArrayPath<T> & "items">;
   /** Pesan tingkat daftar ("Tambahkan minimal satu item checklist."). */
   error?: string;
+  errorId?: string;
 }) {
+  // react-hook-form tidak dapat menyimpulkan bahwa `items` milik T sama dengan milik
+  // ChecklistValues; isi keduanya sama.
+  const form = typedForm as unknown as Form;
+  const items = typedItems as unknown as ItemFields;
   const rowErrors = form.formState.errors.items;
   const touched = form.formState.touchedFields.items;
   const count = items.fields.length;
@@ -54,7 +63,7 @@ export function ChecklistEditor({
         </ol>
       ) : null}
       {error ? (
-        <p id="plan-items-error" className="text-small text-status-red-text" role="alert">
+        <p id={errorId} className="text-small text-status-red-text" role="alert">
           {error}
         </p>
       ) : null}

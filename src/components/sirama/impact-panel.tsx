@@ -1,6 +1,7 @@
 import { ArrowLeftRight, CircleCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   IMPACT_GROUP_LABEL,
   IMPACT_OUTCOME_LABEL,
@@ -21,7 +22,8 @@ const linkClass =
 
 function Outcome({ row, group }: { row: PanelRow; group: PanelGroup["group"] }) {
   if (!row.outcome) return null;
-  const down = row.outcome === "down";
+  // "Ikut mati" dan "Jalur cadangan sedang Maintenance" sama-sama amber (keputusan PR 10, P1).
+  const down = row.outcome !== "backup";
   const Icon = down ? TriangleAlert : CircleCheck;
   return (
     <span
@@ -81,14 +83,49 @@ function Row({
   );
 }
 
+function Groups({ deviceName, panel }: { deviceName: string; panel: ImpactPanelData }) {
+  return panel.groups.map((group) => (
+    <div key={group.group} className="flex flex-col gap-1" data-testid={`impact-${group.group}`}>
+      <p className="text-small font-medium text-ink">
+        {IMPACT_GROUP_LABEL[group.group]} ({group.deviceCount.toLocaleString("id-ID")})
+      </p>
+      {group.rows.some((row) => row.outcome) ? (
+        <p className="sr-id text-small text-ink-muted" data-testid="impact-caption">
+          {impactCaption(deviceName, group.group, group.outcomes, group.maintenanceCauses)}
+        </p>
+      ) : null}
+      <ul className="flex flex-col divide-y divide-status-amber-line">
+        {group.rows.map((row) => (
+          <Row
+            key={`${row.deviceId}-${row.via?.id ?? "root"}`}
+            row={row}
+            group={group.group}
+            rootName={deviceName}
+          />
+        ))}
+      </ul>
+    </div>
+  ));
+}
+
 /**
  * KOM-36 Panel dampak (design.md §8.4; US-IMP-01 s.d. US-IMP-05): device yang terhubung
  * langsung beserta pasangan port, ditambah device di hilir rantai daya dan data dengan
  * keterangan "lewat [device]" dan label jalur cadangan. Label menggambarkan akibat bila device
- * dimatikan, bukan kondisi saat ini, sehingga memakai amber, bukan merah. Hanya informasi.
- * Dipakai HAL-10; nanti HAL-14, HAL-15, dan HAL-17.
+ * dimatikan, bukan kondisi saat ini, sehingga memakai amber, bukan merah. Jalur cadangan yang
+ * device-nya sedang Maintenance diberi label tersendiri (keputusan PR 10, P1). Hanya
+ * informasi. Dipakai HAL-10, HAL-14, HAL-17, dan versi ringkas (`compact`) di HAL-15: judul
+ * saja, daftar lengkap dibuka di tempat lewat "Lihat daftar" (keputusan PR 10, P6).
  */
-export function ImpactPanel({ deviceName, panel }: { deviceName: string; panel: ImpactPanelData }) {
+export function ImpactPanel({
+  deviceName,
+  panel,
+  compact = false,
+}: {
+  deviceName: string;
+  panel: ImpactPanelData;
+  compact?: boolean;
+}) {
   if (panel.total === 0) {
     return (
       <p
@@ -99,42 +136,34 @@ export function ImpactPanel({ deviceName, panel }: { deviceName: string; panel: 
       </p>
     );
   }
+  const title = impactPanelTitle(panel.total, deviceName, panel.direct);
+  const heading = (
+    <span className="flex items-center gap-2 text-body-strong text-ink">
+      <TriangleAlert className="size-icon-inline shrink-0 text-status-amber" aria-hidden />
+      <span className="sr-id">{title}</span>
+    </span>
+  );
+  const boxClass =
+    "flex flex-col gap-4 rounded-card border border-status-amber-line bg-status-amber-soft px-4 py-3";
+  if (compact) {
+    return (
+      <Collapsible asChild>
+        <section aria-label={title} className={boxClass} data-testid="impact-panel">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3>{heading}</h3>
+            <CollapsibleTrigger className="text-small text-air">Lihat daftar</CollapsibleTrigger>
+          </div>
+          <CollapsibleContent className="flex flex-col gap-4">
+            <Groups deviceName={deviceName} panel={panel} />
+          </CollapsibleContent>
+        </section>
+      </Collapsible>
+    );
+  }
   return (
-    <section
-      aria-label={impactPanelTitle(panel.total, deviceName, panel.direct)}
-      className="flex flex-col gap-4 rounded-card border border-status-amber-line bg-status-amber-soft px-4 py-3"
-      data-testid="impact-panel"
-    >
-      <h3 className="flex items-center gap-2 text-body-strong text-ink">
-        <TriangleAlert className="size-icon-inline shrink-0 text-status-amber" aria-hidden />
-        <span className="sr-id">{impactPanelTitle(panel.total, deviceName, panel.direct)}</span>
-      </h3>
-      {panel.groups.map((group) => (
-        <div
-          key={group.group}
-          className="flex flex-col gap-1"
-          data-testid={`impact-${group.group}`}
-        >
-          <p className="text-small font-medium text-ink">
-            {IMPACT_GROUP_LABEL[group.group]} ({group.deviceCount.toLocaleString("id-ID")})
-          </p>
-          {group.rows.some((row) => row.outcome) ? (
-            <p className="sr-id text-small text-ink-muted">
-              {impactCaption(deviceName, group.group, group.outcomes)}
-            </p>
-          ) : null}
-          <ul className="flex flex-col divide-y divide-status-amber-line">
-            {group.rows.map((row) => (
-              <Row
-                key={`${row.deviceId}-${row.via?.id ?? "root"}`}
-                row={row}
-                group={group.group}
-                rootName={deviceName}
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
+    <section aria-label={title} className={boxClass} data-testid="impact-panel">
+      <h3>{heading}</h3>
+      <Groups deviceName={deviceName} panel={panel} />
     </section>
   );
 }

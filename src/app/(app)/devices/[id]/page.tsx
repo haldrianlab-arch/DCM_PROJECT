@@ -1,3 +1,4 @@
+import { ClipboardPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,10 @@ import { AuditTable } from "@/components/sirama/audit-table";
 import { DeviceActions } from "@/components/sirama/device-actions";
 import { DevicePlans } from "@/components/sirama/device-plans";
 import { DevicePortTable } from "@/components/sirama/device-port-table";
+import {
+  DeviceOpenWorkOrders,
+  DeviceWorkOrderHistory,
+} from "@/components/sirama/device-work-orders";
 import { ImpactPanel } from "@/components/sirama/impact-panel";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
 import { LocationCard } from "@/components/sirama/location-card";
@@ -13,6 +18,7 @@ import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { RackElevation } from "@/components/sirama/rack-elevation";
 import { WarrantyBadge } from "@/components/sirama/warranty-badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { todayWIB, warrantyState } from "@/domain/dates";
@@ -20,6 +26,8 @@ import { formatDate, formatUnitRange, formatU } from "@/lib/format";
 import type { ImpactPanelData } from "@/domain/chain-impact";
 import { canConnectDevice } from "@/domain/cable-rules";
 import { canHavePlan } from "@/domain/plan-rules";
+import { NO_ACTIVE_TASK } from "@/domain/work-order-messages";
+import { canCreateWo } from "@/domain/work-order-rules";
 import { DEVICE_STATUS_LABEL, RACK_FACE_LABEL } from "@/lib/labels";
 import { paramOf } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
@@ -27,7 +35,12 @@ import { getDb } from "@/server/db/client";
 import { getDeviceHistory, type AuditEntryView } from "@/server/queries/audit";
 import { getImpactPanel } from "@/server/queries/cables";
 import { deviceActionData, type DeviceDetail } from "@/server/queries/devices";
-import { getDevicePlans } from "@/server/queries/plans";
+import { getDevicePlans, type DevicePlanRow } from "@/server/queries/plans";
+import {
+  getDeviceWorkOrders,
+  type WoCardRow,
+  type WoHistoryRow,
+} from "@/server/queries/work-orders";
 import { loadDevice } from "../load";
 
 export async function generateMetadata({ params }: PageProps<"/devices/[id]">): Promise<Metadata> {
@@ -177,6 +190,76 @@ function DevicePorts({
   );
 }
 
+/**
+ * Tab Maintenance (desktop) dan blok Maintenance (HP), design.md HAL-10: Admin "Buat WO
+ * korektif" (HAL-14 dengan device terisi; hanya device Aktif/Maintenance, BR-16), WO terbuka
+ * (KOM-42), maintenance plan aktif, lalu riwayat WO. Di HP WO terbuka sudah tampil di blok
+ * tugas aktif, jadi tidak diulang di blok ini.
+ */
+function DeviceMaintenance({
+  deviceId,
+  open,
+  history,
+  plans,
+  canAddPlan,
+  canAddWo,
+  showOpen,
+  today,
+}: {
+  deviceId: string;
+  open: WoCardRow[];
+  history: WoHistoryRow[];
+  plans: DevicePlanRow[];
+  canAddPlan: boolean;
+  canAddWo: boolean;
+  showOpen: boolean;
+  today: string;
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      {canAddWo ? (
+        <div>
+          <Button variant="secondary" asChild>
+            <Link href={`/work-orders/new?device=${deviceId}`}>
+              <ClipboardPlus aria-hidden />
+              Buat WO korektif
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+      {showOpen ? (
+        <section aria-labelledby="device-open-wo" className="flex flex-col gap-3">
+          <h2 id="device-open-wo" className="text-body-strong text-ink">
+            Work order terbuka
+          </h2>
+          <DeviceOpenWorkOrders workOrders={open} today={today} />
+        </section>
+      ) : null}
+      <section
+        aria-labelledby={`device-plans-${showOpen ? "tab" : "block"}`}
+        className="flex flex-col gap-3"
+      >
+        <h2 id={`device-plans-${showOpen ? "tab" : "block"}`} className="text-body-strong text-ink">
+          Maintenance plan aktif
+        </h2>
+        <DevicePlans deviceId={deviceId} plans={plans} canAdd={canAddPlan} />
+      </section>
+      <section
+        aria-labelledby={`device-wo-history-${showOpen ? "tab" : "block"}`}
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id={`device-wo-history-${showOpen ? "tab" : "block"}`}
+          className="text-body-strong text-ink"
+        >
+          Riwayat work order
+        </h2>
+        <DeviceWorkOrderHistory history={history} today={today} />
+      </section>
+    </div>
+  );
+}
+
 /** Tab Riwayat (desktop) dan blok Riwayat (HP): audit log device ini (US-AUD-01 AC4). */
 function DeviceHistory({ entries }: { entries: AuditEntryView[] }) {
   if (entries.length === 0) {
@@ -195,8 +278,9 @@ function DeviceHistory({ entries }: { entries: AuditEntryView[] }) {
  * dan Maintenance. `?tab=ports` dan `?tab=maintenance` membuka tab itu (kembali dari form
  * cable atau maintenance plan). Tab Riwayat (PR 8, US-AUD-01 AC4) berisi audit device ini;
  * hanya Admin yang boleh membuka audit log (PRD §5), jadi tab ini hanya tampil untuk Admin.
- * WO di tab Maintenance, QR, dan tombol Unduh label serta Buat WO korektif ditambahkan oleh PR
- * yang membawa datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
+ * PR 10: tab Maintenance berisi WO terbuka, riwayat WO, dan "Buat WO korektif"; di HP blok
+ * tugas aktif tampil di bawah kartu lokasi. QR dan Unduh label ditambahkan oleh PR yang membawa
+ * datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
  * Pensiunkan, Hapus.
  */
 export default async function DeviceDetailPage({
@@ -209,14 +293,25 @@ export default async function DeviceDetailPage({
   const today = todayWIB();
   const canManage = user.role === "admin";
   const db = getDb();
-  const [impact, plans, history] = await Promise.all([
+  const [impact, plans, workOrders, history] = await Promise.all([
     getImpactPanel(db, device.id),
     getDevicePlans(db, device.id),
+    getDeviceWorkOrders(db, device.id),
     canManage ? getDeviceHistory(db, device.id) : Promise.resolve(null),
   ]);
   const tabParam = paramOf(await searchParams, "tab");
   const tab = tabParam === "ports" || tabParam === "maintenance" ? tabParam : "summary";
   const canAddPlan = canManage && canHavePlan(device.storedStatus);
+  const maintenance = {
+    deviceId: device.id,
+    open: workOrders.open,
+    history: workOrders.history,
+    plans,
+    canAddPlan,
+    canAddWo: canManage && canCreateWo(device.storedStatus),
+    today,
+  };
+  const maintenanceCount = workOrders.open.length + plans.length;
 
   return (
     <PageBody>
@@ -247,7 +342,7 @@ export default async function DeviceDetailPage({
             <TabsTrigger value="ports" count={device.ports.length}>
               Port &amp; cable
             </TabsTrigger>
-            <TabsTrigger value="maintenance" count={plans.length}>
+            <TabsTrigger value="maintenance" count={maintenanceCount}>
               Maintenance
             </TabsTrigger>
             {history ? (
@@ -263,7 +358,7 @@ export default async function DeviceDetailPage({
             <DevicePorts device={device} impact={impact} canManage={canManage} />
           </TabsContent>
           <TabsContent value="maintenance">
-            <DevicePlans deviceId={device.id} plans={plans} canAdd={canAddPlan} />
+            <DeviceMaintenance {...maintenance} showOpen />
           </TabsContent>
           {history ? (
             <TabsContent value="history">
@@ -275,6 +370,16 @@ export default async function DeviceDetailPage({
 
       <div className="flex flex-col gap-4 md:hidden">
         <LocationCard location={device.location} place={placeText(device)} rack={device.rack} />
+        <section aria-labelledby="device-active-tasks" className="flex flex-col gap-3">
+          <h2 id="device-active-tasks" className="text-body-strong text-ink">
+            Tugas aktif
+          </h2>
+          <DeviceOpenWorkOrders
+            workOrders={workOrders.open}
+            today={today}
+            emptyText={NO_ACTIVE_TASK}
+          />
+        </section>
         <div className="flex flex-col divide-y divide-line border-y border-line">
           <Collapsible className="py-1">
             <CollapsibleTrigger className="w-full text-body-strong text-ink">
@@ -294,10 +399,10 @@ export default async function DeviceDetailPage({
           </Collapsible>
           <Collapsible className="py-1" defaultOpen={tab === "maintenance"}>
             <CollapsibleTrigger className="w-full text-body-strong text-ink">
-              Maintenance ({plans.length})
+              Maintenance ({maintenanceCount})
             </CollapsibleTrigger>
             <CollapsibleContent className="pt-2 pb-4">
-              <DevicePlans deviceId={device.id} plans={plans} canAdd={canAddPlan} />
+              <DeviceMaintenance {...maintenance} showOpen={false} />
             </CollapsibleContent>
           </Collapsible>
           {history ? (
