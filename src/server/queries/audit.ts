@@ -31,6 +31,7 @@ import {
   rooms,
   sites,
   user,
+  workOrders,
 } from "@/server/db/schema";
 import type { ListPage } from "./catalog";
 import type { DbLike } from "./locations";
@@ -85,7 +86,7 @@ const selection = {
 };
 
 /** Nama objek per jenis: `[tabel id, kolom nama]`. Model memakai "Manufacturer Model". */
-async function namesOf(db: DbLike, kind: AuditRefKind | "cable", ids: string[]) {
+async function namesOf(db: DbLike, kind: AuditRefKind | "cable" | "work_order", ids: string[]) {
   if (ids.length === 0) return [];
   switch (kind) {
     case "site":
@@ -138,11 +139,16 @@ async function namesOf(db: DbLike, kind: AuditRefKind | "cable", ids: string[]) 
         .select({ id: cables.id, name: cables.label })
         .from(cables)
         .where(inArray(cables.id, ids));
+    case "work_order":
+      return db
+        .select({ id: workOrders.id, name: workOrders.number })
+        .from(workOrders)
+        .where(inArray(workOrders.id, ids));
   }
 }
 
 /** Jenis objek audit yang punya halaman, dan tabel untuk memeriksa objeknya masih ada. */
-const ENTITY_KIND: Partial<Record<AuditEntity, AuditRefKind | "cable">> = {
+const ENTITY_KIND: Partial<Record<AuditEntity, AuditRefKind | "cable" | "work_order">> = {
   site: "site",
   room: "room",
   rack: "rack",
@@ -153,6 +159,7 @@ const ENTITY_KIND: Partial<Record<AuditEntity, AuditRefKind | "cable">> = {
   maintenance_plan: "maintenance_plan",
   user: "user",
   cable: "cable",
+  work_order: "work_order",
 };
 
 /** Ubah baris audit menjadi tampilan: nama pelaku, tautan objek, dan perbandingan. */

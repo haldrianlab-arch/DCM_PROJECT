@@ -44,3 +44,13 @@ export async function nextAssetTags(tx: Tx, count: number): Promise<string[]> {
 export async function nextWoNumber(tx: Tx): Promise<string> {
   return formatWoNumber(await nextValue(tx, "wo_number"));
 }
+
+/**
+ * `count` nomor WO berurutan sekaligus dengan satu upsert (seed data demo, tech.md §11):
+ * hasilnya sama dengan memanggil `nextWoNumber` `count` kali di transaksi yang sama.
+ */
+export async function nextWoNumbers(tx: Tx, count: number): Promise<string[]> {
+  if (count <= 0) return [];
+  const last = await nextValue(tx, "wo_number", count);
+  return Array.from({ length: count }, (_, i) => formatWoNumber(last - count + 1 + i));
+}
