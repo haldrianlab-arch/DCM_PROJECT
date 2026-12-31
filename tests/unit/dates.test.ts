@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   addInterval,
+  daysBetween,
   isIsoDate,
   resumeDue,
   todayWIB,
@@ -116,5 +117,15 @@ describe("tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4)"
 
   it("lewat bertahun-tahun dengan interval harian tetap selesai", () => {
     expect(resumeDue("2020-01-01", 1, "day", "2026-12-21")).toBe("2026-12-21");
+  });
+});
+
+describe("daysBetween (pengingat notifikasi, PR 11)", () => {
+  it("selisih hari kalender, melewati akhir bulan dan tahun, boleh negatif", () => {
+    expect(daysBetween("2026-10-08", "2026-10-11")).toBe(3);
+    expect(daysBetween("2026-10-11", "2026-10-11")).toBe(0);
+    expect(daysBetween("2026-10-11", "2026-10-06")).toBe(-5);
+    expect(daysBetween("2026-12-30", "2027-01-02")).toBe(3);
+    expect(daysBetween("2028-02-28", "2028-03-01")).toBe(2);
   });
 });
