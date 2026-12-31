@@ -1,6 +1,9 @@
 import { getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 
+import { notificationTotal } from "../../src/domain/cron-rules";
+import { todayWIB } from "../../src/domain/dates";
+import { runDailyCron } from "../../src/server/cron/daily";
 import type { Db } from "../../src/server/db/client";
 import * as schema from "../../src/server/db/schema";
 import { seedCables } from "./cables";
@@ -32,12 +35,17 @@ export type SeedSummary = {
   cables: number;
   plans: number;
   workOrders: number;
+  notifications: number;
 };
 
 /**
  * Kembalikan database ke data demo (tech.md §11, NFR-08) dalam satu transaksi: kosongkan
  * semua tabel dengan satu `TRUNCATE`, lalu isi akun demo, lokasi, katalog, device, cable,
- * maintenance plan, dan work order. Gagal di tengah jalan berarti tidak ada yang berubah. Satu `TRUNCATE` untuk
+ * maintenance plan, dan work order, lalu jalankan jadwal otomatis sekali (PR 11, P5 = A) agar
+ * notifikasi demo dihasilkan aturan yang sama dengan produksi. Pada hari seed jadwal itu tidak
+ * membuat WO baru (setiap plan dengan tenggat 7 hari atau kurang sudah punya WO terbuka); bila
+ * ternyata membuat WO, seed dibatalkan karena data demo tidak lagi sesuai Lampiran A. Gagal
+ * di tengah jalan berarti tidak ada yang berubah. Satu `TRUNCATE` untuk
  * semua tabel tidak terhalang foreign key (urutan hapus tidak perlu diatur) dan ikut
  * mengosongkan counter, sehingga asset tag dan nomor WO mulai lagi dari 0001.
  */
@@ -55,6 +63,12 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
     const cableCount = await seedCables(tx);
     const planCount = await seedPlans(tx, users);
     const woCount = await seedWorkOrders(tx, users);
+    const cron = await runDailyCron(tx, { today: todayWIB(), trigger: "seed" });
+    if (!cron.ok || cron.summary.workOrdersCreated.length > 0) {
+      throw new Error(
+        `Jadwal otomatis saat seed tidak sesuai data demo: ${JSON.stringify(cron.summary)}`,
+      );
+    }
 
     const [counts] = (
       await tx.execute<{ sites: number; rooms: number; manufacturers: number }>(
@@ -76,6 +90,7 @@ export async function resetDemoData(db: Db, password: string): Promise<SeedSumma
       cables: cableCount,
       plans: planCount,
       workOrders: woCount,
+      notifications: notificationTotal(cron.summary.notifications),
     };
   });
 }
