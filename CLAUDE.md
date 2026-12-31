@@ -32,7 +32,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 ## Alur satu PR
 
 1. Ambil PR berikutnya dari `specs/tech.md` §15.
-2. **Plan mode dulu:** tulis `plans/NN-nama.md` berisi tujuan, user story dan AC yang dicakup, berkas yang dibuat/diubah, tes yang akan ditulis, dan pertanyaan terbuka. Minta persetujuan sebelum menulis kode.
+2. **Plan mode dulu:** tulis `plans/NN-nama.md` berisi tujuan, user story dan AC yang dicakup, berkas yang dibuat/diubah, tes yang akan ditulis, dan pertanyaan terbuka. Minta persetujuan sebelum menulis kode. Bila PR mengubah data demo, rencana juga menyebut seed yang dibutuhkan (preview saat tinjauan, produksi setelah merge) agar disetujui sekaligus; seed itu lalu dijalankan tanpa bertanya lagi (keputusan tim 31 Des 2026: persetujuan diminta di awal PR, bukan di akhir). Seed preview butuh connection string branch preview di `.env.preview.local`, jadi minta di awal PR.
 3. Buat branch `feat/NN-nama` dari `main`.
 4. Tulis kode dan tes. Aturan BR wajib punya unit test sebelum fiturnya dianggap selesai.
 5. Selama mengerjakan, jalankan `pnpm typecheck`, `pnpm lint`, dan hanya berkas tes yang terdampak (contoh di Perintah) sampai hijau. Suite penuh (`pnpm test`, `pnpm test:e2e`) tidak dijalankan di lokal setiap perubahan karena lambat; suite penuh berjalan di CI setiap push (sekitar 6 menit, tes lain yang ikut rusak ketahuan di sini) dan sekali lewat `pnpm test:evidence` di langkah 7.
@@ -80,7 +80,7 @@ Bila menemukan pertentangan atau celah di dokumen, berhenti dan tanyakan. Jangan
 - Jangan menambah dependensi baru tanpa menyebut alasannya di rencana PR.
 - Sebelum menambah atau menaikkan paket, pastikan versinya dirilis lebih dari 24 jam (`minimumReleaseAge` pnpm menolak yang lebih baru dan CI gagal); bila belum, pakai versi sebelumnya.
 - Jangan menulis secret ke repo. Pakai `.env.local` (tidak di-commit) dan perbarui `.env.example`.
-- `.env.production.local` (akses database produksi) disimpan di laptop Haldrian. Selalu tanya tim sebelum menjalankan perintah apa pun dengan berkas ini. Sebelum seed atau migrasi produksi, pastikan host-nya bukan host branch `dev` dan cocokkan isi database (perintah baca saja) dengan keadaan produksi di devlog.
+- `.env.production.local` (akses database produksi) disimpan di laptop Haldrian. Seed dan migrasi produksi yang sudah disetujui di rencana PR dijalankan langsung setelah merge; perintah lain dengan berkas ini tetap ditanyakan dulu. Sebelum seed atau migrasi produksi (dan seed preview), pastikan host-nya bukan host branch `dev` dan cocokkan isi database (perintah baca saja) dengan keadaan produksi di devlog.
 
 ## Perintah
 

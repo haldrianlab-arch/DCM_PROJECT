@@ -30,8 +30,9 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Ikon lencana Terlambat memakai `triangle-alert` sesuai design.md §4 (satu makna satu ikon); usulan `clock-alert` di rencana dikoreksi.
 
 **Berikutnya**
-- Tim meninjau preview PR 10. Database preview disalin dari produksi (tanpa WO): untuk melihat 16 WO demo, preview perlu di-seed (tanya Haldrian dulu).
-- Setelah preview disetujui: `pnpm test:evidence`, commit `docs/testing/` terakhir, baru merge. Seed produksi setelah merge menunggu persetujuan Haldrian.
+- Tim menyetujui preview PR 10 pada 31 Des 2026 (tanpa seed preview).
+- Keputusan tim 31 Des 2026: persetujuan seed preview dan produksi diminta di rencana PR (awal), bukan di akhir; setelah disetujui, seed dijalankan tanpa bertanya lagi (CLAUDE.md langkah 2). Untuk PR 10 Haldrian langsung menyetujui seed produksi setelah merge.
+- Setelah `pnpm test:evidence` dan commit `docs/testing/` terakhir, tim merge; lalu seed produksi (cek host bukan ep-green-mountain, cocokkan isi dengan catatan di atas).
 
 ---
 
