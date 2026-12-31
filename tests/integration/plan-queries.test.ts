@@ -51,25 +51,34 @@ describe.skipIf(!canRunAuthTests)("query maintenance plan", () => {
   describe("HAL-16 daftar", () => {
     it("aktif dulu, lalu tenggat terdekat; plan nonaktif di akhir", async () => {
       const page = await listPlans(db, all);
-      expect(page.total).toBe(19);
-      expect(page.rows.slice(0, 4).map((r) => r.title)).toEqual([
-        "Cek fisik server srv-db-01",
-        "Cek baterai ups-01",
+      expect(page.total).toBe(20);
+      // Tenggat plan yang punya riwayat WO demo (PR 10) bisa bergeser paling banyak 3 hari di
+      // akhir bulan (db/seed/work-orders.ts), jadi urutan ups-01, crac-01, dan sw-tor-01 dapat
+      // bertukar; yang diperiksa: srv-db-01 (terlambat) paling atas dan urutan tenggat naik.
+      const top = page.rows.slice(0, 4);
+      expect(top[0].title).toBe("Cek fisik server srv-db-01");
+      expect(top.map((r) => r.title).sort()).toEqual([
         "Bersihkan filter crac-01",
+        "Cek baterai ups-01",
+        "Cek fisik server srv-db-01",
         "Update firmware sw-tor-01",
       ]);
-      expect(page.rows[18]).toMatchObject({ title: "Cek fisik server srv-old-01", active: false });
-      expect(page.rows[1]).toMatchObject({
+      const active = page.rows.filter((r) => r.active).map((r) => r.nextDue);
+      expect(active).toEqual([...active].sort());
+      expect(page.rows[19]).toMatchObject({ title: "Cek fisik server srv-old-01", active: false });
+      const ups = page.rows.find((r) => r.title === "Cek baterai ups-01");
+      expect(ups).toMatchObject({
         deviceName: "ups-01",
         intervalValue: 3,
         intervalUnit: "month",
-        nextDue: addDays(today, 2),
         technicianName: "Joko",
       });
+      expect(ups!.nextDue >= addDays(today, 2) && ups!.nextDue <= addDays(today, 5)).toBe(true);
     });
 
     it("cari judul atau nama device, beberapa kata sekaligus", async () => {
-      expect(await titles({ q: "baterai" })).toEqual(["Cek baterai ups-01"]);
+      expect(await titles({ q: "baterai" })).toEqual(["Cek baterai ups-01", "Cek baterai ups-02"]);
+      expect(await titles({ q: "baterai ups-02" })).toEqual(["Cek baterai ups-02"]);
       expect(await titles({ q: "CRAC-02" })).toEqual(["Bersihkan filter crac-02"]);
       expect(await titles({ q: "firmware tor-03" })).toEqual(["Update firmware sw-tor-03"]);
       expect(await titles({ q: "tidak-ada" })).toEqual([]);
@@ -77,7 +86,7 @@ describe.skipIf(!canRunAuthTests)("query maintenance plan", () => {
 
     it("filter status dan device", async () => {
       expect(await titles({ status: "inactive" })).toEqual(["Cek fisik server srv-old-01"]);
-      expect((await listPlans(db, { ...all, status: "active" })).total).toBe(18);
+      expect((await listPlans(db, { ...all, status: "active" })).total).toBe(19);
       expect(await titles({ deviceId: await deviceId("sw-tor-02") })).toEqual([
         "Update firmware sw-tor-02",
       ]);
@@ -85,7 +94,7 @@ describe.skipIf(!canRunAuthTests)("query maintenance plan", () => {
 
     it("pilihan filter device: hanya device yang punya plan (srv-lms-02 tidak)", async () => {
       const names = (await getPlanFilterDevices(db)).map((d) => d.name);
-      expect(names).toHaveLength(19);
+      expect(names).toHaveLength(20);
       expect(names).toContain("srv-old-01");
       expect(names).not.toContain("srv-lms-02");
     });
@@ -93,21 +102,24 @@ describe.skipIf(!canRunAuthTests)("query maintenance plan", () => {
 
   describe("HAL-18 detail", () => {
     it("checklist berurutan, teknisi bawaan, kategori device; belum ada WO", async () => {
-      const detail = await getPlanDetail(db, await planId("Cek baterai ups-01"));
+      // Plan ups-02 (PR 10) satu-satunya plan UPS tanpa riwayat WO demo.
+      const detail = await getPlanDetail(db, await planId("Cek baterai ups-02"));
       expect(detail).toMatchObject({
-        title: "Cek baterai ups-01",
+        title: "Cek baterai ups-02",
         active: true,
-        device: { name: "ups-01", status: "active", category: "facility" },
+        device: { name: "ups-02", status: "active", category: "facility" },
         technician: { name: "Joko" },
         workOrders: [],
         openWos: [],
       });
-      expect(detail?.items).toEqual(DEMO_PLANS[0].items);
+      expect(detail?.items).toEqual(
+        DEMO_PLANS.find((plan) => plan.title === "Cek baterai ups-02")?.items,
+      );
     });
 
     it("tabel WO terbaru dulu; WO terbuka dikenali (BR-08)", async () => {
       await withRollback(async (tx) => {
-        const id = await planId("Cek baterai ups-01");
+        const id = await planId("Cek baterai ups-02");
         const [plan] = await tx.select().from(maintenancePlans).where(eq(maintenancePlans.id, id));
         const wo = (due: string, status: "done" | "scheduled") => ({
           number: uniqueName("WO"),

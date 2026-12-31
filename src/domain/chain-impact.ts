@@ -30,7 +30,13 @@ export type ImpactCable = { id: string; label: string; a: ImpactPort; b: ImpactP
 /** Sisi hulu → hilir. `inletPortId` = power inlet atau port uplink di device hilir. */
 export type Edge = { from: string; to: string; inletPortId: string };
 
-export type ImpactOutcome = "down" | "backup";
+/**
+ * Akibat bila device yang dibahas dimatikan (US-IMP-03): ikut mati, tetap menyala lewat jalur
+ * cadangan, atau punya jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1).
+ */
+export type ImpactOutcome = "down" | "backup" | "backup_maintenance";
+
+export const IMPACT_OUTCOMES: readonly ImpactOutcome[] = ["down", "backup", "backup_maintenance"];
 
 export type Impact = {
   deviceId: string;
@@ -39,6 +45,11 @@ export type Impact = {
   /** 1 = terhubung langsung. */
   depth: number;
   outcome: ImpactOutcome;
+  /**
+   * Hanya untuk `backup_maintenance`: device Maintenance yang membuat jalur cadangannya tidak
+   * dapat diandalkan.
+   */
+  causes?: string[];
 };
 
 const isPower = (kind: PortKind) => kind === "power_inlet" || kind === "power_outlet";
@@ -92,7 +103,11 @@ export function impactEdges(cables: readonly ImpactCable[], group: ImpactGroup):
  * urutan sisinya. Siklus (cable salah catat) tidak membuat loop karena device yang sudah mati
  * tidak diproses ulang. Hasil unik per device (US-IMP-04 AC3); root tidak termasuk.
  */
-export function chainImpact(root: string, edges: readonly Edge[]): Impact[] {
+export function chainImpact(
+  root: string,
+  edges: readonly Edge[],
+  maintenance: ReadonlySet<string> = new Set(),
+): Impact[] {
   const inlets = new Map<string, Edge[]>();
   const downstream = new Map<string, Edge[]>();
   for (const edge of edges) {
@@ -101,20 +116,7 @@ export function chainImpact(root: string, edges: readonly Edge[]): Impact[] {
     downstream.set(edge.from, [...(downstream.get(edge.from) ?? []), edge]);
   }
 
-  const dead = new Set([root]);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const [device, incoming] of inlets) {
-      if (dead.has(device)) continue;
-      if (incoming.every((edge) => dead.has(edge.from))) {
-        // Semua sumbernya mati; device tanpa sumber yang mati tidak pernah sampai di sini
-        // karena `every` pada sumber hidup bernilai salah.
-        dead.add(device);
-        changed = true;
-      }
-    }
-  }
+  const dead = deadClosure([root], inlets);
 
   // Kedalaman dan `via` dari penelusuran melebar mulai root, hanya lewat device mati:
   // kedalaman terpendek, dan `via` = device mati pertama yang menjadi sumbernya.
@@ -134,7 +136,53 @@ export function chainImpact(root: string, edges: readonly Edge[]): Impact[] {
       if (outcome === "down") queue.push({ device: edge.to, depth: depth + 1 });
     }
   }
+
+  // Keputusan PR 10, P1: jalur cadangan yang melewati device Maintenance (WO Dikerjakan).
+  // Penelusuran kedua menganggap device Maintenance ikut mati; device yang tadinya "tetap
+  // menyala" tetapi kini ikut mati diberi label tersendiri. Device Maintenance tidak dianggap
+  // pasti mati (cek fisik server tidak mematikan server), jadi hasil pertama tetap dipakai
+  // untuk semua device lain dan penelusuran tidak diteruskan lewat device ini.
+  const others = [...maintenance].filter((id) => id !== root);
+  if (others.length === 0) return [...result.values()];
+  const backups = [...result.values()].filter((impact) => impact.outcome === "backup");
+  if (backups.length === 0) return [...result.values()];
+  const deadWithAll = deadClosure([root, ...others], inlets);
+  const perCause = new Map(others.map((id) => [id, deadClosure([root, id], inlets)]));
+  for (const impact of backups) {
+    // Device yang dirinya sendiri sedang Maintenance tidak dihitung sebagai penyebabnya sendiri.
+    const pool = others.filter((id) => id !== impact.deviceId);
+    if (pool.length === 0) continue;
+    const combined =
+      pool.length === others.length ? deadWithAll : deadClosure([root, ...pool], inlets);
+    if (!combined.has(impact.deviceId)) continue;
+    const single = pool.filter((id) => perCause.get(id)!.has(impact.deviceId));
+    // Bila hanya gabungan beberapa device Maintenance yang memutus jalurnya, semua disebut.
+    impact.outcome = "backup_maintenance";
+    impact.causes = (single.length > 0 ? single : pool).sort();
+  }
   return [...result.values()];
+}
+
+/**
+ * Himpunan device mati bila `seeds` dimatikan (BR-21): dihitung sampai tidak berubah, sehingga
+ * urutan sisi tidak berpengaruh.
+ */
+function deadClosure(seeds: readonly string[], inlets: ReadonlyMap<string, Edge[]>): Set<string> {
+  const dead = new Set(seeds);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [device, incoming] of inlets) {
+      if (dead.has(device)) continue;
+      if (incoming.every((edge) => dead.has(edge.from))) {
+        // Semua sumbernya mati; device tanpa sumber yang mati tidak pernah sampai di sini
+        // karena `every` pada sumber hidup bernilai salah.
+        dead.add(device);
+        changed = true;
+      }
+    }
+  }
+  return dead;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,6 +203,8 @@ export type PanelRow = {
   direction: PanelDirection;
   /** Hanya untuk device hilir; hulu dan tanpa arah tidak punya label. */
   outcome: ImpactOutcome | null;
+  /** Device Maintenance penyebab label `backup_maintenance` (id). */
+  causes: string[];
 };
 
 export type PanelGroup = {
@@ -162,6 +212,11 @@ export type PanelGroup = {
   deviceCount: number;
   /** Jumlah device hilir per label (ringkasan di bawah judul kelompok). */
   outcomes: Record<ImpactOutcome, number>;
+  /**
+   * Device Maintenance yang membuat jalur cadangan di kelompok ini tidak dapat diandalkan,
+   * beserta nomor WO Dikerjakan-nya (keputusan PR 10, P1); urut nama.
+   */
+  maintenanceCauses: { id: string; name: string; woNumbers: string[] }[];
   rows: PanelRow[];
 };
 
@@ -189,6 +244,7 @@ function groupRows(
   group: ImpactGroup,
   cables: readonly ImpactCable[],
   deviceName: (id: string) => string,
+  maintenance: ReadonlySet<string>,
 ): PanelRow[] {
   const direct = new Map<string, PanelRow>();
   for (const cable of cables) {
@@ -220,15 +276,19 @@ function groupRows(
       links: [link],
       direction,
       outcome: null,
+      causes: [],
     });
   }
 
-  const impacts = chainImpact(root, impactEdges(cables, group));
+  const impacts = chainImpact(root, impactEdges(cables, group), maintenance);
   const children = new Map<string, PanelRow[]>();
   for (const impact of impacts) {
     const row = direct.get(impact.deviceId);
     if (row) {
-      if (row.direction === "downstream") row.outcome = impact.outcome;
+      if (row.direction === "downstream") {
+        row.outcome = impact.outcome;
+        row.causes = impact.causes ?? [];
+      }
       continue;
     }
     if (impact.via === null) continue;
@@ -240,6 +300,7 @@ function groupRows(
       links: [],
       direction: "downstream",
       outcome: impact.outcome,
+      causes: impact.causes ?? [],
     };
     children.set(impact.via, [...(children.get(impact.via) ?? []), child]);
   }
@@ -262,11 +323,13 @@ function groupRows(
  * port-nya (US-IMP-01), ditambah device di hilir rantai daya dan data (US-IMP-04, US-IMP-05)
  * dengan label jalur cadangan (US-IMP-03). Selalu dihitung dari data cable saat ini
  * (US-IMP-02 AC4). `cables` boleh berisi seluruh cable; yang tidak terkait diabaikan.
+ * `maintenance` = device yang sedang Maintenance beserta nomor WO Dikerjakan-nya (P1 PR 10).
  */
 export function impactPanel(
   root: string,
   cables: readonly ImpactCable[],
   deviceNames: ReadonlyMap<string, string>,
+  maintenance: ReadonlyMap<string, readonly string[]> = new Map(),
 ): ImpactPanelData {
   const name = (id: string) => deviceNames.get(id) ?? id;
   // Urut label agar `via` sama setiap kali dibuka, apa pun urutan baris dari database: device
@@ -279,18 +342,23 @@ export function impactPanel(
   const all = new Set<string>();
   const direct = new Set<string>();
   for (const group of ["data", "power"] as const) {
-    const rows = groupRows(root, group, sorted, name);
+    const rows = groupRows(root, group, sorted, name, new Set(maintenance.keys()));
     if (rows.length === 0) continue;
-    const outcomes: Record<ImpactOutcome, number> = { down: 0, backup: 0 };
+    const outcomes: Record<ImpactOutcome, number> = { down: 0, backup: 0, backup_maintenance: 0 };
+    const causes = new Set<string>();
     for (const row of rows) {
       all.add(row.deviceId);
       if (row.depth === 1) direct.add(row.deviceId);
       if (row.outcome) outcomes[row.outcome] += 1;
+      for (const cause of row.causes) causes.add(cause);
     }
     groups.push({
       group,
       deviceCount: new Set(rows.map((r) => r.deviceId)).size,
       outcomes,
+      maintenanceCauses: [...causes]
+        .map((id) => ({ id, name: name(id), woNumbers: [...(maintenance.get(id) ?? [])] }))
+        .sort((a, b) => a.name.localeCompare(b.name, "id", { numeric: true })),
       rows,
     });
   }

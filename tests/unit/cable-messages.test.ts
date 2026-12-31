@@ -105,10 +105,12 @@ describe("teks panel dampak (KOM-36)", () => {
       power: {
         down: "Ikut mati, tanpa jalur cadangan",
         backup: "Tetap menyala lewat jalur cadangan",
+        backup_maintenance: "Jalur cadangan sedang Maintenance",
       },
       data: {
         down: "Ikut terputus, tanpa jalur cadangan",
         backup: "Tetap terhubung lewat jalur cadangan",
+        backup_maintenance: "Jalur cadangan sedang Maintenance",
       },
     });
   });
@@ -137,5 +139,23 @@ describe("teks panel dampak (KOM-36)", () => {
     ],
   ] as const)("ringkasan kelompok %s %o", (group, outcomes, text) => {
     expect(impactCaption("ups-01", group, outcomes)).toBe(text);
+  });
+
+  it("ringkasan menyebut device Maintenance penyebab jalur cadangan tidak andal (P1 PR 10)", () => {
+    expect(
+      impactCaption("ups-01", "power", { down: 5, backup: 0, backup_maintenance: 18 }, [
+        { name: "ups-02", woNumbers: ["WO-0017"] },
+      ]),
+    ).toBe(
+      "Bila ups-01 dimatikan: 5 ikut mati dan 18 jalur cadangannya sedang Maintenance (ups-02, WO-0017).",
+    );
+    expect(
+      impactCaption("core-sw-01", "data", { down: 0, backup: 1, backup_maintenance: 2 }, [
+        { name: "sw-tor-01", woNumbers: ["WO-0020"] },
+        { name: "sw-tor-02", woNumbers: ["WO-0021", "WO-0022"] },
+      ]),
+    ).toBe(
+      "Bila core-sw-01 dimatikan: 1 tetap terhubung lewat jalur cadangan dan 2 jalur cadangannya sedang Maintenance (sw-tor-01, WO-0020; sw-tor-02, WO-0021, WO-0022).",
+    );
   });
 });

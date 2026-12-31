@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export const PASSWORD = process.env.SEED_PASSWORD ?? "";
 export const ANDI = "andi@kampus.ac.id";
 export const RINA = "rina@kampus.ac.id";
+export const JOKO = "joko@kampus.ac.id";
 export const SARI = "sari@kampus.ac.id";
 
 /**

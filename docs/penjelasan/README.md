@@ -13,6 +13,7 @@ Penjelasan setiap PR dengan bahasa presentasi: tujuan, apa yang dibangun, keputu
 | [PR 7: Cable dan impact analysis](pr-07-cable.md) | Aturan menyambung cable, arah cable daya, panel dampak berantai (daya dan data) dengan jalur cadangan, seed 46 cable |
 | [PR 8: User, pencarian, dan audit log](pr-08-user-pencarian-audit.md) | Kelola user dalam satu transaksi bersama audit, nonaktifkan dan atur ulang password yang mengakhiri sesi, aturan akun sendiri, pencarian Ctrl K dan halaman Pencarian, audit log dengan rentang tanggal WIB, riwayat device |
 | [PR 9: Maintenance plan](pr-09-maintenance-plan.md) | Jadwal maintenance berulang per device: teknisi bawaan sesuai keahlian, panel dampak di form, checklist, device tetap dan tenggat terkunci saat ada WO terbuka, aktifkan kembali dengan tenggat dimajukan, hapus ditolak bila punya riwayat WO, seed 19 plan |
+| [PR 10: Work order](pr-10-work-order.md) | WO korektif dengan panel dampak, alur Terjadwal → Dikerjakan → Selesai dengan checklist, hak mengerjakan dicek di server, tugaskan dan batalkan, Terlambat dihitung saat ditampilkan, Tugas saya, label jalur cadangan sedang Maintenance, seed 16 WO |
 | [Environment variable](environment-variable.md) | Setiap variabel `.env`, Vercel, dan GitHub: untuk apa dan didapat dari mana |
 
 Bukti testing (hasil setiap tes, PR asalnya, dan video E2E): [`docs/testing/`](../testing/README.md).

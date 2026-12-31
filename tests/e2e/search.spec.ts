@@ -31,7 +31,9 @@ test.describe("US-SRCH-01 pencarian device", () => {
     await expect(results.getByRole("option")).toHaveCount(2);
     await expect(results.getByRole("option").first()).toContainText("srv-db-01");
     await expect(results.getByRole("option").first()).toContainText("RK-A01 · U38");
-    await expect(results.getByRole("option").first()).toContainText("Aktif");
+    // Data demo PR 10: srv-db-01 punya WO Dikerjakan (WO-0010), jadi berstatus Maintenance.
+    await expect(results.getByRole("option").first()).toContainText("Maintenance");
+    await expect(results.getByRole("option").nth(1)).toContainText("Aktif");
     await expect(page.getByText("Tekan Enter untuk melihat semua hasil")).toBeVisible();
     await jeda(page, 1500);
 

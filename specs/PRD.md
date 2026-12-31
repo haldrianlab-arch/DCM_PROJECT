@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.15 (data demo kelistrikan: jalur daya A dan B dari dua UPS) |
+| Versi | 0.16 (work order: aturan kecil PR 10, jalur cadangan Maintenance, 16 WO demo) |
 | Tanggal | 22 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -301,11 +301,13 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** When membuat WO dengan judul, device, deskripsi masalah, tenggat, dan teknisi (opsional), Then WO tersimpan dengan jenis Korektif dan status Terjadwal.
 - **AC2:** Checklist pada WO korektif opsional; Admin boleh menambahkan item bila langkah perbaikannya sudah jelas.
 - **AC3:** Given device berstatus Stok atau Pensiun, When membuat WO untuknya, Then ditolak.
+- **Catatan:** tenggat WO korektif tidak boleh sebelum hari ini (hari ini sendiri boleh). WO tidak dapat diubah setelah dibuat (judul, device, deskripsi, tenggat, checklist); yang dapat diubah hanya teknisinya (US-WO-03 AC3). Salah isi diselesaikan dengan membatalkan WO lalu membuat yang baru. Alasan: tidak ada halaman ubah WO, WO preventif adalah salinan maintenance plan, checklist sedang dikerjakan teknisi, dan tenggat yang dapat dimundurkan menyembunyikan penanda Terlambat (BR-10). Keputusan PR 10 (P5).
 
 **US-WO-03 (Must)** Sebagai Admin, saya ingin menugaskan WO hanya ke teknisi dengan keahlian yang sesuai.
 - **AC1:** Given device function device berkategori Fasilitas (misalnya CRAC), When memilih teknisi, Then daftar hanya berisi teknisi aktif berkeahlian Fasilitas atau Keduanya.
 - **AC2:** Given device function device berkategori IT, When memilih teknisi, Then daftar hanya berisi teknisi aktif berkeahlian IT atau Keduanya.
 - **AC3:** Given WO berstatus Terjadwal atau Dikerjakan, When Admin menugaskan atau mengganti teknisinya, Then teknisi baru menerima notifikasi (US-NOTIF-01 AC1).
+- **Catatan:** teknisi tidak dapat dikosongkan lagi setelah ditugaskan, dan teknisi yang sama tidak dapat dipilih ulang. Notifikasi hanya di dalam aplikasi (lonceng dan halaman Notifikasi); email tetap Could. Keputusan PR 10 (P3, P5).
 
 **US-WO-04 (Must)** Sebagai Teknisi, saya ingin memperbarui status WO yang ditugaskan kepada saya.
 - **AC1:** Alur status: Terjadwal → Dikerjakan → Selesai. Admin dapat mengubah Terjadwal atau Dikerjakan menjadi Dibatalkan dengan alasan wajib diisi.
@@ -316,6 +318,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC6:** Given login sebagai Teknisi dan WO ditugaskan ke teknisi lain, When mencoba memulai atau memperbarui WO tersebut (termasuk lewat permintaan langsung ke server), Then ditolak.
 - **AC7:** Given WO preventif Selesai atau Dibatalkan, Then tenggat berikutnya pada maintenance plan = tenggat WO tersebut + interval (bukan tanggal penyelesaian).
 - **AC8:** Given WO Dikerjakan dibatalkan, Then status device mengikuti BR-11.
+- **Catatan:** Admin boleh mengerjakan WO mana pun (misalnya saat teknisi berhalangan). Mulai ditolak bila teknisi yang ditugaskan sudah nonaktif atau keahliannya tidak cocok lagi (BR-12), atau device sudah bukan Aktif. Checklist hanya dapat dicentang selama Dikerjakan, boleh dilepas lagi sebelum Selesai, dan setiap centang tercatat di audit log. Catatan hasil tersimpan saat Selesai. Centang yang sudah ada tetap tersimpan bila WO dibatalkan. BR-09 tetap berjalan walau maintenance plan sudah nonaktif. Keputusan PR 10 (P4, P5).
 
 **US-WO-05 (Must)** Sebagai user, saya ingin melihat WO yang terlambat dan WO milik saya.
 - **AC1:** Given tenggat sudah lewat dan status bukan Selesai atau Dibatalkan, Then WO ditandai "Terlambat" di semua tampilan. Penanda dihitung saat ditampilkan, tidak disimpan sebagai status.
@@ -366,6 +369,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 **US-IMP-03 (Must)** Sebagai Admin, saya ingin tahu apakah device terdampak masih punya jalur daya cadangan.
 - **AC1:** Given PDU-A akan di-maintenance dan sebuah server punya power inlet lain yang tersambung ke PDU-B, Then server itu ditandai "Tetap menyala lewat jalur cadangan"; jika tidak, ditandai "Ikut mati, tanpa jalur cadangan". Kedua label menggambarkan akibat bila PDU-A dimatikan, bukan kondisi saat ini.
 - **AC2:** Label yang sama berlaku untuk device yang terdampak tidak langsung (US-IMP-04).
+- **Catatan:** bila jalur cadangan sebuah device melewati device yang sedang Maintenance (punya WO Dikerjakan), device itu diberi label ketiga **"Jalur cadangan sedang Maintenance"**, dan keterangan kelompok menyebut device Maintenance penyebabnya beserta nomor WO-nya: *"Bila ups-01 dimatikan: 5 ikut mati dan 18 jalur cadangannya sedang Maintenance (ups-02, WO-0017)."* Device Maintenance tidak dianggap pasti mati, karena tidak semua pekerjaan mematikan device. Berlaku juga untuk kelompok Data. Keputusan PR 10 (P1).
 
 **US-IMP-04 (Must)** Sebagai Admin, saya ingin melihat seluruh device yang ikut mati di sepanjang rantai daya.
 - **AC1:** Given UPS-01 menyuplai PDU-A dan PDU-A menyuplai server, When UPS-01 dipilih di form WO, Then panel dampak kelompok Daya menampilkan PDU-A (langsung) dan server-server di belakang PDU-A (tidak langsung, dengan keterangan "lewat PDU-A").
@@ -530,7 +534,7 @@ Area berikut paling mungkin salah tanpa terlihat, sehingga wajib diuji paling le
 
 Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) + FortiGate (450 W) = 4.300 W; kedua PDU tanpa data daya dilaporkan terpisah (BR-19).
 
-**Device (34):**
+**Device (35):**
 - Setiap rack: 1 switch ToR (half-depth, sisi belakang, U42), 2 PDU 0U (PDU-A dan PDU-B), dan 3 server full-depth.
 - `RK-A01` juga berisi core switch dan firewall; `RK-A04` berisi patch panel dan storage.
 - Device tanpa rack (berdiri di lantai room): 2 UPS (`ups-01` untuk jalur A, `ups-02` untuk jalur B), 2 CRAC.
@@ -548,20 +552,42 @@ Estimasi daya `RK-A01` = 3 × R650 (2.400 W) + C9300 (350 W) + Nexus (1.100 W) +
 
 Akibatnya di panel dampak: `ups-01` dimatikan → 4 PDU-A ikut mati, 18 device di belakangnya tetap menyala lewat PDU-B, dan `srv-backup-01` ikut mati karena hanya punya satu jalur (US-IMP-03, US-IMP-04). `ups-02` dimatikan → 4 PDU-B ikut mati dan 18 device tetap menyala lewat PDU-A.
 
-**Maintenance plan (19; 18 aktif, 1 nonaktif):** cek baterai UPS (3 bulan), bersihkan filter CRAC (1 bulan), update firmware switch ToR (6 bulan), dan cek fisik server (3 bulan). Rincian (keputusan 48, PR 9), tenggat relatif terhadap hari demo:
+**Maintenance plan (20; 19 aktif, 1 nonaktif):** cek baterai UPS (3 bulan), bersihkan filter CRAC (1 bulan), update firmware switch ToR (6 bulan), dan cek fisik server (3 bulan). Rincian (keputusan 48, PR 9), tenggat relatif terhadap hari demo:
 
 | Maintenance plan | Device | Interval | Tenggat berikutnya | Teknisi bawaan | Checklist |
 |---|---|---|---|---|---|
 | Cek baterai ups-01 | `ups-01` | 3 bulan | +2 hari | Joko | 5 item (wireframe 03) |
+| Cek baterai ups-02 (PR 10) | `ups-02` | 3 bulan | +47 hari | Joko | 5 item (sama dengan ups-01) |
 | Bersihkan filter crac-01 | `crac-01` | 1 bulan | +3 hari | (tanpa) | 4 item |
 | Bersihkan filter crac-02 | `crac-02` | 1 bulan | +9 hari | Joko | 4 item |
 | Update firmware sw-tor-01 s.d. 04 | `sw-tor-01` s.d. `sw-tor-04` | 6 bulan | +5, +21, +42, +63 hari | Rina | 4 item |
 | Cek fisik server (11) | `srv-db-01`, `srv-web-01`, `srv-web-02`, `srv-app-01`, `srv-app-02`, `srv-db-02`, `srv-web-03`, `srv-mail-01`, `srv-file-01`, `srv-backup-01`, `srv-lms-01` | 3 bulan | -3 (sudah lewat), lalu +14, +18, +24, +30, +35, +45, +52, +60, +70, +84 hari | Rina | 4 item |
 | Cek fisik server srv-old-01 (nonaktif) | `srv-old-01` (Pensiun) | 3 bulan | -222 hari (1 Mar 2026 di mockup) | Rina | 4 item |
 
-`srv-lms-02` sengaja tanpa maintenance plan agar "Tambah maintenance plan" bisa didemokan dari tab Maintenance device. `crac-01` tanpa teknisi bawaan menjadi bahan WO preventif tanpa teknisi. Tenggat dapat disesuaikan saat 16 WO demo ditambahkan (PR 10).
+`srv-lms-02` sengaja tanpa maintenance plan agar "Tambah maintenance plan" bisa didemokan dari tab Maintenance device. `crac-01` tanpa teknisi bawaan menjadi bahan WO preventif tanpa teknisi. `ups-02` diberi plan sendiri karena kedua UPS sama-sama dicek baterainya; tenggatnya sengaja jauh dari `ups-01` karena kedua jalur daya tidak boleh di-maintenance bersamaan (keputusan 52). Tenggat plan yang punya riwayat WO bisa bergeser paling banyak 3 hari di akhir bulan agar BR-09 tetap benar.
 
-**Work order (16, termasuk riwayat):** saat demo ada 7 WO terbuka, termasuk WO dengan tenggat minggu ini, 1 WO terlambat, 1 WO preventif tanpa teknisi, dan 1 WO berstatus Dikerjakan. Riwayatnya berisi WO Selesai dan 1 WO Dibatalkan.
+**Work order (16; 7 terbuka, 9 riwayat):** WO preventif dibuat Sistem 7 hari sebelum tenggat pukul 07.00 WIB; WO korektif dibuat Andi. Nomor mengikuti urutan waktu dibuat. Tanggal contoh untuk hari demo 9 Okt 2026 (keputusan 52, PR 10):
+
+| No | Jenis | Judul | Device | Tenggat | Teknisi | Status |
+|---|---|---|---|---|---|---|
+| WO-0001 | Preventif | Cek baterai ups-01 | `ups-01` | 11 Apr | Joko | Selesai |
+| WO-0002 | Korektif | RAM error, ganti DIMM B2 | `srv-db-01` | 20 Mei | Rina | Selesai |
+| WO-0003 | Preventif | Cek fisik server srv-db-01 | `srv-db-01` | 6 Jul | Rina | Selesai |
+| WO-0004 | Preventif | Cek baterai ups-01 | `ups-01` | 11 Jul | Joko | Selesai |
+| WO-0005 | Preventif | Bersihkan filter crac-01 | `crac-01` | 12 Agu | Joko | Selesai |
+| WO-0006 | Preventif | Bersihkan filter crac-01 | `crac-01` | 12 Sep | Joko | Selesai |
+| WO-0007 | Korektif | Air kondensasi menetes dari crac-02 | `crac-02` | 10 Sep | Joko | Selesai |
+| WO-0008 | Preventif | Bersihkan filter crac-02 | `crac-02` | 18 Sep | Joko | Dibatalkan: *"Filter sudah dibersihkan saat perbaikan WO-0007."* |
+| WO-0009 | Korektif | Kipas fw-01 berbunyi keras | `fw-01` | 25 Sep | Rina | Selesai |
+| WO-0010 | Preventif | Cek fisik server srv-db-01 | `srv-db-01` | 6 Okt (-3) | Rina | Dikerjakan, 2 dari 4 item, Terlambat |
+| WO-0011 | Preventif | Cek baterai ups-01 | `ups-01` | 11 Okt (+2) | Joko | Terjadwal |
+| WO-0012 | Preventif | Bersihkan filter crac-01 | `crac-01` | 12 Okt (+3) | (belum ada) | Terjadwal |
+| WO-0013 | Preventif | Update firmware sw-tor-01 | `sw-tor-01` | 14 Okt (+5) | Rina | Terjadwal |
+| WO-0014 | Korektif | PSU2 srv-backup-01 belum tersambung | `srv-backup-01` | 13 Okt (+4) | Rina | Terjadwal, 4 item |
+| WO-0015 | Korektif | Disk 7 stor-01 predictive failure | `stor-01` | 9 Okt (hari ini) | Rina | Terjadwal, 3 item |
+| WO-0016 | Korektif | Alarm kelembapan tinggi crac-02 | `crac-02` | 10 Okt (+1) | Joko | Terjadwal, tanpa checklist |
+
+Hasilnya: `srv-db-01` satu-satunya device Maintenance; Tugas saya Rina berisi keempat kelompok (Terlambat, Hari ini, 7 hari ke depan); WO pertama yang dibuat saat demo menjadi WO-0017. Audit log dan notifikasi kosong setelah seed. Nomor WO di wireframe dan design.md hanya contoh.
 
 **Garansi:** 1 device dengan garansi habis bulan ini dan 3 device dengan garansi segera habis.
 
@@ -623,6 +649,9 @@ Akibatnya di panel dampak: `ups-01` dimatikan → 4 PDU-A ikut mati, 18 device d
 | 48 | Rincian 19 maintenance plan demo | Satu plan untuk UPS, setiap CRAC, setiap switch ToR, dan setiap server aktif kecuali `srv-lms-02`, ditambah plan nonaktif `srv-old-01`; tenggat relatif terhadap hari demo mengikuti mockup (PR 9). Alasan: daftar, detail, dan tab Maintenance langsung berisi saat demo, dan satu server tanpa plan tersisa untuk demo membuat plan |
 | 49 | Aturan ubah maintenance plan | Device tetap; tenggat terkunci selama ada WO terbuka; tenggat baru tidak boleh sebelum hari ini; aktifkan kembali memajukan tenggat yang sudah lewat per interval dan ditolak untuk device Stok/Pensiun (catatan US-MP-01, PR 9 P2-P4). Alasan: riwayat WO tetap milik device asalnya, perubahan tenggat tidak diam-diam ditimpa BR-09, dan tidak muncul WO terlambat palsu |
 | 50 | Kelistrikan data demo | `ups-02` ditambahkan; jalur A (`ups-01` → PDU-A → `PSU1`) dan jalur B (`ups-02` → PDU-B → `PSU2`) dipisah; switch, firewall, dan storage ikut diberi cable daya; `PSU2` `srv-backup-01` sengaja kosong. 35 device, 61 cable (menggantikan rincian keputusan 46; PR 9, tinjauan preview). Alasan: data lama mencampur jalur A dan B di satu UPS, membiarkan dua PDU tanpa sumber, dan hanya server yang punya cable daya, sehingga panel dampak `ups-01` membingungkan saat ditinjau |
+| 51 | Jalur cadangan yang sedang Maintenance | Label ketiga "Jalur cadangan sedang Maintenance" di panel dampak beserta device dan nomor WO penyebabnya (catatan US-IMP-03, PR 10 P1). Alasan: tanpa label ini panel menulis "tetap menyala" padahal jalur cadangannya sedang dikerjakan; menganggap device Maintenance pasti mati menyesatkan untuk pekerjaan yang tidak mematikan device |
+| 52 | Rincian 16 WO demo dan plan `ups-02` | Tabel WO di Lampiran A; plan "Cek baterai ups-02" ditambahkan (20 plan). Riwayat setiap plan memenuhi BR-08, BR-09, dan BR-18 (PR 10 P2). Alasan: semua tampilan WO langsung berisi saat demo, dan data tetap masuk akal untuk ruang server sungguhan |
+| 53 | Aturan kecil WO | Tenggat korektif tidak sebelum hari ini; WO tidak dapat diubah kecuali teknisinya; teknisi tidak dapat dikosongkan; Mulai memeriksa BR-12 dan status device; centang hanya saat Dikerjakan dan tercatat di audit; notifikasi penugasan hanya di aplikasi (catatan US-WO-02, 03, 04; PR 10 P3-P5) |
 
 ---
 
@@ -792,3 +821,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.13 | 16 Des 2026 | **US-AUTH-02 AC6:** Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri. Keputusan PR 8 (P2). **Catatan US-AUTH-02:** semua Admin setara; password baru saat atur ulang harus berbeda dari yang berlaku (tinjauan preview PR 8). |
 | 0.14 | 21 Des 2026 | **Catatan US-MP-01:** device plan tidak dapat diganti, tenggat terkunci selama ada WO terbuka, tenggat baru tidak boleh sebelum hari ini, plan device Stok/Pensiun tidak dapat diaktifkan, dan aktifkan kembali memajukan tenggat yang sudah lewat per interval. **Lampiran A:** rincian 19 maintenance plan demo. Keputusan 48-49 (PR 9, P1-P4). |
 | 0.15 | 22 Des 2026 | **Lampiran A:** kelistrikan dua jalur (`ups-02` baru, 35 device, 61 cable), switch, firewall, dan storage diberi cable daya, `PSU2` `srv-backup-01` sengaja kosong. Keputusan 50 (PR 9, tinjauan preview). |
+| 0.16 | 30 Des 2026 | **Catatan US-WO-02, US-WO-03, US-WO-04:** aturan kecil WO (tenggat, WO tidak dapat diubah kecuali teknisi, Mulai, centang, audit, notifikasi di aplikasi). **Catatan US-IMP-03:** label "Jalur cadangan sedang Maintenance". **Lampiran A:** 16 WO demo dan plan `ups-02` (20 plan). Keputusan 51-53 (PR 10, P1-P5). |

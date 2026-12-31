@@ -82,9 +82,10 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
     it("filter status Stok, Pensiun, dan Maintenance (dari WO Dikerjakan, T14)", async () => {
       expect(await names({ status: "stock" })).toEqual(["srv-app-03", "sw-spare-01"]);
       expect(await names({ status: "retired" })).toEqual(["srv-old-01"]);
-      expect(await names({ status: "maintenance" })).toEqual([]);
+      // Data demo PR 10: WO-0010 srv-db-01 Dikerjakan, satu-satunya device Maintenance.
+      expect(await names({ status: "maintenance" })).toEqual(["srv-db-01"]);
       await withRollback(async (tx) => {
-        const [device] = await tx.select().from(devices).where(eq(devices.name, "srv-db-01"));
+        const [device] = await tx.select().from(devices).where(eq(devices.name, "srv-web-01"));
         await tx.insert(workOrders).values({
           number: "WO-TES-0001",
           type: "corrective",
@@ -93,9 +94,12 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
           due: today,
           status: "in_progress",
         });
-        expect(await names({ status: "maintenance" }, today, tx)).toEqual(["srv-db-01"]);
-        expect(await names({ status: "active" }, today, tx)).not.toContain("srv-db-01");
-        const { rows } = await listDevices(tx, { ...all, q: "srv-db-01" }, today);
+        expect(await names({ status: "maintenance" }, today, tx)).toEqual([
+          "srv-db-01",
+          "srv-web-01",
+        ]);
+        expect(await names({ status: "active" }, today, tx)).not.toContain("srv-web-01");
+        const { rows } = await listDevices(tx, { ...all, q: "srv-web-01" }, today);
         expect(rows[0].status).toBe("maintenance");
       });
     });

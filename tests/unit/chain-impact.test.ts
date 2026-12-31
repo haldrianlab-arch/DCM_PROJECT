@@ -439,11 +439,11 @@ describe("impactPanel (KOM-36)", () => {
     ];
     const panel = impactPanel("ups-a", cables, names([]));
     expect([panel.total, panel.direct]).toEqual([3, 1]);
-    expect(panel.groups[0].outcomes).toEqual({ down: 2, backup: 1 });
+    expect(panel.groups[0].outcomes).toEqual({ down: 2, backup: 1, backup_maintenance: 0 });
     // Server: semua tetangga di hulu, tanpa label hasil.
     const server = impactPanel("srv-1", cables, names([]));
     expect([server.total, server.direct]).toEqual([2, 2]);
-    expect(server.groups[0].outcomes).toEqual({ down: 0, backup: 0 });
+    expect(server.groups[0].outcomes).toEqual({ down: 0, backup: 0, backup_maintenance: 0 });
   });
 
   it("satu device lewat dua cable tampil sekali dengan dua pasangan port", () => {
@@ -492,5 +492,94 @@ describe("impactPanel (KOM-36)", () => {
       ["srv-a", "tor-2", "down"],
       ["srv-b", "tor-2", "down"],
     ]);
+  });
+});
+
+describe("jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1)", () => {
+  const names = (ids: string[]) => new Map(ids.map((id) => [id, id]));
+  // Data demo: ups-01 → PDU-A, ups-02 → PDU-B; srv-1 dua PSU, srv-2 hanya PSU1.
+  const twoPaths = () => [
+    power("ups-01", "outlet1", "pdu-a", "inlet"),
+    power("ups-02", "outlet1", "pdu-b", "inlet"),
+    power("pdu-a", "outlet1", "srv-1", "PSU1"),
+    power("pdu-b", "outlet1", "srv-1", "PSU2"),
+    power("pdu-a", "outlet2", "srv-2", "PSU1"),
+  ];
+
+  it("daya: ups-02 Maintenance → server di belakang PDU-A diberi label baru dengan penyebabnya", () => {
+    const edges = impactEdges(twoPaths(), "power");
+    const result = byDevice(chainImpact("ups-01", edges, new Set(["ups-02"])));
+    expect(result["srv-1"]).toMatchObject({ outcome: "backup_maintenance", causes: ["ups-02"] });
+    expect(result["srv-2"].outcome).toBe("down");
+    expect(result["pdu-a"].outcome).toBe("down");
+    // Tanpa device Maintenance hasilnya sama dengan PR 9.
+    expect(byDevice(chainImpact("ups-01", edges))["srv-1"].outcome).toBe("backup");
+  });
+
+  it("device Maintenance di luar jalur cadangan tidak mengubah hasil", () => {
+    const cables = [...twoPaths(), power("pdu-c", "outlet1", "srv-3", "PSU1")];
+    const edges = impactEdges(cables, "power");
+    const result = byDevice(chainImpact("ups-01", edges, new Set(["srv-3", "pdu-c"])));
+    expect(result["srv-1"].outcome).toBe("backup");
+    expect(result["srv-1"].causes).toBeUndefined();
+  });
+
+  it("root yang sedang Maintenance dan device yang dirinya sendiri Maintenance diabaikan", () => {
+    const edges = impactEdges(twoPaths(), "power");
+    const result = byDevice(chainImpact("ups-01", edges, new Set(["ups-01", "srv-1"])));
+    expect(result["srv-1"].outcome).toBe("backup");
+  });
+
+  it("device dengan jalur lain yang tidak Maintenance tetap menyala", () => {
+    // srv-1 punya PSU3 ke pdu-c yang disuplai ups-03 (tidak Maintenance).
+    const cables = [
+      ...twoPaths(),
+      power("ups-03", "outlet1", "pdu-c", "inlet"),
+      power("pdu-c", "outlet1", "srv-1", "PSU3"),
+    ];
+    const result = byDevice(
+      chainImpact("ups-01", impactEdges(cables, "power"), new Set(["ups-02"])),
+    );
+    expect(result["srv-1"].outcome).toBe("backup");
+  });
+
+  it("dua device Maintenance yang hanya bersama-sama memutus jalur disebut keduanya", () => {
+    // srv-1: PSU1 dari pdu-a (root), PSU2 dari pdu-b, PSU3 dari pdu-c.
+    const cables = [
+      power("pdu-a", "outlet1", "srv-1", "PSU1"),
+      power("pdu-b", "outlet1", "srv-1", "PSU2"),
+      power("pdu-c", "outlet1", "srv-1", "PSU3"),
+    ];
+    const edges = impactEdges(cables, "power");
+    const result = byDevice(chainImpact("pdu-a", edges, new Set(["pdu-c", "pdu-b"])));
+    expect(result["srv-1"]).toMatchObject({
+      outcome: "backup_maintenance",
+      causes: ["pdu-b", "pdu-c"],
+    });
+  });
+
+  it("data: uplink cadangan ke ToR yang sedang Maintenance", () => {
+    // srv punya dua uplink: eth0 ke tor-1 (root) dan eth1 ke tor-2.
+    const cables = [
+      serverToSwitch("srv", "eth0", "tor-1", "port1"),
+      serverToSwitch("srv", "eth1", "tor-2", "port1"),
+    ];
+    const edges = impactEdges(cables, "data");
+    expect(byDevice(chainImpact("tor-1", edges, new Set(["tor-2"])))["srv"].outcome).toBe(
+      "backup_maintenance",
+    );
+  });
+
+  it("panel: label, jumlah per label, dan penyebab beserta nomor WO", () => {
+    const panel = impactPanel("ups-01", twoPaths(), names([]), new Map([["ups-02", ["WO-0017"]]]));
+    const [group] = panel.groups;
+    expect(group.outcomes).toEqual({ down: 2, backup: 0, backup_maintenance: 1 });
+    expect(group.maintenanceCauses).toEqual([
+      { id: "ups-02", name: "ups-02", woNumbers: ["WO-0017"] },
+    ]);
+    const srv = group.rows.find((row) => row.deviceId === "srv-1");
+    expect(srv).toMatchObject({ outcome: "backup_maintenance", causes: ["ups-02"] });
+    // Tanpa device Maintenance: tidak ada penyebab.
+    expect(impactPanel("ups-01", twoPaths(), names([])).groups[0].maintenanceCauses).toEqual([]);
   });
 });

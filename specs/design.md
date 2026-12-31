@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.15 (menu baris daftar device dan maintenance plan; judul dan ringkasan panel dampak) |
+| Versi | 0.16 (work order: teks HAL-03, HAL-10, HAL-13 s.d. HAL-15, KOM-36, KOM-37, MOD-07, MOD-08) |
 | Tanggal | 22 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -531,7 +531,8 @@ Menunjukkan device yang terdampak bila sebuah device dimatikan: device yang terh
 - Selalu dihitung dari data cable saat halaman dibuka; tidak disimpan pada WO (US-IMP-02 AC4).
 - Bila tidak ada device terhubung: kotak berlatar `muted` tanpa ikon peringatan, teks *"Tidak ada device terhubung."*
 - Panel hanya informasi; tidak menghalangi penyimpanan form.
-- Versi ringkas (HAL-15): hanya judul dan jumlah; diklik membuka daftar lengkap.
+- Versi ringkas (HAL-15): hanya judul dan jumlah; diklik membuka daftar lengkap. *(PR 10)* Judul dan keterangan kelompok tetap tampil; tautan *"Lihat daftar"* di bawahnya membuka daftar lengkap di tempat (buka-tutup), bukan halaman lain.
+- *(PR 10, PRD keputusan 51)* Device di hilir yang jalur cadangannya melewati device yang sedang Maintenance (punya WO Dikerjakan) diberi label ketiga **"Jalur cadangan sedang Maintenance"** (amber, ikon `triangle-alert`, sama dengan "Ikut mati"). Keterangan kelompok menyebut jumlahnya dan device Maintenance penyebabnya beserta nomor WO: *"Bila ups-01 dimatikan: 5 ikut mati dan 18 jalur cadangannya sedang Maintenance (ups-02, WO-0017)."* Kelompok Data memakai kata yang sama.
 - *(US-IMP-03)* Kelompok yang berisi device di hilir diberi keterangan di bawah judulnya berisi jumlah per label: *"Bila ups-01 dimatikan: 5 ikut mati dan 18 tetap menyala lewat jalur cadangan."*; kelompok Data *"Bila core-sw-01 dimatikan: 16 ikut terputus."*; label yang jumlahnya nol tidak disebut (tinjauan preview PR 9, agar pembaca tidak menghitung baris). Label hanya untuk device **di hilir** (yang menerima daya atau koneksi dari device yang dibahas); device di hulu (misalnya PDU yang menyuplai server ini) dan cable data tanpa arah tampil tanpa label. Setiap device yang menerima daya diberi label di ujung baris: **"Tetap menyala lewat jalur cadangan"** (abu, ikon `circle-check`) atau **"Ikut mati, tanpa jalur cadangan"** (amber, ikon `triangle-alert`). Kelompok Data memakai pola yang sama dengan kata **"Tetap terhubung lewat jalur cadangan"** dan **"Ikut terputus, tanpa jalur cadangan"** (US-IMP-05); cable data tanpa arah (BR-22 AC3) tampil sebagai terhubung langsung tanpa label. Label ini menggambarkan akibat bila device dimatikan, bukan kondisi saat ini, sehingga tidak memakai merah.
 
 Referensi: US-IMP-01 s.d. US-IMP-05.
@@ -546,6 +547,7 @@ Dipakai teknisi untuk mengerjakan WO. Dipakai di HAL-15.
 - Centang tersimpan langsung setiap kali diubah.
 - Di bawahnya kolom "Catatan hasil" (area teks), lalu tombol "Selesaikan pekerjaan".
 - Tombol Selesaikan nonaktif sampai semua item tercentang dan catatan hasil terisi; di bawahnya tertulis apa yang masih kurang (*"2 item belum dicentang"*).
+- *(Keputusan PR 10, P6)* Judul "Checklist" diikuti kemajuan *"2 dari 4 selesai"*. Saat Terjadwal tertulis *"Checklist dapat dicentang setelah pekerjaan dimulai."* Kekurangan: *"2 item belum dicentang; catatan hasil kosong."*, atau salah satunya. Mulai tanpa teknisi nonaktif dengan keterangan *"Tugaskan teknisi terlebih dahulu."*; Mulai juga ditolak dengan pesan bila teknisi sudah nonaktif atau keahliannya tidak cocok, atau device bukan Aktif. Centang dikirim berurutan; tombol Selesaikan menunggu sampai semua centang tersimpan. WO Selesai: catatan hasil lalu *"Selesai 19 Mei 2026, 15.20 WIB"*. WO Dibatalkan: *"Alasan pembatalan"* dengan isinya lalu *"Dibatalkan 12 Sep 2026, 09.00 WIB"*; centang yang sudah ada tetap terlihat. Toast: *"Pekerjaan dimulai"*, *"Pekerjaan selesai"*.
 - Aturan per kondisi:
 
 | Kondisi WO | Tampilan |
@@ -661,6 +663,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **URL:** `/my-tasks`. **Template:** khusus. **Peran:** Teknisi.
 - **Isi:** WO milik teknisi yang login dan belum Selesai/Dibatalkan, sebagai kartu (KOM-42), dikelompokkan dengan judul kecil: **Terlambat**, **Hari ini**, **7 hari ke depan**, **Nanti**, berdasarkan tenggat. Kelompok kosong tidak ditampilkan; urutan dalam kelompok dari tenggat terdekat.
 - **Kosong:** *"Tidak ada tugas. Tugas baru akan muncul di sini dan di notifikasi."*
+- **Keputusan PR 10 (P6):** judul kelompok berisi jumlahnya (*"Hari ini (1)"*). "Hari ini" = tenggat hari ini; "7 hari ke depan" = besok sampai 7 hari lagi; "Nanti" = sesudahnya. WO Dikerjakan yang tenggatnya lewat masuk Terlambat.
 - **Referensi:** US-WO-05 AC3.
 
 ### HAL-04 Pencarian [HP]
@@ -754,6 +757,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 - **HP (tanpa tab), dari atas:** header; KOM-43 kartu lokasi; **tugas aktif** (KOM-42 untuk setiap WO terbuka, atau *"Tidak ada tugas aktif"*); lalu blok buka-tutup tertutup: Detail, Port & cable, Maintenance, Riwayat.
 - **Bagian per PR (keputusan PR 6):** PR 6 membuat header, tab Ringkasan (tanpa QR), dan tab Port & cable (kolom sambungan berisi "—"); di HP kartu lokasi dan blok Detail serta Port & cable. Tab Maintenance dan tugas aktif ditambah PR 9-10, kolom sambungan dan aksi cable PR 7, tab Riwayat PR 8, QR dan Unduh label PR 12, Buat WO korektif PR 10.
+- **Tab Maintenance bagian PR 10 (P6):** dari atas: WO terbuka (KOM-42, urut tenggat terdekat; kosong *"Tidak ada WO terbuka."*), maintenance plan aktif (PR 9), riwayat WO Selesai dan Dibatalkan (tabel nomor sebagai tautan ke HAL-15, judul, jenis, teknisi, tenggat, status; tenggat terbaru dulu; kosong *"Belum ada riwayat work order."*). Tombol "Buat WO korektif" (Admin, device Aktif atau Maintenance) di atas tab bersama "Tambah maintenance plan". Jumlah di judul tab = WO terbuka + plan aktif. Di HP blok tugas aktif di bawah kartu lokasi (*"Tidak ada tugas aktif"*), dan blok Maintenance berisi plan dan riwayat.
 - **Tab Maintenance bagian PR 9:** tabel maintenance plan aktif device ini (judul sebagai tautan ke HAL-18, interval, tenggat berikutnya, teknisi bawaan), urut tenggat terdekat. Kosong: *"Belum ada maintenance plan aktif untuk device ini."* Tombol "Tambah maintenance plan" untuk Admin hanya bila device Aktif atau Maintenance, sama dengan "Sambungkan". Di HP blok berjudul *"Maintenance (n)"*. Tab bisa dibuka langsung lewat `?tab=maintenance` (tujuan Batal dari HAL-17). WO terbuka dan riwayat WO ditambah PR 10.
 - **Tab Riwayat hanya untuk Admin (PR 8):** matriks hak akses PRD §5 menetapkan "Lihat audit log" khusus Admin, dan PRD diutamakan bila bertentangan dengan tampilan. Teknisi dan Viewer tidak melihat tab atau blok Riwayat. Kosong: *"Belum ada perubahan tercatat untuk device ini."* Di HP blok berjudul *"Riwayat (n)"*.
 - **Teks:** penempatan kosong *"Tidak ditempatkan (status Stok)"*; port kosong *"Device ini tidak punya port."*; kartu lokasi berisi tautan *"Lihat rack RK-A01"*.
@@ -782,6 +786,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Pencarian:** nomor WO, judul, nama device.
 - **Filter:** status, jenis, teknisi (termasuk "Belum ada teknisi"), hanya yang terlambat.
 - **Aksi Admin:** "Buat WO korektif" (HAL-14).
+- **Keputusan PR 10 (P6):** cari *"Cari nomor WO, judul, atau device"* (setiap kata harus cocok); filter Status (empat status), Jenis, Teknisi (teknisi yang pernah ditugaskan, ditambah *"Belum ada teknisi"*), dan Tenggat berisi *"Hanya yang terlambat"* (`?overdue=1`). Urutan: WO terbuka dulu (tenggat terdekat, sehingga yang terlambat paling atas), lalu WO tertutup (tenggat terbaru dulu); 25 baris per halaman. Baris dapat diklik ke HAL-15. Lencana Terlambat: KOM-12 pekat (`status-red`, teks putih, ikon `triangle-alert`, teks *"Terlambat"*) di samping lencana status, juga di HAL-15, HAL-03, HAL-10, dan HAL-18. Kosong: *"Belum ada work order."* (Admin: tombol "Buat WO korektif") / *"Tidak ada work order yang cocok."*
 - **Referensi:** US-WO-05, US-WO-06 AC4.
 
 ### HAL-14 Form work order korektif
@@ -790,6 +795,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Pintu masuk:** HAL-13 (kosong); HAL-10 "Buat WO korektif" (device terisi).
 - **Urutan field:** judul; device (KOM-06, hanya device Aktif atau Maintenance); **KOM-36 panel dampak** langsung muncul di bawah kolom device setelah dipilih; deskripsi masalah; tenggat; teknisi (opsional, KOM-06, nonaktif sampai device dipilih, lalu hanya berisi teknisi aktif dengan keahlian cocok); checklist (opsional, KOM-38).
 - **Tombol:** "Simpan work order", "Batal". Setelah disimpan menuju HAL-15 dengan toast yang menyebut nomor WO baru.
+- **Keputusan PR 10 (P5, P6):** label "Teknisi (opsional)" dengan pilihan *"Tanpa teknisi"*, "Checklist (opsional)" boleh kosong. Validasi: *"Isi judul."*, *"Pilih device."*, *"Isi deskripsi masalah."*, *"Isi tenggat."*, *"Tenggat tidak boleh sebelum hari ini."*, *"Isi teks item."*; dari server *"Device berstatus Stok atau Pensiun tidak dapat diberi work order."* dan pesan teknisi BR-12 seperti HAL-17. Keterangan pilihan tersembunyi sama dengan HAL-17 (*"3 device disembunyikan: berstatus Stok atau Pensiun."*). Toast *"WO-0017 tersimpan"*. Batal kembali ke halaman asal (HAL-10 tab Maintenance bila dari device, selain itu HAL-13). Tidak ada mode ubah: WO tidak dapat diubah kecuali teknisinya (MOD-08).
 - **Referensi:** US-WO-02, 03, US-IMP-02; PRD Lampiran C (Work order).
 
 ### HAL-15 Detail work order [HP]
@@ -803,6 +809,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
   5. KOM-44 info asal WO.
 - **Tombol aksi utama** ("Mulai pekerjaan" atau "Selesaikan pekerjaan", dari KOM-37) menempel di bawah layar di HP (di atas bar navigasi). Hanya tampil untuk teknisi yang ditugaskan dan Admin.
 - **Aksi Admin di header:** "Ganti teknisi" (MOD-08; untuk Terjadwal dan Dikerjakan), "Batalkan" (MOD-07; untuk Terjadwal dan Dikerjakan).
+- **Keputusan PR 10 (P6):** baris jenis di header berisi *"Preventif"* atau *"Korektif"*. Info teknisi kosong ditulis *"Belum ada teknisi"* (miring). "Ganti teknisi" hanya tampil bila sudah ada teknisi; bila belum, tombol "Tugaskan teknisi" ada di pemberitahuan. Teknisi lain dan Viewer melihat halaman yang sama tanpa tombol. Bila device punya WO Dikerjakan lain, MOD-07 tidak menyebut device kembali Aktif.
 - **Referensi:** US-WO-03, 04, 06, US-IMP-02 AC3.
 
 ### HAL-16 Daftar maintenance plan
@@ -982,12 +989,14 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Template:** TPL-04 bergaya konfirmasi. **Dibuka dari:** HAL-15.
 - **Judul:** *"Batalkan WO-0012?"*. **Isi:** keterangan dampak (status device kembali Aktif bila tidak ada WO lain yang Dikerjakan; untuk WO preventif, tenggat berikutnya maintenance plan dihitung ulang), lalu kolom alasan (wajib, area teks).
 - **Tombol:** "Batalkan WO" (merah, nonaktif sampai alasan terisi), "Kembali".
+- **Keputusan PR 10 (P6):** kalimat dampak: WO preventif *"Tenggat berikutnya maintenance plan "Update firmware sw-tor-01" dihitung ulang menjadi 14 Apr 2027."*; WO Dikerjakan *"Status srv-db-01 kembali Aktif."* (bila tidak ada WO Dikerjakan lain untuk device itu); selainnya *"WO ini tidak dapat dikerjakan lagi setelah dibatalkan."* Label kolom "Alasan pembatalan"; validasi *"Isi alasan pembatalan."* Toast *"WO dibatalkan"*.
 
 ### MOD-08 Tugaskan atau ganti teknisi
 - **Template:** TPL-04. **Dibuka dari:** HAL-15, HAL-05 (notifikasi WO tanpa teknisi).
 - **Judul:** *"Tugaskan teknisi untuk WO-0013"* atau *"Ganti teknisi WO-0012"*.
 - **Field:** teknisi (KOM-06, hanya teknisi aktif dengan keahlian cocok; di bawahnya tertulis kategori device, misalnya *"Device kategori Fasilitas: menampilkan teknisi Fasilitas dan Keduanya"*).
 - **Tombol:** "Simpan", "Batal". Teknisi baru menerima notifikasi.
+- **Keputusan PR 10 (P3, P6):** teknisi yang sedang ditugaskan tidak ditawarkan; Simpan nonaktif sampai teknisi dipilih. Bila tidak ada teknisi yang cocok: *"Belum ada teknisi aktif dengan keahlian Fasilitas atau Keduanya. Tambahkan di halaman User."* Toast *"Teknisi ditugaskan"* atau *"Teknisi diganti"*. Notifikasi hanya di dalam aplikasi (lonceng dan HAL-05, PR 11).
 
 ### MOD-09 Detail audit
 - **Jenis:** panel samping (KOM-24). **Dibuka dari:** HAL-27, HAL-10 tab Riwayat.
@@ -1107,3 +1116,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.13 | 16 Des 2026 | Mengikuti PRD v0.13 (PR 8). **Diubah:** HAL-04 dan KOM-31 (aturan hasil, batas 8/50, teks), HAL-10 tab Riwayat hanya untuk Admin (mengikuti matriks PRD §5) dengan teks kosong, HAL-25 dan HAL-26 (cari, akun sendiri, pesan, toast), HAL-27 (rentang tanggal WIB Dari/Sampai, urutan, teks kosong), KOM-45 cara menampilkan nilai, MOD-06 teks aktifkan user, MOD-09 isi panel, MOD-12 toast. **Baru:** §4.2 warna status user. Keputusan PR 8 (P3-P5). Tinjauan preview PR 8: §6.2 tombol Simpan mode ubah nonaktif sampai ada perubahan, KOM-22 keterangan toast, HAL-26 email akun sendiri, HAL-27 urutan catatan satu aksi, MOD-12 password sama ditolak. |
 | 0.14 | 21 Des 2026 | Mengikuti PRD v0.14 (PR 9). **Diubah:** HAL-10 tab Maintenance bagian PR 9 (plan aktif, teks kosong, tombol tambah, blok HP), HAL-16 (cari, urutan, status teks dengan ikon, interval, teks kosong), HAL-17 (mode ubah: device tetap dan tenggat terkunci saat ada WO terbuka; pilihan tersembunyi; pesan; toast; tujuan Batal), HAL-18 (letak aksi, tabel WO, teks kosong), KOM-38 (tombol ikon, batas, pesan), MOD-06 teks nonaktifkan/aktifkan dan hapus maintenance plan beserta varian informasinya, MOD-09 tautan dan checklist maintenance plan. Keputusan PR 9 (P2-P5). |
 | 0.15 | 22 Des 2026 | Tinjauan preview PR 9. **Diubah:** HAL-08 dan HAL-16 mendapat menu titik tiga per baris (isi sama dengan header HAL-10 dan HAL-18; data MOD-06 dibaca saat item dipilih, bila gagal varian informasi *"Data tidak dapat dimuat"*); KOM-36 judul menyebut jumlah langsung dan lewat device lain, keterangan kelompok berisi jumlah per label; ringkasan HAL-08 menjadi 35 device (PRD v0.15). |
+| 0.16 | 30 Des 2026 | Mengikuti PRD v0.16 (PR 10). **Diubah:** HAL-03 (jumlah per kelompok, batas kelompok), HAL-10 tab Maintenance bagian PR 10 (WO terbuka, riwayat WO, Buat WO korektif, tugas aktif HP), HAL-13 (cari, filter, urutan, lencana Terlambat, teks kosong), HAL-14 (label opsional, validasi, toast, tujuan Batal, tanpa mode ubah), HAL-15 (jenis, teknisi kosong, tombol per peran), KOM-36 label "Jalur cadangan sedang Maintenance" dan versi ringkas "Lihat daftar", KOM-37 (teks per kondisi, centang berurutan), MOD-07 kalimat dampak, MOD-08 (teknisi saat ini tidak ditawarkan, teks kosong, toast). Keputusan PR 10 (P1, P3, P5, P6). |

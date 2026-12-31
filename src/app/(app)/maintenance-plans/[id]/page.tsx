@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { PlanActions } from "@/components/sirama/plan-actions";
 import { PlanStatus } from "@/components/sirama/plan-status";
-import { WoStatusBadge } from "@/components/sirama/wo-status-badge";
+import { WoStatusWithOverdue } from "@/components/sirama/overdue-badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
-import { DataTable } from "@/components/ui/data-table";
+import { CellLink, DataTable } from "@/components/ui/data-table";
 import { todayWIB } from "@/domain/dates";
 import { planActionData } from "@/server/queries/plans";
 import { formatDate, formatInterval } from "@/lib/format";
@@ -35,6 +35,7 @@ export default async function PlanDetailPage({ params }: PageProps<"/maintenance
   const plan = await loadPlan((await params).id);
   if (!plan) notFound();
   const canManage = user.role === "admin";
+  const today = todayWIB();
 
   return (
     <PageBody>
@@ -48,9 +49,7 @@ export default async function PlanDetailPage({ params }: PageProps<"/maintenance
         />
         <PageHeader
           title={plan.title}
-          actions={
-            canManage ? <PlanActions today={todayWIB()} plan={planActionData(plan)} /> : null
-          }
+          actions={canManage ? <PlanActions today={today} plan={planActionData(plan)} /> : null}
         >
           <div data-testid="plan-status">
             <PlanStatus active={plan.active} />
@@ -108,13 +107,14 @@ export default async function PlanDetailPage({ params }: PageProps<"/maintenance
             ]}
             rows={plan.workOrders.map((wo) => ({
               key: wo.id,
+              href: `/work-orders/${wo.id}`,
               cells: [
-                <span key="number" className="font-mono text-code">
-                  {wo.number}
-                </span>,
+                <CellLink key="number" href={`/work-orders/${wo.id}`}>
+                  <span className="font-mono text-code">{wo.number}</span>
+                </CellLink>,
                 formatDate(wo.due),
                 wo.technicianName ?? "—",
-                <WoStatusBadge key="status" status={wo.status} />,
+                <WoStatusWithOverdue key="status" status={wo.status} due={wo.due} today={today} />,
               ],
             }))}
           />

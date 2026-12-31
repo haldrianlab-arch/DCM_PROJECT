@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.12 |
-| Tanggal | 22 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 9) |
-| Acuan | [`PRD.md`](PRD.md) v0.15 (apa yang dibangun), [`design.md`](design.md) v0.15 (bagaimana user mengalaminya) |
+| Versi | 0.13 |
+| Tanggal | 30 Des 2026 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 10) |
+| Acuan | [`PRD.md`](PRD.md) v0.16 (apa yang dibangun), [`design.md`](design.md) v0.16 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -83,7 +83,8 @@ src/
     rack-elevation.ts           susunan blok elevation per sisi (KOM-32)
     device-status.ts            effectiveStatus (T14)
     chain-impact.ts             BR-21, BR-22, US-IMP
-    work-order-rules.ts         BR-08 s.d. BR-11, BR-16, BR-18
+    work-order-rules.ts         transisi WO, canWorkOn, Mulai/Selesai (BR-12, BR-16), BR-09, BR-10, kelompok Tugas saya
+    work-order-messages.ts      kalimat pesan WO (Mulai ditolak, kekurangan, MOD-07, MOD-08, toast, teks kosong)
     dates.ts                    hari ini WIB, tambah interval, garansi, terlambat
     power-estimate.ts           BR-19
     location-messages.ts        kalimat pesan lokasi (hapus ditolak, ikut pindah, nama ganda)
@@ -108,7 +109,8 @@ src/
     auth.ts                     konfigurasi Better Auth
     authz.ts                    requireUser, requireRole, canWorkOn
     audit.ts                    writeAudit(tx, ...)
-    counters.ts                 nextAssetTag, nextAssetTags (seed), nextWoNumber
+    counters.ts                 nextAssetTag, nextAssetTags (seed), nextWoNumber, nextWoNumbers (seed)
+    notifications.ts            notifyAssigned(tx, ...): notifikasi penugasan WO (PR 10; jenis lain PR 11)
     devices.ts                  penulisan device bersama action dan seed: buat device + port, kunci rack,
                                 periksa posisi, dampak keluar layanan (bukan "use server")
     actions/                    server action per entitas; result.ts = tipe ActionResult dan helper;
@@ -260,8 +262,9 @@ Daya dan data memakai **satu algoritma yang sama** (BR-21). Yang berbeda hanya c
 
 ```ts
 type Edge = { from: string; to: string; inletPortId: string }
-type Impact = { deviceId: string; via: string | null; depth: number; outcome: 'down' | 'backup' }
-chainImpact(root: string, edges: Edge[]): Impact[]
+type Impact = { deviceId: string; via: string | null; depth: number;
+                outcome: 'down' | 'backup' | 'backup_maintenance'; causes?: string[] }
+chainImpact(root: string, edges: Edge[], maintenance?: Set<string>): Impact[]
 ```
 
 1. `dead = {root}`, antrean berisi device hilir root.
@@ -271,6 +274,8 @@ chainImpact(root: string, edges: Edge[]): Impact[]
 5. Hasil unik per device (US-IMP-04 AC3). Siklus pada data (misalnya kabel salah catat) tidak membuat loop karena device yang sudah `down` tidak diproses ulang.
 
 Label di UI: daya → "Ikut mati" / "Tetap menyala lewat jalur cadangan"; data → "Ikut terputus" / "Tetap terhubung lewat jalur cadangan".
+
+**Jalur cadangan yang sedang Maintenance (PR 10, P1; PRD keputusan 51):** `maintenance` = device lain yang punya WO Dikerjakan (root tidak termasuk). Penelusuran dijalankan dua kali: sekali seperti di atas, sekali dengan device Maintenance ikut dimasukkan ke `dead` sejak awal. Device yang `backup` pada penelusuran pertama tetapi mati pada penelusuran kedua mendapat `outcome = 'backup_maintenance'` (label "Jalur cadangan sedang Maintenance"), dengan `causes` = device Maintenance yang sendirian (bersama root) sudah mematikan device itu; bila hanya gabungan beberapa device Maintenance yang memutusnya, semuanya disebut. Device yang dirinya sedang Maintenance tidak dihitung sebagai penyebabnya sendiri. Penelusuran pertama tidak berubah, jadi device `down` dan `via`-nya sama dengan sebelumnya. `getImpactPanel` membaca device Maintenance beserta nomor WO Dikerjakan-nya (`maintenanceDevices`), dan `impactPanel` menambahkan `maintenanceCauses` per kelompok untuk keterangan kelompok.
 
 **Isi panel (KOM-36)** dibentuk `impactPanel(root, cables, deviceNames)` dari data yang sama: baris langsung (satu baris per device, semua pasangan port-nya, arah hilir/hulu/tanpa arah; label hasil hanya untuk hilir), lalu device tidak langsung di bawah `via`-nya. Hasilnya juga memuat `direct` (jumlah device unik yang tersambung langsung, untuk judul) dan `outcomes` per kelompok (jumlah device per label, untuk keterangan kelompok; tinjauan preview PR 9). Cable diurutkan menurut label lebih dulu, agar `via` device yang punya dua penyuplai mati selalu sama. Kolom "Tersambung ke" di tabel port memakai `getPortConnections` (satu lompatan, dari kolom A maupun B).
 
@@ -284,7 +289,8 @@ Kasus uji minimal:
 - **Status Maintenance diturunkan (T14).** Kolom `status` hanya `stock`, `active`, `retired`. Device ditampilkan "Maintenance" bila `status = active` dan ada WO `in_progress` untuknya. Dengan begitu BR-11 dan US-WO-04 AC5/AC8 selalu benar tanpa kode sinkronisasi, dan risiko R3 berkurang. Satu fungsi `effectiveStatus(device, hasInProgressWo)` dipakai di seluruh aplikasi, dan query daftar/dashboard memakai subquery `EXISTS` yang sama.
 - **Transisi WO** di `work-order-rules.ts` sebagai tabel transisi: `scheduled → in_progress` (wajib punya teknisi), `in_progress → done` (semua item dicentang dan catatan hasil terisi), `scheduled|in_progress → cancelled` (Admin, alasan wajib). Selain itu ditolak.
 - **Hak mengerjakan:** `canWorkOn(user, wo)` = Admin, atau Teknisi yang `technician_id`-nya sama.
-- **Penutupan WO preventif (BR-09):** dalam transaksi yang sama, `plan.next_due = wo.due + interval`.
+- **Mulai dan Selesai (PR 10, P5):** `startProblem` menolak WO tanpa teknisi, teknisi yang sudah nonaktif atau keahliannya tidak cocok lagi (`canAssignTechnician`, BR-12), dan device yang bukan `active` (BR-16), masing-masing dengan pesannya. `completeShortfall` mengembalikan jumlah item belum dicentang dan apakah catatan hasil kosong; dipakai tombol KOM-37 dan server. `canToggleItem` = WO `in_progress` dan `canWorkOn`; centang boleh dilepas lagi sebelum Selesai. `taskGroup(due, today)` membagi HAL-03 menjadi `overdue`, `today`, `week` (besok s.d. 7 hari), `later`. `isWoDueAllowed` menolak tenggat korektif sebelum hari ini.
+- **Penutupan WO preventif (BR-09):** dalam transaksi yang sama, `plan.next_due = nextDueAfterClose(wo.due, interval)`, baik Selesai maupun Dibatalkan, juga bila plan sudah nonaktif; perubahan plan dicatat sebagai audit `update` plan dengan pelaku yang menutup WO.
 - **Terlambat (BR-10):** `isOverdue(wo, today)` = `due < today` dan status terbuka; tidak disimpan.
 - **Perubahan status device ke Stok/Pensiun (US-DEV-03 AC3):** satu transaksi yang mengosongkan penempatan, menghapus cable, menonaktifkan plan, membatalkan WO `scheduled` dengan alasan *"Device dipindah ke status Stok/Pensiun"*, dan menulis audit untuk setiap perubahan (`leaveService` di `server/devices.ts`, dipakai form ubah dan menu HAL-10). Ditolak bila ada WO `in_progress`, dengan nomornya (AC5).
 - **Transisi status device (PR 6):** Stok, Aktif, dan Pensiun boleh saling berpindah (Pensiun → Aktif untuk device yang dipasang ulang). Dampak AC3 berlaku setiap kali tujuan Stok atau Pensiun; MOD-06 sebelum menyimpan hanya muncul bila dari Aktif. Penempatan boleh diubah walau device Maintenance; hanya status yang terkunci (BR-16).
@@ -367,6 +373,7 @@ export async function placeDevice(input: unknown) {
 - **Audit log (PR 8):** `listAuditLogs` dan `getDeviceHistory` di `server/queries/audit.ts`. Rentang tanggal WIB memakai `wibDayRange` (`domain/dates.ts`): batas bawah 00.00 WIB tanggal Dari, batas atas 00.00 WIB hari setelah Sampai (eksklusif). Nama objek terkait di snapshot (`rackId`, `modelId`, ...) dicari sekali per jenis untuk satu halaman, lalu `auditDiff` menyusun baris KOM-45.
 - **Maintenance plan (PR 9):** `createPlan` dan `activatePlan` mengunci device `FOR SHARE` lalu plan `FOR UPDATE`, urutan sama dengan `leaveService` (device → plan), sehingga plan tidak lolos dibuat atau diaktifkan bersamaan dengan device yang dipindah ke Stok/Pensiun. `updatePlan` mengunci device `FOR SHARE` lalu plan, dan memeriksa WO terbuka di transaksi yang sama; device tidak ada di skema ubah. `deletePlan` mengunci plan lalu menghitung WO-nya (FK RESTRICT `work_orders.plan_id` tetap pengaman terakhir, 23503 → pesan yang sama). Checklist disimpan ganti-semua (pola port template), hanya bila isinya berubah; aman karena checklist WO adalah salinan tanpa FK ke item plan. Snapshot audit = kolom plan + `items` (daftar teks berurutan); nonaktif/aktif tercatat sebagai `update` field `active`, sehingga tanpa nilai enum baru. Nonaktifkan atau aktifkan plan yang statusnya sudah sama tidak menulis audit. Panel dampak HAL-17 diambil lewat action baca `getPlanDeviceImpact` (Admin) yang memakai `getImpactPanel` HAL-10.
 - **Menu baris HAL-08 dan HAL-16 (PR 9, tinjauan preview):** daftar tidak menghitung angka MOD-06 untuk 25 baris sekaligus. Angka dibaca saat item menu dipilih lewat action baca `getDeviceActionData` dan `getPlanActionData` (Admin), yang memakai `getDeviceDetail`/`getPlanDetail` dan pemeta `deviceActionData`/`planActionData` yang sama dengan header HAL-10 dan HAL-18. Komponen menu dan dialognya satu (`DeviceMenu`, `PlanMenu`); header memberi data yang sudah dimuat, baris membacanya dari server. `ClickableRow` mengabaikan klik dari elemen di luar barisnya, karena event dialog (portal) ikut naik lewat pohon React.
+- **Work order (PR 10):** `createCorrectiveWo`, `assignTechnician`, dan `cancelWo` memakai `adminMutation`. `startWo`, `toggleWoItem`, dan `completeWo` memakai `workMutation` (Admin atau Teknisi), lalu mengunci WO `FOR UPDATE` dan memeriksa `canWorkOn` pada baris itu, sehingga Teknisi lain ditolak `forbidden` walau memanggil action langsung (US-WO-04 AC6). Urutan kunci sama dengan `leaveService`: device `FOR SHARE` (buat dan mulai) → WO `FOR UPDATE` → plan `FOR UPDATE` (BR-09). Nomor WO lewat `nextWoNumber` di transaksi yang sama. Snapshot audit WO = kolom WO + `items` (`[x] teks` / `[ ] teks`), sehingga MOD-09 juga memperlihatkan progres checklist; aksi `create`, `update` (teknisi, centang), `wo_start`, `wo_complete`, `wo_cancel`. Centang dengan nilai yang sama dan penugasan teknisi yang sama tidak menulis audit. Penugasan (buat dengan teknisi dan ganti teknisi) memanggil `notifyAssigned` dalam transaksi yang sama; hanya di dalam aplikasi (P3). Panel dampak HAL-14 diambil lewat action baca `getWoDeviceImpact` (Admin). `getWorkOrderDetail` menghitung WO Dikerjakan lain untuk device yang sama, dipakai kalimat MOD-07.
 - **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
@@ -413,7 +420,8 @@ export async function placeDevice(input: unknown) {
 - Katalog demo (`db/seed/catalog.ts`, PR 5): 6 manufacturer, 8 device function, 11 model; port template dibuat dengan `expandPortPattern` yang sama dengan form.
 - Device demo (`db/seed/devices.ts`, PR 6; `ups-02` ditambahkan PR 9 paling akhir agar asset tag lain tetap): 35 device (28 di rack, 4 tanpa rack, 2 Stok, 1 Pensiun), RK-A01 = 4.300 / 5.000 W dan 5,5U. Aturan yang sama dengan aplikasi (`checkPlacement`, `normalizePlacement`, asset tag lewat `counters.ts`, port lewat `portsFromTemplates`), tetapi disimpan sekaligus: 34 × 7 perintah ke Neon us-east-2 membuat seed dan tes yang mereset data melewati batas 30 detik, sedangkan versi sekaligus selesai dalam beberapa perintah.
 - Cable demo (`db/seed/cables.ts`, PR 7, kelistrikan diperbaiki PR 9): 61 cable `C-0001` s.d. `C-0061` (PRD Lampiran A, keputusan 46 dan 50), satu insert. Jalur daya A (`ups-01` → PDU-A → `PSU1`) dan B (`ups-02` → PDU-B → `PSU2`) terpisah; `PSU2` `srv-backup-01` sengaja kosong. Setiap cable dicek `checkCableEnds` dan diurutkan `orientCable` yang sama dengan action.
-- Maintenance plan demo (`db/seed/plans.ts`, PR 9): 19 plan (18 aktif, 1 nonaktif) beserta checklist, satu insert untuk plan dan satu untuk item (PRD Lampiran A, keputusan 48). Tenggat `today + n` hari; plan aktif dicek `canHavePlan` dan teknisi bawaan `canAssignTechnician` yang sama dengan action.
+- Maintenance plan demo (`db/seed/plans.ts`, PR 9; `ups-02` ditambahkan PR 10 paling akhir): 20 plan (19 aktif, 1 nonaktif) beserta checklist, satu insert untuk plan dan satu untuk item (PRD Lampiran A, keputusan 48 dan 52). Tenggat `today + n` hari; plan aktif dicek `canHavePlan` dan teknisi bawaan `canAssignTechnician` yang sama dengan action.
+- Work order demo (`db/seed/work-orders.ts`, PR 10): 16 WO (PRD Lampiran A, keputusan 52), satu insert untuk WO dan satu untuk item. Riwayat preventif dirantai mundur dari tenggat plan dengan `planHistoryDues` (BR-09); di akhir bulan tenggat plan disesuaikan paling banyak 3 hari agar rantai tepat. WO preventif dibuat `due - 7` pukul 07.00 WIB oleh Sistem (BR-18), korektif oleh Andi; nomor diberikan `nextWoNumbers` menurut waktu dibuat. Device dicek `canCreateWo`, teknisi `canAssignTechnician`. Audit dan notifikasi kosong.
 
 ---
 
@@ -524,3 +532,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.10 | 16 Des 2026 | Keputusan PR 8: `user-rules.ts`, `user-messages.ts`, `search.ts`, `audit-diff.ts` (§3); kelola user ditulis langsung ke tabel Better Auth dalam transaksi bersama audit, aturan akun sendiri, email huruf kecil (§6.1); snapshot audit user, pencarian, query audit log dengan rentang tanggal WIB (§7); tinjauan preview: `writeAudit` melewati Ubah tanpa perubahan dan memakai `clock_timestamp()`, atur ulang password menolak password yang sama, layout dimuat ulang saat akun sendiri diubah (§6.1, §7). Tanpa migrasi dan tanpa paket baru |
 | 0.11 | 21 Des 2026 | Keputusan PR 9: `plan-rules.ts`, `plan-messages.ts` (§3); aturan maintenance plan BR-12, BR-14, BR-16, P2-P4 (§5.3); `resumeDue` (§5.4); kunci device → plan, checklist ganti-semua, snapshot audit plan dengan `items`, action baca panel dampak (§7); seed 19 maintenance plan (§11). Tanpa migrasi dan tanpa paket baru |
 | 0.12 | 22 Des 2026 | Tinjauan preview PR 9: `impactPanel` menghasilkan `direct` dan `outcomes` (§5.2); action baca `getDeviceActionData` dan `getPlanActionData` untuk menu baris HAL-08 dan HAL-16, `ClickableRow` mengabaikan klik dari portal (§7); seed 35 device dan 61 cable dengan jalur daya A/B (§11). Tanpa migrasi dan tanpa paket baru |
+| 0.13 | 30 Des 2026 | Keputusan PR 10: `work-order-messages.ts`, `notifications.ts`, `nextWoNumbers` (§3); `chainImpact` dengan device Maintenance dan label `backup_maintenance` (§5.2, P1); Mulai, Selesai, centang, kelompok Tugas saya, BR-09 saat Selesai atau Dibatalkan (§5.3, P5); action WO, kunci device → WO → plan, snapshot audit WO dengan `items`, notifikasi penugasan (§7, P3, P4); seed 20 plan dan 16 WO (§11, P2). Tanpa migrasi dan tanpa paket baru |

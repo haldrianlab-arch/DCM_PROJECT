@@ -19,7 +19,7 @@ import { canRunAuthTests, SEED_PASSWORD } from "./helpers";
 
 /**
  * Query cable (HAL-11, HAL-12) dan panel dampak (KOM-36, US-IMP-01 s.d. US-IMP-05) terhadap
- * 61 cable demo (PR 7, jalur daya A/B PR 9). Panel dampak adalah area rawan R4 (arah cable A/B, berantai, jalur
+ * 61 cable demo (PR 7, jalur daya A/B PR 9; jalur cadangan Maintenance PR 10 P1). Panel dampak adalah area rawan R4 (arah cable A/B, berantai, jalur
  * cadangan); hasil dari data demo dicocokkan dengan tabel di plans/07-cable.md. Perubahan
  * data (tukar ujung A/B, cable tambahan) dilakukan di transaksi yang selalu dibatalkan.
  */
@@ -172,7 +172,7 @@ describe.skipIf(!canRunAuthTests)("query cable", () => {
       const panel = await panelOf("ups-01");
       expect([panel.total, panel.direct]).toEqual([23, 4]);
       expect(panel.groups.map((g) => [g.group, g.deviceCount, g.outcomes])).toEqual([
-        ["power", 23, { down: 5, backup: 18 }],
+        ["power", 23, { down: 5, backup: 18, backup_maintenance: 0 }],
       ]);
       const pdu = (name: string) => [name, 1, null, "downstream", "down"];
       const via = (name: string, pduName: string, outcome = "backup") => [
@@ -206,7 +206,7 @@ describe.skipIf(!canRunAuthTests)("query cable", () => {
     it("US-IMP-04: ups-02 (jalur B) → 4 PDU-B ikut mati; 18 device tetap menyala lewat PDU-A", async () => {
       const panel = await panelOf("ups-02");
       expect([panel.total, panel.direct]).toEqual([22, 4]);
-      expect(panel.groups[0].outcomes).toEqual({ down: 4, backup: 18 });
+      expect(panel.groups[0].outcomes).toEqual({ down: 4, backup: 18, backup_maintenance: 0 });
       expect(rowsOf(panel, "power").map((r) => r[0])).not.toContain("srv-backup-01");
     });
 
@@ -226,7 +226,7 @@ describe.skipIf(!canRunAuthTests)("query cable", () => {
 
     it("US-IMP-03: pdu-a04-a → srv-backup-01 ikut mati karena hanya PSU1 yang dicolok", async () => {
       const panel = await panelOf("pdu-a04-a");
-      expect(panel.groups[0].outcomes).toEqual({ down: 1, backup: 4 });
+      expect(panel.groups[0].outcomes).toEqual({ down: 1, backup: 4, backup_maintenance: 0 });
       expect(rowsOf(panel, "power").find((r) => r[0] === "srv-backup-01")).toEqual([
         "srv-backup-01",
         1,
@@ -294,6 +294,38 @@ describe.skipIf(!canRunAuthTests)("query cable", () => {
 
     it("US-IMP-01 AC2: device tanpa cable → panel kosong", async () => {
       expect(await panelOf("crac-01")).toEqual({ total: 0, direct: 0, groups: [] });
+    });
+
+    it("P1 PR 10 (BR-21): ups-02 punya WO Dikerjakan → 18 device di belakang ups-01 berlabel jalur cadangan Maintenance", async () => {
+      await withRollback(async (tx) => {
+        const [wo] = await tx
+          .insert(workOrders)
+          .values({
+            number: "WO-UJI-P1",
+            type: "corrective",
+            title: "Ganti baterai ups-02",
+            deviceId: await deviceId("ups-02", tx),
+            problem: "Baterai ups-02 diganti.",
+            due: "2026-12-30",
+            status: "in_progress",
+          })
+          .returning();
+        const panel = await panelOf("ups-01", tx);
+        expect(panel.groups[0].outcomes).toEqual({ down: 5, backup: 0, backup_maintenance: 18 });
+        expect(panel.groups[0].maintenanceCauses).toEqual([
+          { id: wo.deviceId, name: "ups-02", woNumbers: ["WO-UJI-P1"] },
+        ]);
+        const server = panel.groups[0].rows.find((r) => r.deviceName === "srv-web-01");
+        expect(server).toMatchObject({ outcome: "backup_maintenance", causes: [wo.deviceId] });
+        // srv-backup-01 tetap "Ikut mati": PSU2-nya memang tidak tersambung.
+        expect(rowsOf(panel, "power").find((r) => r[0] === "srv-backup-01")?.[4]).toBe("down");
+      });
+    });
+
+    it("P1 PR 10: WO Dikerjakan demo srv-db-01 tidak mengubah panel karena srv-db-01 tidak menyuplai device lain", async () => {
+      const panel = await panelOf("ups-01");
+      expect(panel.groups[0].maintenanceCauses).toEqual([]);
+      expect(panel.groups[0].outcomes.backup_maintenance).toBe(0);
     });
 
     it("US-IMP-01 AC3 (R4): hasil sama walau ujung A dan B cable data serta daya dicatat terbalik", async () => {

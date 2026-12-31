@@ -15,7 +15,7 @@ import type { CableColor, CableType, PortKind } from "@/domain/enums";
 import { CABLE_COLORS } from "@/domain/enums";
 import { formatShortLocation } from "@/lib/format";
 import { clampPage, likePattern, PAGE_SIZE, type ListParams } from "@/lib/list-params";
-import { cables, devices, models, ports, racks, rooms } from "@/server/db/schema";
+import { cables, devices, models, ports, racks, rooms, workOrders } from "@/server/db/schema";
 import type { ListPage } from "./catalog";
 import type { DbLike } from "./locations";
 
@@ -328,12 +328,29 @@ export async function getPortConnections(
 }
 
 /**
+ * Device yang sedang Maintenance (WO Dikerjakan, T14) beserta nomor WO-nya, untuk label jalur
+ * cadangan di KOM-36 (keputusan PR 10, P1).
+ */
+async function maintenanceDevices(db: DbLike): Promise<Map<string, string[]>> {
+  const rows = await db
+    .select({ deviceId: workOrders.deviceId, number: workOrders.number })
+    .from(workOrders)
+    .where(eq(workOrders.status, "in_progress"))
+    .orderBy(asc(workOrders.number));
+  const result = new Map<string, string[]>();
+  for (const row of rows)
+    result.set(row.deviceId, [...(result.get(row.deviceId) ?? []), row.number]);
+  return result;
+}
+
+/**
  * KOM-36 untuk device `deviceId`: semua cable dibaca sekali (data kecil, PRD Asumsi 2), lalu
  * `impactPanel` di `domain/` menelusuri rantai daya dan data (T6). Dihitung setiap halaman
- * dibuka, tidak disimpan (US-IMP-02 AC4). Dipakai HAL-10 dan nanti HAL-14, HAL-15, HAL-17.
+ * dibuka, tidak disimpan (US-IMP-02 AC4). Jalur cadangan yang device-nya sedang Maintenance
+ * diberi label tersendiri (keputusan PR 10, P1). Dipakai HAL-10, HAL-14, HAL-15, HAL-17.
  */
 export async function getImpactPanel(db: DbLike, deviceId: string): Promise<ImpactPanelData> {
-  const rows = await cablesWithEnds(db);
+  const [rows, maintenance] = await Promise.all([cablesWithEnds(db), maintenanceDevices(db)]);
   const names = new Map<string, string>();
   const impactCables: ImpactCable[] = rows.map((row) => {
     names.set(row.a.deviceId, row.a.deviceName);
@@ -347,5 +364,5 @@ export async function getImpactPanel(db: DbLike, deviceId: string): Promise<Impa
     });
     return { id: row.id, label: row.label, a: end(row.a), b: end(row.b) };
   });
-  return impactPanel(deviceId, impactCables, names);
+  return impactPanel(deviceId, impactCables, names, maintenance);
 }

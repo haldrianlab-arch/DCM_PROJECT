@@ -1,0 +1,179 @@
+import { ClipboardList, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { WoStatusWithOverdue } from "@/components/sirama/overdue-badge";
+import { PageBody, PageHeader } from "@/components/sirama/page-header";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { CellLink, DataTable, TablePagination } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { todayWIB } from "@/domain/dates";
+import { WO_STATUSES, WO_TYPES } from "@/domain/enums";
+import {
+  NO_TECHNICIAN_TEXT,
+  OVERDUE_LABEL,
+  WO_LIST_EMPTY,
+  WO_LIST_NO_MATCH,
+} from "@/domain/work-order-messages";
+import { formatDate } from "@/lib/format";
+import { WO_STATUS_LABEL, WO_TYPE_LABEL } from "@/lib/labels";
+import { listHref, listParams, pageSummary, paramOf, PAGE_SIZE } from "@/lib/list-params";
+import { requireUser } from "@/server/authz";
+import { getDb } from "@/server/db/client";
+import {
+  getWoFilterTechnicians,
+  listWorkOrders,
+  NO_TECHNICIAN_FILTER,
+  woStatusOf,
+  woTypeOf,
+} from "@/server/queries/work-orders";
+
+export const metadata: Metadata = { title: "Work order" };
+
+/** Nilai filter "Hanya yang terlambat" di URL (`?overdue=1`). */
+const OVERDUE_ON = "1";
+
+function CreateWoButton() {
+  return (
+    <Button asChild>
+      <Link href="/work-orders/new">
+        <Plus aria-hidden />
+        Buat WO korektif
+      </Link>
+    </Button>
+  );
+}
+
+/**
+ * HAL-13 Daftar work order (design.md §9, TPL-01; US-WO-05 AC1-AC2, US-WO-06 AC4): nomor,
+ * judul, device, jenis, teknisi (atau "Belum ada teknisi" miring), tenggat, status ditambah
+ * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, dan terlambat. WO
+ * terbuka dulu dengan tenggat terdekat (keputusan PR 10, P6). Semua peran; Admin: "Buat WO
+ * korektif".
+ */
+export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-orders">) {
+  const user = await requireUser();
+  const canCreate = user.role === "admin";
+  const raw = await searchParams;
+  const params = listParams(raw);
+  const db = getDb();
+  const today = todayWIB();
+  const technicians = await getWoFilterTechnicians(db);
+  const technicianParam = paramOf(raw, "technician");
+  const filters = {
+    status: woStatusOf(paramOf(raw, "status")),
+    type: woTypeOf(paramOf(raw, "type")),
+    technician:
+      technicianParam === NO_TECHNICIAN_FILTER ||
+      technicians.some((tech) => tech.id === technicianParam)
+        ? technicianParam
+        : undefined,
+    overdue: paramOf(raw, "overdue") === OVERDUE_ON,
+  };
+  const result = await listWorkOrders(db, { ...params, ...filters, today });
+  const href = (page: number) =>
+    listHref("/work-orders", {
+      q: params.q,
+      status: filters.status,
+      type: filters.type,
+      technician: filters.technician,
+      overdue: filters.overdue ? OVERDUE_ON : undefined,
+      page,
+    });
+  const filtered =
+    !!params.q || !!filters.status || !!filters.type || !!filters.technician || filters.overdue;
+
+  return (
+    <PageBody>
+      <div className="flex flex-col gap-3">
+        <Breadcrumb items={[{ label: "Maintenance" }, { label: "Work order" }]} />
+        <PageHeader title="Work order" actions={canCreate ? <CreateWoButton /> : null} />
+      </div>
+      <div className="flex flex-col gap-4">
+        <FilterBar
+          searchLabel="Cari nomor WO, judul, atau device"
+          filters={[
+            {
+              key: "status",
+              label: "Status",
+              options: WO_STATUSES.map((value) => ({ value, label: WO_STATUS_LABEL[value] })),
+            },
+            {
+              key: "type",
+              label: "Jenis",
+              options: WO_TYPES.map((value) => ({ value, label: WO_TYPE_LABEL[value] })),
+            },
+            {
+              key: "technician",
+              label: "Teknisi",
+              options: [
+                { value: NO_TECHNICIAN_FILTER, label: NO_TECHNICIAN_TEXT },
+                ...technicians.map((tech) => ({ value: tech.id, label: tech.name })),
+              ],
+            },
+            {
+              key: "overdue",
+              label: "Tenggat",
+              options: [{ value: OVERDUE_ON, label: `Hanya yang ${OVERDUE_LABEL.toLowerCase()}` }],
+            },
+          ]}
+        />
+        {result.total === 0 ? (
+          <EmptyState
+            icon={ClipboardList}
+            message={filtered ? WO_LIST_NO_MATCH : WO_LIST_EMPTY}
+            action={canCreate && !filtered ? <CreateWoButton /> : null}
+          />
+        ) : (
+          <>
+            <DataTable
+              label="Daftar work order"
+              columns={[
+                { key: "number", header: "Nomor" },
+                { key: "title", header: "Judul" },
+                { key: "device", header: "Device" },
+                { key: "type", header: "Jenis" },
+                { key: "technician", header: "Teknisi" },
+                { key: "due", header: "Tenggat" },
+                { key: "status", header: "Status" },
+              ]}
+              rows={result.rows.map((row) => ({
+                key: row.id,
+                href: `/work-orders/${row.id}`,
+                cells: [
+                  <CellLink key="number" href={`/work-orders/${row.id}`}>
+                    <span className="font-mono text-code">{row.number}</span>
+                  </CellLink>,
+                  row.title,
+                  <span key="device" className="sr-id">
+                    {row.deviceName}
+                  </span>,
+                  WO_TYPE_LABEL[row.type],
+                  row.technicianName ?? (
+                    <em key="technician" className="text-ink-muted">
+                      {NO_TECHNICIAN_TEXT}
+                    </em>
+                  ),
+                  formatDate(row.due),
+                  <WoStatusWithOverdue
+                    key="status"
+                    status={row.status}
+                    due={row.due}
+                    today={today}
+                  />,
+                ],
+              }))}
+            />
+            <TablePagination
+              summary={pageSummary(result.page, result.total, "work order")}
+              prevHref={result.page > 1 ? href(result.page - 1) : undefined}
+              nextHref={result.page * PAGE_SIZE < result.total ? href(result.page + 1) : undefined}
+            />
+          </>
+        )}
+      </div>
+    </PageBody>
+  );
+}
