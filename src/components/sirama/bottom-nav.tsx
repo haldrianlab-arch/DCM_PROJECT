@@ -6,14 +6,17 @@ import { usePathname } from "next/navigation";
 import { isActivePath, type NavItem } from "@/domain/roles";
 import { cn } from "@/lib/utils";
 import { NAV_ICON } from "./nav-icons";
+import { UnreadBadge } from "./notification-bell";
+import { useNotifications } from "./notification-context";
 
 /**
  * KOM-28 Bar navigasi bawah HP (design.md §5.4): 60 px + area aman layar, selalu terlihat
- * di layar 768 px atau kurang. Isi per peran dari bottomNavFor(). Angka notifikasi belum
- * dibaca ditambahkan di PR 11.
+ * di layar 768 px atau kurang. Isi per peran dari bottomNavFor(). Tombol Notifikasi
+ * menampilkan angka belum dibaca di sudut ikon (PR 11), dari sumber yang sama dengan lonceng.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const unread = useNotifications()?.summary.unread ?? 0;
   return (
     <nav
       aria-label="Navigasi bawah"
@@ -33,8 +36,14 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                   active ? "text-air" : "text-ink-muted",
                 )}
               >
-                <Icon className="size-icon-nav" aria-hidden />
+                <span className="relative flex">
+                  <Icon className="size-icon-nav" aria-hidden />
+                  {item.id === "notifications" ? <UnreadBadge count={unread} /> : null}
+                </span>
                 {item.label}
+                {item.id === "notifications" && unread > 0 ? (
+                  <span className="sr-only">, {unread} belum dibaca</span>
+                ) : null}
               </Link>
             </li>
           );

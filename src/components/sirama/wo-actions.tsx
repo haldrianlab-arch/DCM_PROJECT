@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ban, UserRoundPlus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -84,15 +84,27 @@ export function WoAdminActions({
   );
 }
 
-/** Tombol "Tugaskan teknisi" di pemberitahuan "Belum ada teknisi" HAL-15 (Admin). */
+/**
+ * Tombol "Tugaskan teknisi" di pemberitahuan "Belum ada teknisi" HAL-15 (Admin). `initialOpen`:
+ * dibuka dari notifikasi WO tanpa teknisi (HAL-05), MOD-08 langsung terbuka; saat ditutup,
+ * parameter `?tugaskan=1` dihapus dari URL agar tidak terbuka lagi ketika halaman dimuat ulang.
+ */
 export function AssignTechnicianButton({
   wo,
   technicians,
+  initialOpen = false,
 }: {
   wo: WoHeaderInfo;
   technicians: TechnicianOption[];
+  initialOpen?: boolean;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpenState] = React.useState(initialOpen);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (!next && initialOpen) router.replace(pathname, { scroll: false });
+  };
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
