@@ -119,6 +119,17 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | Login selalu gagal di laptop | Database `dev` belum di-seed dengan `SEED_PASSWORD` yang sekarang: jalankan `pnpm db:seed` |
 | Tes integrasi dan E2E auth "dilewati" | `SEED_PASSWORD` kosong di `.env.local` |
 | Cron menjawab "Tidak diizinkan." | `CRON_SECRET` tidak diisi atau kunci yang dikirim berbeda |
+| Cron menjawab 500 dengan `"ok": false` | Kunci benar, tetapi ada plan atau langkah notifikasi yang gagal. Pesannya ada di `summary.errors` jawaban dan di tabel `cron_runs`; HAL-13 (Admin) menampilkan "Jadwal otomatis terakhir gagal". Jalankan lagi: WO dan notifikasi tidak ganda |
 | Build produksi gagal "Invalid URL" (sebelum perbaikan) | `BETTER_AUTH_URL` tidak ditulis lengkap. Isi persis `https://dcmproject.vercel.app`, tanpa spasi atau tanda kutip. Sejak perbaikan PR 2, nilai yang kurang lengkap dirapikan otomatis |
 | CI gagal di langkah "Buat branch Neon sementara" | Secret `NEON_API_KEY` atau `NEON_PROJECT_ID` salah atau kedaluwarsa |
 | CI gagal di langkah "Buat branch Neon sementara" dengan `Request failed with status code 422` | Kuota branch di project Neon penuh. Branch `preview/...` dari PR yang sudah di-merge tidak terhapus otomatis (kejadian PR 5). Hapus branch preview PR lama di Neon console > Branches (jangan `main`, `dev`, atau branch PR yang masih terbuka), lalu jalankan ulang job: `gh run rerun <id-run> --failed` di terminal folder repo, atau tombol "Re-run failed jobs" di halaman Actions |
+
+---
+
+## 8. Menjalankan cron harian sendiri (PR 11)
+
+Sejak PR 11, route `/api/cron/daily` benar-benar bekerja: membuat WO preventif, pengingat, dan notifikasi Admin (tech.md §8). Tidak ada variabel baru; yang dipakai tetap `CRON_SECRET`.
+
+- **Produksi:** Vercel Cron memanggilnya otomatis sekali sehari pukul 07.00-07.59 WIB dengan header `Authorization: Bearer <CRON_SECRET>`.
+- **Preview:** Vercel Cron tidak berjalan. Login sebagai Admin lalu tekan **Jalankan jadwal otomatis** di halaman Work order; aturannya sama dan aman ditekan berulang.
+- **Laptop:** dengan `pnpm dev` berjalan, `curl -H "Authorization: Bearer <nilai CRON_SECRET di .env.local>" http://localhost:3000/api/cron/daily`. Jawabannya JSON berisi `ok` dan ringkasan (`workOrdersCreated`, `notifications`, `errors`). Tanpa header atau dengan kunci lain: 401 "Tidak diizinkan."

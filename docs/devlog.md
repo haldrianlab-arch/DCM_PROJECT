@@ -10,6 +10,26 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 25: PR 11 Cron dan notifikasi, rencana dan kode (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/11-cron-notifikasi.md`. Keputusan tim 31 Des 2026: P1-P5 = A, tetap Vercel Cron Jobs (Schedules masih beta), tombol "Jalankan jadwal otomatis" di HAL-13, notifikasi untuk setiap WO preventif tanpa teknisi, pengingat juga untuk tenggat yang sudah lewat, seed menjalankan cron sekali. P6 diubah tim: preview juga di-seed setelah push pertama (connection string branch `preview/feat/11-cron-notifikasi` di `.env.preview.local`), produksi di-seed ulang setelah merge. Batas 7 hari (BR-18) tetap, tidak diatur user.
+- Pertanyaan tim yang dijawab sebelum memutuskan: arti P3, P5, P6 dalam bahasa sederhana; tombol "Jalankan jadwal otomatis" adalah satu tombol yang menjalankan program yang sama dengan cron pagi; alasan batas 7 hari tidak dibuat bisa diatur.
+- Kode di branch `feat/11-cron-notifikasi`: `runDailyCron` (satu fungsi untuk route Vercel, tombol Admin, seed, dan tes; transaksi per plan dengan kunci device → plan; tiga langkah notifikasi `INSERT ... SELECT ... ON CONFLICT DO NOTHING`; `cron_runs`), action dan query notifikasi, lonceng KOM-30, angka di bar bawah HP, HAL-05, tombol dan keterangan di HAL-13, MOD-08 terbuka dari `?tugaskan=1`, seed 6 notifikasi.
+- Tes baru: 57 unit, 36 integrasi, 3 skenario E2E (6 run). Dijalankan per berkas terhadap dev (ep-green-mountain): `cron-daily` 24/24, `notification-actions` 11/11, `seed` 15/15, `notifications.spec` 6/6; spec E2E terdampak (`work-orders`, `users`, `maintenance-plans`) lulus, satu tes `users.spec` gagal sekali saat dijalankan bersamaan dan lulus 12/12 saat diulang sendiri (kompilasi pertama server dev).
+- Dokumen: PRD v0.17 (catatan US-WO-01 dan US-NOTIF-03, Lampiran A notifikasi demo, keputusan 54-55), design.md v0.17, tech.md v0.14, `environment-variable.md` §8 (menjalankan cron sendiri), `docs/penjelasan/pr-11-cron-notifikasi.md`, `DOKUMEN.md`.
+
+**Keputusan**
+- Waktu relatif ditulis sendiri ("3 jam lalu"), bukan `Intl.RelativeTimeFormat` yang menulis "3 jam yang lalu" (design.md §6.5).
+- Eksekusi terakhir yang gagal ditampilkan dengan Notice peringatan (KOM Notice tidak punya varian merah).
+- Teknisi bawaan yang tidak lagi memenuhi BR-12 tidak dipasang; WO dibuat tanpa teknisi dan Admin diberi tahu. Audit WO buatan cron berpelaku Sistem walau dipicu tombol; penekan tombol dicatat di `cron_runs`.
+- Pembersihan user uji E2E menghapus notifikasinya lebih dulu, karena cron memberi notifikasi ke semua Admin aktif termasuk Admin uji.
+
+**Berikutnya**
+- Push, buka PR 11, seed preview setelah connection string diberikan, tinjauan preview oleh tim. Setelah preview disetujui: `pnpm test:evidence`, commit `docs/testing/` sebagai commit terakhir, baru merge. Setelah merge: seed ulang produksi, status devlog, README.
+
+---
+
 ## Sesi 24: PR 10 di-merge, seed produksi, aturan persetujuan seed (Tahap Build)
 
 **Dikerjakan**

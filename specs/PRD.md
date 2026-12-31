@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.16 (work order: aturan kecil PR 10, jalur cadangan Maintenance, 16 WO demo) |
-| Tanggal | 22 Desember 2026 |
+| Versi | 0.17 (jadwal otomatis dan notifikasi: cakupan notifikasi PR 11, 6 notifikasi demo) |
+| Tanggal | 31 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -296,6 +296,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC3:** Given maintenance plan sudah punya WO yang belum Selesai atau Dibatalkan, When cron berjalan, Then tidak dibuat WO baru untuk maintenance plan itu.
 - **AC4:** Given cron gagal berjalan satu hari, When cron berjalan keesokan harinya, Then WO yang seharusnya dibuat kemarin tetap dibuat (aturan "7 hari atau kurang", bukan "tepat 7 hari").
 - **AC5:** Given maintenance plan tidak punya teknisi bawaan, When WO-nya dibuat, Then WO tersimpan tanpa teknisi dan Admin menerima notifikasi (US-NOTIF-02).
+- **Catatan (PR 11):** bila teknisi bawaan tidak lagi memenuhi BR-12 (nonaktif atau keahliannya tidak cocok), WO dibuat tanpa teknisi dan diperlakukan seperti AC5. Pelaku di audit "Sistem", juga saat Admin menekan "Jalankan jadwal otomatis" di HAL-13 (P2); tombol itu menjalankan aturan yang sama saat itu juga dan aman ditekan berulang (AC2).
 
 **US-WO-02 (Must)** Sebagai Admin, saya ingin membuat WO korektif secara manual saat ada kerusakan.
 - **AC1:** When membuat WO dengan judul, device, deskripsi masalah, tenggat, dan teknisi (opsional), Then WO tersimpan dengan jenis Korektif dan status Terjadwal.
@@ -346,6 +347,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** Ikon lonceng menampilkan jumlah notifikasi belum dibaca.
 - **AC2:** Klik notifikasi membuka WO terkait dan menandainya sudah dibaca; tersedia aksi "Tandai semua sudah dibaca".
 - **AC3:** Setiap user hanya melihat notifikasinya sendiri.
+- **Catatan (PR 11):** US-NOTIF-01 AC2 juga berlaku untuk WO yang tenggatnya sudah lewat, misalnya teknisi baru ditugaskan setelah tenggat atau cron sempat tidak berjalan; kalimatnya *"sudah lewat"* (P4). US-NOTIF-02 AC1 berlaku untuk setiap WO preventif Terjadwal yang belum punya teknisi, bukan hanya yang baru dibuat cron, sekali per WO per Admin (P3). Setiap jenis notifikasi dikirim paling banyak sekali per WO per penerima (NFR-06), kecuali penugasan yang dikirim setiap kali ditugaskan.
 
 **US-CAL-01 (Should)** Sebagai user, saya ingin melihat jadwal maintenance dalam kalender bulanan.
 - **AC1:** Setiap WO tampil pada tanggal tenggatnya dengan warna statusnya.
@@ -587,7 +589,20 @@ Akibatnya di panel dampak: `ups-01` dimatikan → 4 PDU-A ikut mati, 18 device d
 | WO-0015 | Korektif | Disk 7 stor-01 predictive failure | `stor-01` | 9 Okt (hari ini) | Rina | Terjadwal, 3 item |
 | WO-0016 | Korektif | Alarm kelembapan tinggi crac-02 | `crac-02` | 10 Okt (+1) | Joko | Terjadwal, tanpa checklist |
 
-Hasilnya: `srv-db-01` satu-satunya device Maintenance; Tugas saya Rina berisi keempat kelompok (Terlambat, Hari ini, 7 hari ke depan); WO pertama yang dibuat saat demo menjadi WO-0017. Audit log dan notifikasi kosong setelah seed. Nomor WO di wireframe dan design.md hanya contoh.
+Hasilnya: `srv-db-01` satu-satunya device Maintenance; Tugas saya Rina berisi keempat kelompok (Terlambat, Hari ini, 7 hari ke depan); WO pertama yang dibuat saat demo menjadi WO-0017. Audit log kosong setelah seed.
+
+**Notifikasi demo (PR 11, keputusan 55):** seed menjalankan jadwal otomatis sekali di akhir, dengan aturan yang sama dengan aplikasi. Tidak ada WO baru (setiap plan aktif yang tenggatnya 7 hari atau kurang sudah punya WO terbuka), dan 6 notifikasi belum dibaca:
+
+| Penerima | Jenis | WO | Kalimat |
+|---|---|---|---|
+| Andi | WO tanpa teknisi | WO-0012 | *"WO-0012 belum punya teknisi: Bersihkan filter crac-01"* |
+| Andi | WO terlambat | WO-0010 | *"WO-0010 terlambat sejak 6 Okt 2026"* |
+| Joko | Pengingat tenggat | WO-0011 | *"Tenggat WO-0011 tinggal 2 hari (11 Okt 2026)"* |
+| Joko | Pengingat tenggat | WO-0016 | *"Tenggat WO-0016 tinggal 1 hari (10 Okt 2026)"* |
+| Rina | Pengingat tenggat | WO-0010 | *"Tenggat WO-0010 sudah lewat (6 Okt 2026)"* |
+| Rina | Pengingat tenggat | WO-0015 | *"Tenggat WO-0015 hari ini (9 Okt 2026)"* |
+
+Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eksekusi dari seed, sehingga HAL-13 langsung menampilkan keterangan eksekusi terakhir. Nomor WO di wireframe dan design.md hanya contoh.
 
 **Garansi:** 1 device dengan garansi habis bulan ini dan 3 device dengan garansi segera habis.
 
@@ -652,6 +667,8 @@ Hasilnya: `srv-db-01` satu-satunya device Maintenance; Tugas saya Rina berisi ke
 | 51 | Jalur cadangan yang sedang Maintenance | Label ketiga "Jalur cadangan sedang Maintenance" di panel dampak beserta device dan nomor WO penyebabnya (catatan US-IMP-03, PR 10 P1). Alasan: tanpa label ini panel menulis "tetap menyala" padahal jalur cadangannya sedang dikerjakan; menganggap device Maintenance pasti mati menyesatkan untuk pekerjaan yang tidak mematikan device |
 | 52 | Rincian 16 WO demo dan plan `ups-02` | Tabel WO di Lampiran A; plan "Cek baterai ups-02" ditambahkan (20 plan). Riwayat setiap plan memenuhi BR-08, BR-09, dan BR-18 (PR 10 P2). Alasan: semua tampilan WO langsung berisi saat demo, dan data tetap masuk akal untuk ruang server sungguhan |
 | 53 | Aturan kecil WO | Tenggat korektif tidak sebelum hari ini; WO tidak dapat diubah kecuali teknisinya; teknisi tidak dapat dikosongkan; Mulai memeriksa BR-12 dan status device; centang hanya saat Dikerjakan dan tercatat di audit; notifikasi penugasan hanya di aplikasi (catatan US-WO-02, 03, 04; PR 10 P3-P5) |
+| 54 | Cakupan notifikasi jadwal otomatis | Notifikasi "WO tanpa teknisi" untuk setiap WO preventif Terjadwal tanpa teknisi; pengingat tenggat juga untuk WO yang sudah lewat; teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang; batas 7 dan 3 hari tetap, tidak diatur user (catatan US-WO-01, US-NOTIF-03; PR 11 P3, P4). Alasan: tidak ada WO yang terlewat tanpa diketahui, dan batas yang bisa diubah menambah halaman pengaturan tanpa kebutuhan nyata |
+| 55 | Jadwal otomatis dari tombol dan seed | Admin dapat menjalankan jadwal otomatis dari HAL-13; seed menjalankannya sekali sehingga data demo berisi 6 notifikasi (Lampiran A; PR 11 P2, P5). Alasan: cron Vercel hanya berjalan di produksi sekali sehari, sedangkan demo dan preview perlu melihat hasilnya saat itu juga |
 
 ---
 
@@ -822,3 +839,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.14 | 21 Des 2026 | **Catatan US-MP-01:** device plan tidak dapat diganti, tenggat terkunci selama ada WO terbuka, tenggat baru tidak boleh sebelum hari ini, plan device Stok/Pensiun tidak dapat diaktifkan, dan aktifkan kembali memajukan tenggat yang sudah lewat per interval. **Lampiran A:** rincian 19 maintenance plan demo. Keputusan 48-49 (PR 9, P1-P4). |
 | 0.15 | 22 Des 2026 | **Lampiran A:** kelistrikan dua jalur (`ups-02` baru, 35 device, 61 cable), switch, firewall, dan storage diberi cable daya, `PSU2` `srv-backup-01` sengaja kosong. Keputusan 50 (PR 9, tinjauan preview). |
 | 0.16 | 30 Des 2026 | **Catatan US-WO-02, US-WO-03, US-WO-04:** aturan kecil WO (tenggat, WO tidak dapat diubah kecuali teknisi, Mulai, centang, audit, notifikasi di aplikasi). **Catatan US-IMP-03:** label "Jalur cadangan sedang Maintenance". **Lampiran A:** 16 WO demo dan plan `ups-02` (20 plan). Keputusan 51-53 (PR 10, P1-P5). |
+| 0.17 | 31 Des 2026 | **Catatan US-WO-01, US-NOTIF-03:** cakupan notifikasi jadwal otomatis (WO tanpa teknisi, pengingat yang sudah lewat, sekali per WO), teknisi bawaan yang tidak memenuhi BR-12, tombol "Jalankan jadwal otomatis". **Lampiran A:** 6 notifikasi demo dari seed. Keputusan 54-55 (PR 11, P2-P5). |

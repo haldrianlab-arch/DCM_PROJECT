@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.13 |
-| Tanggal | 30 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 10) |
-| Acuan | [`PRD.md`](PRD.md) v0.16 (apa yang dibangun), [`design.md`](design.md) v0.16 (bagaimana user mengalaminya) |
+| Versi | 0.14 |
+| Tanggal | 31 Des 2026 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 11) |
+| Acuan | [`PRD.md`](PRD.md) v0.17 (apa yang dibangun), [`design.md`](design.md) v0.17 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -26,7 +26,7 @@ Diputuskan pada sesi 12 (10 Nov 2026) dengan pilihan ganda; alasan lengkap di §
 | T7 | Audit log | Ditulis di kode aplikasi, dalam transaksi yang sama dengan perubahan data |
 | T8 | Cable | Kolom `port_a_id` dan `port_b_id`; untuk cable daya, A selalu power outlet dan B selalu power inlet |
 | T9 | Tanggal | Tenggat, jadwal, dan garansi bertipe `date` dalam WIB; waktu kejadian bertipe `timestamptz` |
-| T10 | Penjadwal | Vercel Cron Jobs, satu job harian `0 0 * * *` UTC (07.00-07.59 WIB) |
+| T10 | Penjadwal | Vercel Cron Jobs, satu job harian `0 0 * * *` UTC (07.00-07.59 WIB). Ditinjau ulang di PR 11 (P1): tetap Cron Jobs karena Vercel Schedules masih beta publik; migrasi ke Schedules setelah GA cukup mengubah `vercel.json` |
 | T11 | Pengujian | Vitest (unit dan integrasi) + Playwright (E2E); setiap aturan BR wajib punya tes sebelum fitur dianggap selesai |
 | T12 | Lingkungan | Neon: branch `main` (produksi), `dev`, dan branch sementara untuk CI dan preview |
 | T13 | Git | Satu fitur satu branch dan satu PR; CI wajib hijau; preview Vercel untuk ditinjau; merge ke `main` = deploy produksi |
@@ -85,6 +85,8 @@ src/
     chain-impact.ts             BR-21, BR-22, US-IMP
     work-order-rules.ts         transisi WO, canWorkOn, Mulai/Selesai (BR-12, BR-16), BR-09, BR-10, kelompok Tugas saya
     work-order-messages.ts      kalimat pesan WO (Mulai ditolak, kekurangan, MOD-07, MOD-08, toast, teks kosong)
+    cron-rules.ts               batas jadwal otomatis BR-18 (7 dan 3 hari), siapa diberi notifikasi, ringkasan cron_runs
+    notification-messages.ts    kalimat notifikasi HAL-05/KOM-30, tujuan klik, kalimat jadwal otomatis HAL-13
     dates.ts                    hari ini WIB, tambah interval, garansi, terlambat
     power-estimate.ts           BR-19
     location-messages.ts        kalimat pesan lokasi (hapus ditolak, ikut pindah, nama ganda)
@@ -110,13 +112,16 @@ src/
     authz.ts                    requireUser, requireRole, canWorkOn
     audit.ts                    writeAudit(tx, ...)
     counters.ts                 nextAssetTag, nextAssetTags (seed), nextWoNumber, nextWoNumbers (seed)
-    notifications.ts            notifyAssigned(tx, ...): notifikasi penugasan WO (PR 10; jenis lain PR 11)
+    notifications.ts            notifyAssigned(tx, ...) (PR 10); notifyUnassigned, notifyDueReminders,
+                                notifyOverdue: INSERT ... SELECT ... ON CONFLICT DO NOTHING (PR 11)
+    work-orders.ts              woSnapshot: snapshot audit WO bersama action dan cron
     devices.ts                  penulisan device bersama action dan seed: buat device + port, kunci rack,
                                 periksa posisi, dampak keluar layanan (bukan "use server")
     actions/                    server action per entitas; result.ts = tipe ActionResult dan helper;
                                 mutation.ts = adminMutation (pola §7 untuk action khusus Admin)
     queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter
-    cron/daily.ts               langkah-langkah cron (dipanggil route dan tes)
+    cron/auth.ts                cek header CRON_SECRET
+    cron/daily.ts               runDailyCron(db, { today, trigger }): dipanggil route, tombol Admin, seed, dan tes
   lib/                          util kecil (format angka Indonesia, parameter halaman daftar, dsb.)
 db/
   migrations/                   hasil drizzle-kit generate
@@ -374,22 +379,25 @@ export async function placeDevice(input: unknown) {
 - **Maintenance plan (PR 9):** `createPlan` dan `activatePlan` mengunci device `FOR SHARE` lalu plan `FOR UPDATE`, urutan sama dengan `leaveService` (device → plan), sehingga plan tidak lolos dibuat atau diaktifkan bersamaan dengan device yang dipindah ke Stok/Pensiun. `updatePlan` mengunci device `FOR SHARE` lalu plan, dan memeriksa WO terbuka di transaksi yang sama; device tidak ada di skema ubah. `deletePlan` mengunci plan lalu menghitung WO-nya (FK RESTRICT `work_orders.plan_id` tetap pengaman terakhir, 23503 → pesan yang sama). Checklist disimpan ganti-semua (pola port template), hanya bila isinya berubah; aman karena checklist WO adalah salinan tanpa FK ke item plan. Snapshot audit = kolom plan + `items` (daftar teks berurutan); nonaktif/aktif tercatat sebagai `update` field `active`, sehingga tanpa nilai enum baru. Nonaktifkan atau aktifkan plan yang statusnya sudah sama tidak menulis audit. Panel dampak HAL-17 diambil lewat action baca `getPlanDeviceImpact` (Admin) yang memakai `getImpactPanel` HAL-10.
 - **Menu baris HAL-08 dan HAL-16 (PR 9, tinjauan preview):** daftar tidak menghitung angka MOD-06 untuk 25 baris sekaligus. Angka dibaca saat item menu dipilih lewat action baca `getDeviceActionData` dan `getPlanActionData` (Admin), yang memakai `getDeviceDetail`/`getPlanDetail` dan pemeta `deviceActionData`/`planActionData` yang sama dengan header HAL-10 dan HAL-18. Komponen menu dan dialognya satu (`DeviceMenu`, `PlanMenu`); header memberi data yang sudah dimuat, baris membacanya dari server. `ClickableRow` mengabaikan klik dari elemen di luar barisnya, karena event dialog (portal) ikut naik lewat pohon React.
 - **Work order (PR 10):** `createCorrectiveWo`, `assignTechnician`, dan `cancelWo` memakai `adminMutation`. `startWo`, `toggleWoItem`, dan `completeWo` memakai `workMutation` (Admin atau Teknisi), lalu mengunci WO `FOR UPDATE` dan memeriksa `canWorkOn` pada baris itu, sehingga Teknisi lain ditolak `forbidden` walau memanggil action langsung (US-WO-04 AC6). Urutan kunci sama dengan `leaveService`: device `FOR SHARE` (buat dan mulai) → WO `FOR UPDATE` → plan `FOR UPDATE` (BR-09). Nomor WO lewat `nextWoNumber` di transaksi yang sama. Snapshot audit WO = kolom WO + `items` (`[x] teks` / `[ ] teks`), sehingga MOD-09 juga memperlihatkan progres checklist; aksi `create`, `update` (teknisi, centang), `wo_start`, `wo_complete`, `wo_cancel`. Centang dengan nilai yang sama dan penugasan teknisi yang sama tidak menulis audit. Penugasan (buat dengan teknisi dan ganti teknisi) memanggil `notifyAssigned` dalam transaksi yang sama; hanya di dalam aplikasi (P3). Panel dampak HAL-14 diambil lewat action baca `getWoDeviceImpact` (Admin). `getWorkOrderDetail` menghitung WO Dikerjakan lain untuk device yang sama, dipakai kalimat MOD-07.
+- **Notifikasi (PR 11):** action di `server/actions/notifications.ts` memakai `authorize("admin", "technician")`; setiap perintah dibatasi `user_id` user yang login, sehingga notifikasi orang lain ditolak `not_found` walau id-nya dikirim langsung (US-NOTIF-03 AC3). `openNotification` menandai `read_at` (waktu baca pertama tidak ditimpa) lalu mengembalikan tujuan klik (`/work-orders/[id]`, atau `?tugaskan=1` untuk WO tanpa teknisi agar HAL-15 membuka MOD-08); `markAllNotificationsRead`; action baca `fetchNotificationSummary` (jumlah belum dibaca dan 5 terbaru). Layout mengambil ringkasan awal di server hanya untuk Admin dan Teknisi; angka diperbarui setiap pathname berubah dan saat lonceng dibuka (tanpa polling), satu context untuk lonceng dan bar bawah. Membaca notifikasi tidak diaudit (bukan entitas US-AUD-01). Kalimat dibentuk saat ditampilkan dari data WO (`notificationText`); jumlah hari pengingat dihitung dari tanggal notifikasi dibuat (WIB).
 - **Pola rentang** dijabarkan di skema Zod bersama (`domain/port-pattern.ts`), jadi browser dan server menghasilkan daftar yang sama; nama ganda dicek setelah penjabaran. Satu pola paling banyak 256 port.
 
 ---
 
 ## 8. Cron harian
 
-- **Konfigurasi:** `vercel.json` berisi `{"crons":[{"path":"/api/cron/daily","schedule":"0 0 * * *"}]}`. Di paket Hobby berjalan sekali sehari antara 07.00 dan 07.59 WIB.
-- **Keamanan:** route menolak permintaan tanpa header `Authorization: Bearer ${CRON_SECRET}`.
-- **Urutan langkah** (`server/cron/daily.ts`, dipanggil dengan `today` sebagai parameter):
-  1. Buat WO preventif untuk setiap plan aktif dengan `next_due ≤ today + 7` dan tanpa WO terbuka (US-WO-01). Indeks unik parsial mencegah WO ganda walau cron dijalankan dua kali (AC2, AC3).
-  2. Notifikasi `assigned` ke teknisi bawaan, atau `unassigned` ke semua Admin aktif bila tanpa teknisi.
-  3. Notifikasi `due_reminder` untuk WO terbuka yang sudah punya teknisi dengan `due ≤ today + 3` (US-NOTIF-01 AC2).
-  4. Notifikasi `overdue` ke semua Admin aktif untuk WO terlambat (US-NOTIF-02 AC2).
-  5. Tulis `cron_runs` beserta ringkasan jumlah.
-- Langkah 2 sampai 4 memakai `INSERT ... ON CONFLICT DO NOTHING` sesuai indeks unik notifikasi, sehingga idempoten (NFR-06).
-- Admin dapat menjalankan cron secara manual lewat server action yang memanggil fungsi yang sama (berguna saat demo dan bila Vercel terlambat memicu). Tombolnya belum ada di design.md; letaknya diputuskan saat PR 11 lalu design.md diperbarui.
+- **Konfigurasi:** `vercel.json` berisi `{"crons":[{"path":"/api/cron/daily","schedule":"0 0 * * *"}]}`. Di paket Hobby berjalan sekali sehari antara 07.00 dan 07.59 WIB. Cron Jobs hanya berjalan di produksi; preview ditinjau dengan tombol "Jalankan jadwal otomatis". Vercel Schedules (penerus Cron Jobs) belum dipakai karena masih beta publik (keputusan PR 11, P1 = A).
+- **Keamanan:** route menolak permintaan tanpa header `Authorization: Bearer ${CRON_SECRET}` (401, tanpa menyentuh database). Jawaban 500 bila ada langkah yang gagal, agar tampil di log Vercel.
+- **Satu fungsi untuk semua pemicu:** `runDailyCron(db, { today, trigger, actorId })` di `server/cron/daily.ts`, dipanggil route (`schedule`), tombol Admin (`manual`), seed (`seed`), dan tes. `today` = `todayWIB(now)` dihitung pemanggil (BR-13): pukul 00.00 UTC = 07.00 WIB tanggal yang sama. Batas tanggal dari `domain/cron-rules.ts` (`PREVENTIVE_LEAD_DAYS = 7`, `REMINDER_DAYS = 3`).
+- **Urutan langkah:**
+  1. WO preventif untuk setiap plan aktif dengan `next_due ≤ today + 7` dan tanpa WO terbuka (US-WO-01, BR-18). **Satu transaksi per plan**: device `FOR SHARE` → plan `FOR UPDATE` (urutan kunci sama dengan `leaveService` dan action WO), lalu periksa ulang di dalam kunci (plan aktif, tenggat, tanpa WO terbuka, device Aktif). Isi: nomor `nextWoNumber`, judul dan checklist disalin dari plan, tenggat = `next_due` (walau sudah lewat), teknisi bawaan bila masih memenuhi BR-12 (`canAssignTechnician`; bila tidak, WO tanpa teknisi), `created_by` NULL. Audit `create` dengan pelaku Sistem (`actor_id` NULL) walau dipicu tombol Admin; plan tidak diubah (tenggat maju saat WO ditutup, BR-09). Teknisi bawaan menerima `assigned` (`notifyAssigned`) di transaksi yang sama.
+  2. `unassigned` ke semua Admin aktif untuk setiap WO preventif Terjadwal tanpa teknisi (P3 = A; bukan hanya WO yang baru dibuat, sehingga WO demo dan WO yang teknisi bawaannya tidak lagi memenuhi BR-12 ikut terlapor). WO korektif tidak.
+  3. `due_reminder` ke teknisi aktif untuk WO terbuka dengan `due ≤ today + 3`, termasuk yang sudah lewat (P4 = A; US-NOTIF-01 AC2). Teknisi pengganti menerima pengingatnya sendiri.
+  4. `overdue` ke semua Admin aktif untuk WO terbuka dengan `due < today` (US-NOTIF-02 AC2, BR-10).
+  5. `cron_runs`: baris dibuat saat mulai (`run_date`, `started_at`), diperbarui saat selesai (`finished_at`, `ok`, `summary` = `{ trigger, actorId, workOrdersCreated, plansSkipped, notifications: { assigned, unassigned, due_reminder, overdue }, errors }`).
+- **Idempoten dan aman bersamaan (NFR-06, R2):** langkah 2-4 masing-masing satu `INSERT ... SELECT ... ON CONFLICT DO NOTHING` sesuai indeks unik notifikasi. Dua eksekusi bersamaan (Vercel dan tombol) bergiliran pada kunci plan; yang kedua melihat WO terbuka dan melewati plan. Indeks unik BR-08 tetap pengaman terakhir: pelanggaran `work_orders_one_open_per_plan` dihitung "dilewati", bukan gagal.
+- **Kegagalan tidak diam-diam:** satu plan atau satu langkah notifikasi yang gagal tidak membatalkan yang lain; pesannya masuk `summary.errors` dan `ok = false`. Eksekusi berikutnya mengulanginya karena aturannya "7 hari atau kurang" (US-WO-01 AC4) dan notifikasi tidak ganda.
+- **Tombol "Jalankan jadwal otomatis"** (keputusan PR 11, P2 = A): di HAL-13 untuk Admin, lewat action `runDailyCronNow` (`authorize("admin")`, tanpa input), dengan keterangan eksekusi terakhir dari `cron_runs` (`getLastCronRun`). Tanpa dialog konfirmasi karena idempoten.
 
 ---
 
@@ -416,12 +424,13 @@ export async function placeDevice(input: unknown) {
 - `pnpm db:seed` mengosongkan seluruh tabel lalu mengisi data PRD Lampiran A (NFR-08). Pengosongan memakai satu `TRUNCATE` untuk semua tabel yang dibaca dari skema (`db/seed/reset.ts`, `resetDemoData`), dalam satu transaksi dengan pengisian; counter ikut kosong sehingga nomor mulai dari 0001. Tes integrasi memakai fungsi yang sama.
 - Tanggal ditulis relatif terhadap `today` (misalnya `today - 3` untuk WO terlambat), sehingga demo kapan pun menghasilkan kondisi yang sama dengan mockup.
 - Seed memakai server action/fungsi domain yang sama dengan aplikasi bila memungkinkan, agar data demo juga lolos aturan bisnis.
+- Notifikasi demo (PR 11, P5): `resetDemoData` menjalankan `runDailyCron` sekali di akhir, di transaksi seed yang sama (pemicu `seed`). Hasilnya 6 notifikasi belum dibaca (Andi: WO-0012 belum punya teknisi, WO-0010 terlambat; Joko: pengingat WO-0011 dan WO-0016; Rina: pengingat WO-0010 dan WO-0015) dan satu baris `cron_runs`. Pada hari seed cron tidak membuat WO; bila membuat, seed dibatalkan karena data demo tidak lagi sesuai Lampiran A.
 - Akun demo (Andi, Rina, Joko, Sari) memakai password dari environment variable `SEED_PASSWORD`, tidak ditulis di repo.
 - Katalog demo (`db/seed/catalog.ts`, PR 5): 6 manufacturer, 8 device function, 11 model; port template dibuat dengan `expandPortPattern` yang sama dengan form.
 - Device demo (`db/seed/devices.ts`, PR 6; `ups-02` ditambahkan PR 9 paling akhir agar asset tag lain tetap): 35 device (28 di rack, 4 tanpa rack, 2 Stok, 1 Pensiun), RK-A01 = 4.300 / 5.000 W dan 5,5U. Aturan yang sama dengan aplikasi (`checkPlacement`, `normalizePlacement`, asset tag lewat `counters.ts`, port lewat `portsFromTemplates`), tetapi disimpan sekaligus: 34 × 7 perintah ke Neon us-east-2 membuat seed dan tes yang mereset data melewati batas 30 detik, sedangkan versi sekaligus selesai dalam beberapa perintah.
 - Cable demo (`db/seed/cables.ts`, PR 7, kelistrikan diperbaiki PR 9): 61 cable `C-0001` s.d. `C-0061` (PRD Lampiran A, keputusan 46 dan 50), satu insert. Jalur daya A (`ups-01` → PDU-A → `PSU1`) dan B (`ups-02` → PDU-B → `PSU2`) terpisah; `PSU2` `srv-backup-01` sengaja kosong. Setiap cable dicek `checkCableEnds` dan diurutkan `orientCable` yang sama dengan action.
 - Maintenance plan demo (`db/seed/plans.ts`, PR 9; `ups-02` ditambahkan PR 10 paling akhir): 20 plan (19 aktif, 1 nonaktif) beserta checklist, satu insert untuk plan dan satu untuk item (PRD Lampiran A, keputusan 48 dan 52). Tenggat `today + n` hari; plan aktif dicek `canHavePlan` dan teknisi bawaan `canAssignTechnician` yang sama dengan action.
-- Work order demo (`db/seed/work-orders.ts`, PR 10): 16 WO (PRD Lampiran A, keputusan 52), satu insert untuk WO dan satu untuk item. Riwayat preventif dirantai mundur dari tenggat plan dengan `planHistoryDues` (BR-09); di akhir bulan tenggat plan disesuaikan paling banyak 3 hari agar rantai tepat. WO preventif dibuat `due - 7` pukul 07.00 WIB oleh Sistem (BR-18), korektif oleh Andi; nomor diberikan `nextWoNumbers` menurut waktu dibuat. Device dicek `canCreateWo`, teknisi `canAssignTechnician`. Audit dan notifikasi kosong.
+- Work order demo (`db/seed/work-orders.ts`, PR 10): 16 WO (PRD Lampiran A, keputusan 52), satu insert untuk WO dan satu untuk item. Riwayat preventif dirantai mundur dari tenggat plan dengan `planHistoryDues` (BR-09); di akhir bulan tenggat plan disesuaikan paling banyak 3 hari agar rantai tepat. WO preventif dibuat `due - 7` pukul 07.00 WIB oleh Sistem (BR-18), korektif oleh Andi; nomor diberikan `nextWoNumbers` menurut waktu dibuat. Device dicek `canCreateWo`, teknisi `canAssignTechnician`. Audit kosong; notifikasi dari jadwal otomatis (di atas).
 
 ---
 
@@ -533,3 +542,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.11 | 21 Des 2026 | Keputusan PR 9: `plan-rules.ts`, `plan-messages.ts` (§3); aturan maintenance plan BR-12, BR-14, BR-16, P2-P4 (§5.3); `resumeDue` (§5.4); kunci device → plan, checklist ganti-semua, snapshot audit plan dengan `items`, action baca panel dampak (§7); seed 19 maintenance plan (§11). Tanpa migrasi dan tanpa paket baru |
 | 0.12 | 22 Des 2026 | Tinjauan preview PR 9: `impactPanel` menghasilkan `direct` dan `outcomes` (§5.2); action baca `getDeviceActionData` dan `getPlanActionData` untuk menu baris HAL-08 dan HAL-16, `ClickableRow` mengabaikan klik dari portal (§7); seed 35 device dan 61 cable dengan jalur daya A/B (§11). Tanpa migrasi dan tanpa paket baru |
 | 0.13 | 30 Des 2026 | Keputusan PR 10: `work-order-messages.ts`, `notifications.ts`, `nextWoNumbers` (§3); `chainImpact` dengan device Maintenance dan label `backup_maintenance` (§5.2, P1); Mulai, Selesai, centang, kelompok Tugas saya, BR-09 saat Selesai atau Dibatalkan (§5.3, P5); action WO, kunci device → WO → plan, snapshot audit WO dengan `items`, notifikasi penugasan (§7, P3, P4); seed 20 plan dan 16 WO (§11, P2). Tanpa migrasi dan tanpa paket baru |
+| 0.14 | 31 Des 2026 | Keputusan PR 11: tetap Vercel Cron Jobs (T10, P1); `cron-rules.ts`, `notification-messages.ts`, `server/work-orders.ts`, fungsi notifikasi cron (§3); cron harian satu fungsi untuk semua pemicu, transaksi per plan dengan kunci device → plan, teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang, cakupan notifikasi P3 dan P4, `cron_runs`, tombol Admin di HAL-13 (§8, P2); action notifikasi dan lonceng (§7); seed menjalankan cron sekali (§11, P5). Tanpa migrasi dan tanpa paket baru |
