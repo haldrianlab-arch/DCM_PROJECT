@@ -6,7 +6,23 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 9 di-merge ke `main` (PR 9 maintenance plan, PR #19, 30 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 9 pada 30 Des 2026 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 19 maintenance plan; WO dan audit kosong). Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, dan Maintenance plan berjalan. PR 10 (work order) sedang dikerjakan di branch `feat/10-work-order` (sesi 23).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 10 di-merge ke `main` (PR 10 work order, PR #21, 31 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 10 pada 31 Des 2026 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order; audit dan notifikasi kosong). Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, dan Tugas saya berjalan. Berikutnya PR 11 (cron dan notifikasi).
+
+---
+
+## Sesi 24: PR 10 di-merge, seed produksi, aturan persetujuan seed (Tahap Build)
+
+**Dikerjakan**
+- Tim menyetujui preview PR 10 pada 31 Des 2026 tanpa seed preview. `pnpm test:evidence` dijalankan: 1.232 tes Vitest lulus; E2E 160 lulus, 11 dilewati, 3 lulus setelah diulang (spec lama `locations.spec.ts` desktop dan HP, `devices.spec.ts` pindah posisi di HP; skenario WO baru lulus pada percobaan pertama). Tabel "Tes per PR" cocok (PR 10: 91 unit, 66 integrasi, 6 skenario E2E). `docs/testing/` di-commit sebagai commit terakhir, CI hijau, dan tim me-merge PR #21.
+- Seed ulang produksi 31 Des 2026 (disetujui Haldrian). Host `.env.production.local` diperiksa: ep-steep-hall (bukan ep-green-mountain); `.env.local` yang ikut dimuat `db/seed/index.ts` tidak menimpa `DATABASE_URL` produksi. Sebelum (baca saja, cocok dengan sesi 23): 4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 221 port template, 35 device, 664 port, 61 cable, 19 plan (18 aktif), WO, audit, dan notifikasi kosong, migrasi 2 dari 2 (PR 10 tanpa migrasi baru). Sesudah: 35 device, 664 port, 61 cable, 20 plan (19 aktif), 16 work order; audit dan notifikasi kosong.
+- Branch `docs/status-pr-10`: status di devlog, README, `DOKUMEN.md`, dan `environment-variable.md` §3 (pengaman pertama mengikuti aturan baru).
+
+**Keputusan**
+- Persetujuan seed preview dan produksi diminta di rencana PR (awal), bukan di akhir; setelah rencana disetujui, seed dijalankan tanpa bertanya lagi (`CLAUDE.md` langkah 2). Pengecekan host dan pencocokan isi database sebelum seed tetap dilakukan. Perintah lain dengan `.env.production.local` tetap ditanyakan dulu.
+- Penjelasan untuk tim (pertanyaan saat tinjauan): "Mulai pekerjaan" boleh ditekan kapan saja setelah WO dibuat (tenggat hanya batas paling lambat); WO tanpa teknisi tidak dapat dimulai, termasuk oleh Admin, karena riwayat WO harus mencatat penanggung jawabnya (US-WO-04 AC2, BR-12). WO tanpa teknisi dicari Admin lewat filter "Belum ada teknisi"; notifikasi otomatisnya datang dari cron di PR 11.
+
+**Berikutnya**
+- PR 11 cron dan notifikasi (US-WO-01, US-NOTIF-01 s.d. 03; tech.md §15). Rencana PR 11 menyebut seed preview/produksi yang dibutuhkan agar disetujui sekaligus.
 
 ---
 

@@ -40,7 +40,7 @@ Berkas ini hanya dibaca bila sengaja dipanggil (misalnya `pnpm exec tsx --env-fi
 
 **Keputusan PR 4: berkas ini disimpan** agar tidak perlu dibuat ulang setiap kali ada tindakan ke produksi. Karena berisi akses ke data produksi, setiap pemakaiannya mengikuti dua pengaman (juga tertulis di `CLAUDE.md`):
 
-1. Claude Code selalu **bertanya dulu** ke tim sebelum menjalankan perintah apa pun dengan berkas ini.
+1. Seed dan migrasi produksi hanya dijalankan bila sudah **disetujui di rencana PR** (keputusan tim 31 Des 2026: persetujuan diminta di awal PR, lalu dijalankan setelah merge tanpa bertanya lagi). Perintah lain dengan berkas ini tetap ditanyakan dulu ke tim.
 2. Sebelum seed atau migrasi, host database dicocokkan (bukan host branch `dev`) dan isi database diperiksa dengan perintah baca saja (misalnya jumlah akun, site, dan rack), lalu dicocokkan dengan keadaan produksi yang tercatat di devlog.
 
 Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role database branch `main` di Neon console, lalu perbarui `DATABASE_URL` di Vercel dan berkas ini.
