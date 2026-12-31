@@ -4,8 +4,8 @@ Dibuat otomatis oleh `pnpm test:evidence` (`scripts/test-evidence.mjs`). Jangan 
 
 | | |
 |---|---|
-| Waktu | 30 Des 2026, 12.41 WIB |
-| Commit | `8549228` (branch `feat/09-maintenance-plan`) |
+| Waktu | 31 Des 2026, 10.23 WIB |
+| Commit | `7ca3e5a` (branch `feat/10-work-order`) |
 | Node | v22.16.0 |
 | Database | Neon branch `dev` (akun demo dari `pnpm db:seed`) |
 | E2E | Build produksi (`next start`), Chromium desktop 1280 x 720 dan HP 375 x 812 |
@@ -14,18 +14,18 @@ Dibuat otomatis oleh `pnpm test:evidence` (`scripts/test-evidence.mjs`). Jangan 
 
 | Pemeriksaan | Hasil | Durasi |
 |---|---|---|
-| Typecheck | Lulus | 4 detik |
-| Lint | Lulus | 8 detik |
+| Typecheck | Lulus | 6 detik |
+| Lint | Lulus | 13 detik |
 | Format | Lulus | 3 detik |
-| Unit + integrasi (Vitest) | Lulus | 1418 detik |
-| Build produksi | Lulus | 9 detik |
-| E2E (Playwright) | Lulus | 354 detik |
+| Unit + integrasi (Vitest) | Lulus | 1867 detik |
+| Build produksi | Lulus | 17 detik |
+| E2E (Playwright) | Lulus | 413 detik |
 
 | Jenis tes | Jumlah | Lulus | Gagal | Dilewati |
 |---|---|---|---|---|
-| Unit (Vitest) | 771 | 771 | 0 | 0 |
-| Integrasi (Vitest + Neon) | 288 | 288 | 0 | 0 |
-| E2E (Playwright, desktop + HP) | 162 | 151 | 0 | 11 |
+| Unit (Vitest) | 879 | 879 | 0 | 0 |
+| Integrasi (Vitest + Neon) | 353 | 353 | 0 | 0 |
+| E2E (Playwright, desktop + HP) | 174 | 163 | 0 | 11 |
 
 Tes E2E yang "Dilewati" sengaja hanya dijalankan di satu ukuran layar (misalnya sidebar hanya ada di desktop, bar bawah hanya di HP).
 
@@ -35,7 +35,7 @@ Kolom **PR** di setiap tabel menunjukkan PR (urutan Build di `specs/tech.md` §1
 
 | PR | Unit | Integrasi | Skenario E2E |
 |---|---|---|---|
-| PR 1 | 294 | 2 | 4 |
+| PR 1 | 312 | 2 | 4 |
 | PR 2 | 49 | 15 | 23 |
 | PR 3 | 32 | 36 | 0 |
 | PR 4 | 89 | 29 | 14 |
@@ -43,7 +43,8 @@ Kolom **PR** di setiap tabel menunjukkan PR (urutan Build di `specs/tech.md` §1
 | PR 6 | 73 | 47 | 8 |
 | PR 7 | 87 | 33 | 4 |
 | PR 8 | 46 | 45 | 10 |
-| PR 9 | 51 | 49 | 9 |
+| PR 9 | 50 | 48 | 9 |
+| PR 10 | 91 | 66 | 6 |
 
 ## Jenis pemeriksaan
 
@@ -102,13 +103,13 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | 38 | PR 5 | US-AUTH-03 AC2 katalog untuk Teknisi dan Viewer | AC2: sari melihat katalog tanpa tombol tambah, ubah, atau hapus | US-AUTH-03 AC2 | Lulus, [video](e2e/38-us-auth-03-ac2-katalog-untuk-teknisi-dan-viewer-ac2-sari-melihat-katal-desktop.webm) | Lulus, [video](e2e/38-us-auth-03-ac2-katalog-untuk-teknisi-dan-viewer-ac2-sari-melihat-katal-hp.webm) |
 | 39 | PR 6 | US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin) | AC1-AC2, AC7: dari slot kosong elevation, pratinjau merah saat bertabrakan, simpan, port tersalin | US-DEV-01 AC1, AC2, AC7; US-DEV-02 AC1, AC2, AC7 | Lulus, [video](e2e/39-us-dev-01-us-dev-02-tambah-device-dengan-pratinjau-posisi-admin-ac1-ac-desktop.webm) | Lulus, [video](e2e/39-us-dev-01-us-dev-02-tambah-device-dengan-pratinjau-posisi-admin-ac1-ac-hp.webm) |
 | 40 | PR 6 | US-DEV-01, US-DEV-02 tambah device dengan pratinjau posisi (Admin) | AC6, AC8, US-RAK-03 AC2: kapasitas daya hanya peringatan; device 0U dan device tanpa rack | US-DEV-01 AC6, AC8; US-DEV-02 AC6, AC8; US-RAK-03 AC2 | Lulus, [video](e2e/40-us-dev-01-us-dev-02-tambah-device-dengan-pratinjau-posisi-admin-ac6-ac-desktop.webm) | Lulus, [video](e2e/40-us-dev-01-us-dev-02-tambah-device-dengan-pratinjau-posisi-admin-ac6-ac-hp.webm) |
-| 41 | PR 6 | US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (Admin) | AC9: pindah ke posisi yang beririsan dengan posisi lamanya; lalu pindah ke Stok lewat MOD-06 | US-DEV-01 AC4; US-DEV-02 AC9; US-DEV-03 AC9; MOD-06 | Lulus, [video](e2e/41-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-ac9-desktop.webm) | Lulus, [video](e2e/41-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-ac9-hp.webm) |
+| 41 | PR 6 | US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (Admin) | AC9: pindah ke posisi yang beririsan dengan posisi lamanya; lalu pindah ke Stok lewat MOD-06 | US-DEV-01 AC4; US-DEV-02 AC9; US-DEV-03 AC9; MOD-06 | Lulus, [video](e2e/41-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-ac9-desktop.webm) | Lulus (ulang), [video](e2e/41-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-ac9-hp.webm) |
 | 42 | PR 6 | US-DEV-01 AC4, US-DEV-02 AC9, US-DEV-03 ubah device dan status (Admin) | US-DEV-03 AC3: Pensiunkan dari detail device; MOD-06 menyebut penempatan yang dikosongkan | US-DEV-01 AC4; US-DEV-02 AC9; US-DEV-03 AC3; MOD-06 | Lulus, [video](e2e/42-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-us-desktop.webm) | Lulus, [video](e2e/42-us-dev-01-ac4-us-dev-02-ac9-us-dev-03-ubah-device-dan-status-admin-us-hp.webm) |
-| 43 | PR 6 | US-DEV-05 hapus device (Admin) | AC1: tanpa riwayat WO dihapus beserta port-nya; AC2: dengan riwayat WO → varian informasi | US-DEV-05 AC1, AC2 | Lulus, [video](e2e/43-us-dev-05-hapus-device-admin-ac1-tanpa-riwayat-wo-dihapus-beserta-port-desktop.webm) | Lulus (ulang), [video](e2e/43-us-dev-05-hapus-device-admin-ac1-tanpa-riwayat-wo-dihapus-beserta-port-hp.webm) |
+| 43 | PR 6 | US-DEV-05 hapus device (Admin) | AC1: tanpa riwayat WO dihapus beserta port-nya; AC2: dengan riwayat WO → varian informasi | US-DEV-05 AC1, AC2 | Lulus, [video](e2e/43-us-dev-05-hapus-device-admin-ac1-tanpa-riwayat-wo-dihapus-beserta-port-desktop.webm) | Lulus, [video](e2e/43-us-dev-05-hapus-device-admin-ac1-tanpa-riwayat-wo-dihapus-beserta-port-hp.webm) |
 | 44 | PR 9 | HAL-08 menu baris (Admin, tinjauan preview PR 9) | Pensiunkan dan Hapus dari menu titik tiga di daftar; dialog sama dengan detail, tetap di daftar | HAL-08 | Lulus, [video](e2e/44-hal-08-menu-baris-admin-tinjauan-preview-pr-9-pensiunkan-dan-hapus-dar-desktop.webm) | Lulus, [video](e2e/44-hal-08-menu-baris-admin-tinjauan-preview-pr-9-pensiunkan-dan-hapus-dar-hp.webm) |
 | 45 | PR 6 | HAL-08 daftar device dan hak akses | US-DEV-04 AC2: cari dan filter lewat URL; penanda garansi; Viewer tanpa tombol Admin | US-DEV-04 AC2; HAL-08 | Lulus, [video](e2e/45-hal-08-daftar-device-dan-hak-akses-us-dev-04-ac2-cari-dan-filter-lewat-desktop.webm) | Lulus, [video](e2e/45-hal-08-daftar-device-dan-hak-akses-us-dev-04-ac2-cari-dan-filter-lewat-hp.webm) |
 | 46 | PR 6 | HAL-08 daftar device dan hak akses | HAL-09: form yang diubah lalu Batal memunculkan Buang perubahan? | HAL-08; HAL-09 | Lulus, [video](e2e/46-hal-08-daftar-device-dan-hak-akses-hal-09-form-yang-diubah-lalu-batal-desktop.webm) | Lulus, [video](e2e/46-hal-08-daftar-device-dan-hak-akses-hal-09-form-yang-diubah-lalu-batal-hp.webm) |
-| 47 | PR 4 | US-LOC-01 dan US-RAK-01 kelola lokasi (Admin) | AC1: tambah site, room, dan rack lewat modal; AC5: nama yang diubah tampil; AC2, AC3: hapus | US-LOC-01 AC1, AC5, AC2, AC3; US-RAK-01 AC1, AC5, AC2, AC3 | Lulus (ulang), [video](e2e/47-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac1-tambah-site-room-dan-r-desktop.webm) | Lulus, [video](e2e/47-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac1-tambah-site-room-dan-r-hp.webm) |
+| 47 | PR 4 | US-LOC-01 dan US-RAK-01 kelola lokasi (Admin) | AC1: tambah site, room, dan rack lewat modal; AC5: nama yang diubah tampil; AC2, AC3: hapus | US-LOC-01 AC1, AC5, AC2, AC3; US-RAK-01 AC1, AC5, AC2, AC3 | Lulus (ulang), [video](e2e/47-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac1-tambah-site-room-dan-r-desktop.webm) | Lulus (ulang), [video](e2e/47-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac1-tambah-site-room-dan-r-hp.webm) |
 | 48 | PR 4 | US-LOC-01 dan US-RAK-01 kelola lokasi (Admin) | AC4: nama site yang sudah dipakai ditolak; kolom kosong ditolak | US-LOC-01 AC4; US-RAK-01 AC4 | Lulus, [video](e2e/48-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac4-nama-site-yang-sudah-d-desktop.webm) | Lulus, [video](e2e/48-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-ac4-nama-site-yang-sudah-d-hp.webm) |
 | 49 | PR 4 | US-LOC-01 dan US-RAK-01 kelola lokasi (Admin) | form yang sudah diubah meminta konfirmasi Buang perubahan? sebelum ditutup | US-LOC-01; US-RAK-01 | Lulus, [video](e2e/49-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-form-yang-sudah-diubah-mem-desktop.webm) | Lulus, [video](e2e/49-us-loc-01-dan-us-rak-01-kelola-lokasi-admin-form-yang-sudah-diubah-mem-hp.webm) |
 | 50 | PR 4 | US-AUTH-03 AC2 Lokasi untuk Teknisi dan Viewer | rina@kampus.ac.id: pohon lokasi tampil tanpa tombol tambah dan menu titik tiga | US-AUTH-03 AC2 | Lulus, [video](e2e/50-us-auth-03-ac2-lokasi-untuk-teknisi-dan-viewer-rina-pohon-lokasi-tampi-desktop.webm) | Lulus, [video](e2e/50-us-auth-03-ac2-lokasi-untuk-teknisi-dan-viewer-rina-pohon-lokasi-tampi-hp.webm) |
@@ -143,6 +144,12 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | 79 | PR 8 | US-AUTH-02 akun sendiri (Admin uji) | ubah nama dan email akun sendiri: Simpan aktif setelah diubah, nama di header langsung berganti, sesi tetap | US-AUTH-02 | Lulus, [video](e2e/79-us-auth-02-akun-sendiri-admin-uji-ubah-nama-dan-email-akun-sendiri-sim-desktop.webm) | Lulus, [video](e2e/79-us-auth-02-akun-sendiri-admin-uji-ubah-nama-dan-email-akun-sendiri-sim-hp.webm) |
 | 80 | PR 8 | US-AUTH-02 AC4, US-AUTH-03 AC2 hak akses | Teknisi: halaman User dan Audit log → Akses ditolak; menu Administrasi tidak ada | US-AUTH-02 AC4; US-AUTH-03 AC2 | Lulus, [video](e2e/80-us-auth-02-ac4-us-auth-03-ac2-hak-akses-teknisi-halaman-user-dan-audit-desktop.webm) | Lulus, [video](e2e/80-us-auth-02-ac4-us-auth-03-ac2-hak-akses-teknisi-halaman-user-dan-audit-hp.webm) |
 | 81 | PR 8 | US-AUTH-02 AC4, US-AUTH-03 AC2 hak akses | Viewer: halaman User dan Audit log → Akses ditolak; menu Administrasi tidak ada | US-AUTH-02 AC4; US-AUTH-03 AC2 | Lulus, [video](e2e/81-us-auth-02-ac4-us-auth-03-ac2-hak-akses-viewer-halaman-user-dan-audit-desktop.webm) | Lulus, [video](e2e/81-us-auth-02-ac4-us-auth-03-ac2-hak-akses-viewer-halaman-user-dan-audit-hp.webm) |
+| 82 | PR 10 | US-WO-02, US-WO-03 WO korektif (Admin) | AC1, US-IMP-02 AC1: dari tab Maintenance device, panel dampak tampil, teknisi tersaring, checklist disusun, lalu tersimpan dengan nomor baru | US-WO-02 AC1; US-WO-03 AC1; US-IMP-02 AC1 | Lulus, [video](e2e/82-us-wo-02-us-wo-03-wo-korektif-admin-ac1-us-imp-02-ac1-dari-tab-mainten-desktop.webm) | Lulus, [video](e2e/82-us-wo-02-us-wo-03-wo-korektif-admin-ac1-us-imp-02-ac1-dari-tab-mainten-hp.webm) |
+| 83 | PR 10 | US-WO-02, US-WO-03 WO korektif (Admin) | Validasi HAL-14: kolom wajib, tenggat kemarin ditolak, device Stok tidak ditawarkan | US-WO-02; US-WO-03; HAL-14 | Lulus, [video](e2e/83-us-wo-02-us-wo-03-wo-korektif-admin-validasi-hal-14-kolom-wajib-tengga-desktop.webm) | Lulus, [video](e2e/83-us-wo-02-us-wo-03-wo-korektif-admin-validasi-hal-14-kolom-wajib-tengga-hp.webm) |
+| 84 | PR 10 | US-WO-04 pengerjaan (Teknisi) | AC2-AC4: Tugas saya → Mulai → device Maintenance → centang → Selesaikan menunggu catatan → Selesai → device Aktif | US-WO-04 AC2, AC4 | Lulus, [video](e2e/84-us-wo-04-pengerjaan-teknisi-ac2-ac4-tugas-saya-mulai-device-maintenanc-desktop.webm) | Lulus, [video](e2e/84-us-wo-04-pengerjaan-teknisi-ac2-ac4-tugas-saya-mulai-device-maintenanc-hp.webm) |
+| 85 | PR 10 | US-WO-03, US-WO-04 tugaskan dan batalkan (Admin) | MOD-08: WO tanpa teknisi → Tugaskan teknisi → Mulai aktif; MOD-07: Batalkan dengan alasan wajib | US-WO-03; US-WO-04; MOD-08; MOD-07 | Lulus, [video](e2e/85-us-wo-03-us-wo-04-tugaskan-dan-batalkan-admin-mod-08-wo-tanpa-teknisi-desktop.webm) | Lulus, [video](e2e/85-us-wo-03-us-wo-04-tugaskan-dan-batalkan-admin-mod-08-wo-tanpa-teknisi-hp.webm) |
+| 86 | PR 10 | hak akses (US-WO-04 AC6, PRD §5) | Teknisi lain dan Viewer membaca WO tanpa tombol aksi; form WO korektif ditolak | US-WO-04 AC6 | Lulus, [video](e2e/86-hak-akses-us-wo-04-ac6-prd-5-teknisi-lain-dan-viewer-membaca-wo-tanpa-desktop.webm) | Lulus, [video](e2e/86-hak-akses-us-wo-04-ac6-prd-5-teknisi-lain-dan-viewer-membaca-wo-tanpa-hp.webm) |
+| 87 | PR 10 | data demo work order (dibaca saja) | US-WO-05 AC1, AC3: filter terlambat menampilkan WO srv-db-01 dengan lencana Terlambat; Tugas saya Rina berkelompok | US-WO-05 AC1, AC3 | Lulus, [video](e2e/87-data-demo-work-order-dibaca-saja-us-wo-05-ac1-ac3-filter-terlambat-men-desktop.webm) | Lulus, [video](e2e/87-data-demo-work-order-dibaca-saja-us-wo-05-ac1-ac3-filter-terlambat-men-hp.webm) |
 
 ## Integrasi (Vitest + database Neon)
 
@@ -150,394 +157,469 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 8 | query audit log | US-AUD-01 AC1: terbaru dulu; pelaku nama user atau Sistem; jenis dan nama objek | Lulus | 3253 ms |
-| PR 8 | query audit log | US-AUD-01 AC2: filter pelaku, termasuk Sistem | Lulus | 3744 ms |
-| PR 8 | query audit log | US-AUD-01 AC2: filter jenis objek | Lulus | 2785 ms |
-| PR 8 | query audit log | US-AUD-01 AC2: rentang tanggal WIB; 23.59 ikut hari itu, 00.00 milik hari berikutnya | Lulus | 4456 ms |
-| PR 8 | query audit log | filter digabung dan halaman 25 baris | Lulus | 3533 ms |
-| PR 8 | query audit log | KOM-45: id rack diganti nama; objek yang masih ada punya tautan | Lulus | 2797 ms |
-| PR 8 | query audit log | objek dan rack yang sudah dihapus: tanpa tautan, nama tetap dari saat dicatat | Lulus | 1630 ms |
-| PR 8 | query audit log | US-AUD-01 AC4: riwayat device hanya catatan device itu, terbaru dulu | Lulus | 2785 ms |
+| PR 8 | query audit log | US-AUD-01 AC1: terbaru dulu; pelaku nama user atau Sistem; jenis dan nama objek | Lulus | 3456 ms |
+| PR 8 | query audit log | US-AUD-01 AC2: filter pelaku, termasuk Sistem | Lulus | 3911 ms |
+| PR 8 | query audit log | US-AUD-01 AC2: filter jenis objek | Lulus | 2927 ms |
+| PR 8 | query audit log | US-AUD-01 AC2: rentang tanggal WIB; 23.59 ikut hari itu, 00.00 milik hari berikutnya | Lulus | 4765 ms |
+| PR 8 | query audit log | filter digabung dan halaman 25 baris | Lulus | 3697 ms |
+| PR 8 | query audit log | KOM-45: id rack diganti nama; objek yang masih ada punya tautan | Lulus | 2932 ms |
+| PR 8 | query audit log | objek dan rack yang sudah dihapus: tanpa tautan, nama tetap dari saat dicatat | Lulus | 1725 ms |
+| PR 8 | query audit log | US-AUD-01 AC4: riwayat device hanya catatan device itu, terbaru dulu | Lulus | 2938 ms |
 
 ### `tests/integration/audit.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: mencatat waktu, pelaku, aksi, objek, dan data sebelum-sesudah | Lulus | 957 ms |
-| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: pelaku kosong berarti Sistem (cron); aksi Buat tanpa data sebelum | Lulus | 1492 ms |
-| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: perubahan yang gagal tidak meninggalkan catatan audit | Lulus | 1184 ms |
-| PR 8 | writeAudit (US-AUD-01) | Ubah tanpa perubahan (selain waktu sistem) tidak dicatat; urutan kunci tidak berpengaruh | Lulus | 720 ms |
-| PR 8 | writeAudit (US-AUD-01) | beberapa catatan dalam satu transaksi berurutan sesuai urutan penulisan | Lulus | 1432 ms |
+| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: mencatat waktu, pelaku, aksi, objek, dan data sebelum-sesudah | Lulus | 980 ms |
+| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: pelaku kosong berarti Sistem (cron); aksi Buat tanpa data sebelum | Lulus | 1217 ms |
+| PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC1: perubahan yang gagal tidak meninggalkan catatan audit | Lulus | 1234 ms |
+| PR 8 | writeAudit (US-AUD-01) | Ubah tanpa perubahan (selain waktu sistem) tidak dicatat; urutan kunci tidak berpengaruh | Lulus | 726 ms |
+| PR 8 | writeAudit (US-AUD-01) | beberapa catatan dalam satu transaksi berurutan sesuai urutan penulisan | Lulus | 1471 ms |
 | PR 3 | writeAudit (US-AUD-01) | US-AUD-01 AC3: modul audit hanya menyediakan fungsi tulis, tanpa ubah atau hapus | Lulus | 0 ms |
 
 ### `tests/integration/auth.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 2 | login (US-AUTH-01) | AC1: andi@kampus.ac.id login berhasil dengan peran admin | Lulus | 1087 ms |
-| PR 2 | login (US-AUTH-01) | AC1: rina@kampus.ac.id login berhasil dengan peran technician | Lulus | 1018 ms |
-| PR 2 | login (US-AUTH-01) | AC1: joko@kampus.ac.id login berhasil dengan peran technician | Lulus | 1016 ms |
-| PR 2 | login (US-AUTH-01) | AC1: sari@kampus.ac.id login berhasil dengan peran viewer | Lulus | 1018 ms |
-| PR 2 | login (US-AUTH-01) | AC1: email tidak peka huruf besar dan spasi | Lulus | 1015 ms |
-| PR 2 | login (US-AUTH-01) | AC2: password salah → pesan umum | Lulus | 546 ms |
-| PR 2 | login (US-AUTH-01) | AC2: email tidak terdaftar dan isian tidak valid → pesan yang sama | Lulus | 322 ms |
-| PR 2 | login (US-AUTH-01) | AC3: akun dinonaktifkan → ditolak dengan pesan yang sama dan sesinya berakhir | Lulus | 5952 ms |
-| PR 2 | login (US-AUTH-01) | AC5: pendaftaran mandiri ditolak | Lulus | 247 ms |
-| PR 2 | tabel user dan seed | Teknisi wajib punya keahlian (CHECK user_technician_skill) | Lulus | 232 ms |
+| PR 2 | login (US-AUTH-01) | AC1: andi@kampus.ac.id login berhasil dengan peran admin | Lulus | 1129 ms |
+| PR 2 | login (US-AUTH-01) | AC1: rina@kampus.ac.id login berhasil dengan peran technician | Lulus | 1067 ms |
+| PR 2 | login (US-AUTH-01) | AC1: joko@kampus.ac.id login berhasil dengan peran technician | Lulus | 1053 ms |
+| PR 2 | login (US-AUTH-01) | AC1: sari@kampus.ac.id login berhasil dengan peran viewer | Lulus | 1062 ms |
+| PR 2 | login (US-AUTH-01) | AC1: email tidak peka huruf besar dan spasi | Lulus | 1062 ms |
+| PR 2 | login (US-AUTH-01) | AC2: password salah → pesan umum | Lulus | 577 ms |
+| PR 2 | login (US-AUTH-01) | AC2: email tidak terdaftar dan isian tidak valid → pesan yang sama | Lulus | 325 ms |
+| PR 2 | login (US-AUTH-01) | AC3: akun dinonaktifkan → ditolak dengan pesan yang sama dan sesinya berakhir | Lulus | 6192 ms |
+| PR 2 | login (US-AUTH-01) | AC5: pendaftaran mandiri ditolak | Lulus | 248 ms |
+| PR 2 | tabel user dan seed | Teknisi wajib punya keahlian (CHECK user_technician_skill) | Lulus | 246 ms |
 
 ### `tests/integration/authz.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
 | PR 2 | authorize (US-AUTH-03) | tanpa sesi → unauthenticated | Lulus | 3 ms |
-| PR 2 | authorize (US-AUTH-03) | aksi khusus Admin ditolak untuk technician, walau dikirim langsung ke server | Lulus | 486 ms |
-| PR 2 | authorize (US-AUTH-03) | aksi khusus Admin ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 492 ms |
-| PR 2 | authorize (US-AUTH-03) | Admin diizinkan dan menerima data user | Lulus | 479 ms |
-| PR 2 | authorize (US-AUTH-03) | aksi untuk beberapa peran: Teknisi diizinkan, Viewer tidak | Lulus | 968 ms |
+| PR 2 | authorize (US-AUTH-03) | aksi khusus Admin ditolak untuk technician, walau dikirim langsung ke server | Lulus | 490 ms |
+| PR 2 | authorize (US-AUTH-03) | aksi khusus Admin ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 477 ms |
+| PR 2 | authorize (US-AUTH-03) | Admin diizinkan dan menerima data user | Lulus | 494 ms |
+| PR 2 | authorize (US-AUTH-03) | aksi untuk beberapa peran: Teknisi diizinkan, Viewer tidak | Lulus | 987 ms |
 
 ### `tests/integration/cable-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 7 | server action cable › US-AUTH-03 hak akses action cable | AC1: semua action cable ditolak untuk technician, walau dikirim langsung ke server | Lulus | 1415 ms |
-| PR 7 | server action cable › US-AUTH-03 hak akses action cable | AC1: semua action cable ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 1445 ms |
+| PR 7 | server action cable › US-AUTH-03 hak akses action cable | AC1: semua action cable ditolak untuk technician, walau dikirim langsung ke server | Lulus | 1480 ms |
+| PR 7 | server action cable › US-AUTH-03 hak akses action cable | AC1: semua action cable ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 1551 ms |
 | PR 7 | server action cable › US-AUTH-03 hak akses action cable | AC1: tanpa sesi → ditolak (unauthenticated) | Lulus | 1 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC1: cable data tersimpan dengan atributnya; satu baris audit dengan kedua ujung terbaca | Lulus | 4313 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | T8: cable daya yang dipilih dari sisi inlet disimpan dengan port A = outlet | Lulus | 4312 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | US-IMP-02 AC4: cable baru langsung tampil di panel dampak | Lulus | 484 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC2: port yang sudah tersambung ditolak, di kolom A maupun B cable lain, dengan label cable-nya | Lulus | 6183 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC3: port data ke port daya ditolak | Lulus | 3116 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC4: inlet ke inlet dan outlet ke outlet ditolak | Lulus | 6213 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC5: dua port di device yang sama ditolak | Lulus | 2819 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC6: label ganda ditolak di kolom label | Lulus | 3312 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC7: device Stok ditolak; device Maintenance (WO Dikerjakan) boleh | Lulus | 7377 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC8: tipe harus cocok dengan jenis port | Lulus | 6227 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | validasi isian: port sama di kedua ujung, warna di luar daftar, panjang negatif; port tidak ada | Lulus | 3755 ms |
-| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | TR5: dua Admin menyambung port yang sama bersamaan → satu tersimpan, satu ditolak | Lulus | 5759 ms |
-| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC1: atribut dan ujung cable dapat diubah; port sendiri tidak dianggap terpakai; audit sebelum dan sesudah | Lulus | 10227 ms |
-| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC1: aturan US-CAB-01 tetap berlaku saat mengubah (port dipakai cable lain, label ganda) | Lulus | 8448 ms |
-| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | cable yang sudah tidak ada → not_found | Lulus | 1713 ms |
-| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC2: lepas cable → kedua port kosong dan dapat dipakai lagi; audit delete; lepas kedua kali → not_found | Lulus | 8713 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC1: cable data tersimpan dengan atributnya; satu baris audit dengan kedua ujung terbaca | Lulus | 4400 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | T8: cable daya yang dipilih dari sisi inlet disimpan dengan port A = outlet | Lulus | 4395 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | US-IMP-02 AC4: cable baru langsung tampil di panel dampak | Lulus | 4699 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC2: port yang sudah tersambung ditolak, di kolom A maupun B cable lain, dengan label cable-nya | Lulus | 6382 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC3: port data ke port daya ditolak | Lulus | 3190 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC4: inlet ke inlet dan outlet ke outlet ditolak | Lulus | 6384 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC5: dua port di device yang sama ditolak | Lulus | 2940 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC6: label ganda ditolak di kolom label | Lulus | 3435 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC7: device Stok ditolak; device Maintenance (WO Dikerjakan) boleh | Lulus | 7632 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | AC8: tipe harus cocok dengan jenis port | Lulus | 6354 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | validasi isian: port sama di kedua ujung, warna di luar daftar, panjang negatif; port tidak ada | Lulus | 3935 ms |
+| PR 7 | server action cable › US-CAB-01 menyambungkan dua port | TR5: dua Admin menyambung port yang sama bersamaan → satu tersimpan, satu ditolak | Lulus | 5874 ms |
+| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC1: atribut dan ujung cable dapat diubah; port sendiri tidak dianggap terpakai; audit sebelum dan sesudah | Lulus | 10511 ms |
+| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC1: aturan US-CAB-01 tetap berlaku saat mengubah (port dipakai cable lain, label ganda) | Lulus | 8556 ms |
+| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | cable yang sudah tidak ada → not_found | Lulus | 1709 ms |
+| PR 7 | server action cable › US-CAB-02 mengubah dan melepas cable | AC2: lepas cable → kedua port kosong dan dapat dipakai lagi; audit delete; lepas kedua kali → not_found | Lulus | 8833 ms |
 
 ### `tests/integration/cable-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 9 | query cable › HAL-11 daftar cable | 25 baris per halaman urut label; halaman berikutnya lanjut dari label ke-26 (61 cable demo) | Lulus | 1451 ms |
-| PR 7 | query cable › HAL-11 daftar cable | cari label atau nama device di ujung A maupun B | Lulus | 1477 ms |
-| PR 7 | query cable › HAL-11 daftar cable | filter tipe dan device (ujung mana pun), bisa digabung dengan cari | Lulus | 1950 ms |
-| PR 7 | query cable › HAL-11 daftar cable | pilihan filter device: hanya device yang punya cable, urut nama | Lulus | 246 ms |
-| PR 7 | query cable › HAL-12 pilihan form cable | hanya device berstatus tersimpan Aktif (US-CAB-01 AC7); port berisi label cable yang memakainya | Lulus | 1389 ms |
-| PR 7 | query cable › HAL-12 pilihan form cable | device Maintenance (Aktif dengan WO Dikerjakan) tetap dapat dipilih | Lulus | 1646 ms |
-| PR 7 | query cable › HAL-12 pilihan form cable | mode ubah: port milik cable yang diubah tidak dianggap terpakai | Lulus | 930 ms |
-| PR 7 | query cable › HAL-12 pilihan form cable | cable untuk diubah: atribut, port, dan device kedua ujung; id tidak ada → null | Lulus | 1213 ms |
-| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-04: ups-01 (jalur A) → 4 PDU-A ikut mati; device di belakangnya tetap menyala lewat PDU-B, kecuali srv-backup-01 yang PSU2-nya kosong | Lulus | 482 ms |
-| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-04: ups-02 (jalur B) → 4 PDU-B ikut mati; 18 device tetap menyala lewat PDU-A | Lulus | 481 ms |
-| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-03: pdu-a01-a → keenam device tetap menyala lewat PDU-B; ups-01 di hulu tanpa label | Lulus | 493 ms |
-| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-03: pdu-a04-a → srv-backup-01 ikut mati karena hanya PSU1 yang dicolok | Lulus | 480 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-05: core-sw-01 → 4 switch ToR dan 12 server ikut terputus (arah dari port uplink, BR-22) | Lulus | 492 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01: sw-tor-02 → core-sw-01 di hulu, tiga server di hilir ikut terputus | Lulus | 479 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC1: srv-db-01 → 3 device di hulu (ToR, dua PDU) dengan pasangan port | Lulus | 496 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC2: device tanpa cable → panel kosong | Lulus | 477 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC3 (R4): hasil sama walau ujung A dan B cable data serta daya dicatat terbalik | Lulus | 5844 ms |
-| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-02 AC4: panel dihitung dari cable saat ini (cable dilepas → device hilang dari panel) | Lulus | 1217 ms |
+| PR 9 | query cable › HAL-11 daftar cable | 25 baris per halaman urut label; halaman berikutnya lanjut dari label ke-26 (61 cable demo) | Lulus | 1429 ms |
+| PR 7 | query cable › HAL-11 daftar cable | cari label atau nama device di ujung A maupun B | Lulus | 1418 ms |
+| PR 7 | query cable › HAL-11 daftar cable | filter tipe dan device (ujung mana pun), bisa digabung dengan cari | Lulus | 1868 ms |
+| PR 7 | query cable › HAL-11 daftar cable | pilihan filter device: hanya device yang punya cable, urut nama | Lulus | 233 ms |
+| PR 7 | query cable › HAL-12 pilihan form cable | hanya device berstatus tersimpan Aktif (US-CAB-01 AC7); port berisi label cable yang memakainya | Lulus | 1396 ms |
+| PR 7 | query cable › HAL-12 pilihan form cable | device Maintenance (Aktif dengan WO Dikerjakan) tetap dapat dipilih | Lulus | 1670 ms |
+| PR 7 | query cable › HAL-12 pilihan form cable | mode ubah: port milik cable yang diubah tidak dianggap terpakai | Lulus | 951 ms |
+| PR 7 | query cable › HAL-12 pilihan form cable | cable untuk diubah: atribut, port, dan device kedua ujung; id tidak ada → null | Lulus | 1230 ms |
+| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-04: ups-01 (jalur A) → 4 PDU-A ikut mati; device di belakangnya tetap menyala lewat PDU-B, kecuali srv-backup-01 yang PSU2-nya kosong | Lulus | 722 ms |
+| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-04: ups-02 (jalur B) → 4 PDU-B ikut mati; 18 device tetap menyala lewat PDU-A | Lulus | 498 ms |
+| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-03: pdu-a01-a → keenam device tetap menyala lewat PDU-B; ups-01 di hulu tanpa label | Lulus | 716 ms |
+| PR 9 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-03: pdu-a04-a → srv-backup-01 ikut mati karena hanya PSU1 yang dicolok | Lulus | 472 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-05: core-sw-01 → 4 switch ToR dan 12 server ikut terputus (arah dari port uplink, BR-22) | Lulus | 719 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01: sw-tor-02 → core-sw-01 di hulu, tiga server di hilir ikut terputus | Lulus | 700 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC1: srv-db-01 → 3 device di hulu (ToR, dua PDU) dengan pasangan port | Lulus | 718 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC2: device tanpa cable → panel kosong | Lulus | 728 ms |
+| PR 10 | query cable › KOM-36 panel dampak dari data demo (R4) | P1 PR 10 (BR-21): ups-02 punya WO Dikerjakan → 18 device di belakang ups-01 berlabel jalur cadangan Maintenance | Lulus | 1726 ms |
+| PR 10 | query cable › KOM-36 panel dampak dari data demo (R4) | P1 PR 10: WO Dikerjakan demo srv-db-01 tidak mengubah panel karena srv-db-01 tidak menyuplai device lain | Lulus | 737 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-01 AC3 (R4): hasil sama walau ujung A dan B cable data serta daya dicatat terbalik | Lulus | 6852 ms |
+| PR 7 | query cable › KOM-36 panel dampak dari data demo (R4) | US-IMP-02 AC4: panel dihitung dari cable saat ini (cable dilepas → device hilang dari panel) | Lulus | 1484 ms |
 
 ### `tests/integration/catalog-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 5 | server action katalog › US-AUTH-03 hak akses action katalog | AC1: semua action katalog ditolak untuk technician, walau dikirim langsung ke server | Lulus | 4312 ms |
-| PR 5 | server action katalog › US-AUTH-03 hak akses action katalog | AC1: semua action katalog ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 4336 ms |
+| PR 5 | server action katalog › US-AUTH-03 hak akses action katalog | AC1: semua action katalog ditolak untuk technician, walau dikirim langsung ke server | Lulus | 4276 ms |
+| PR 5 | server action katalog › US-AUTH-03 hak akses action katalog | AC1: semua action katalog ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 4290 ms |
 | PR 5 | server action katalog › US-AUTH-03 hak akses action katalog | AC1: tanpa sesi → ditolak (unauthenticated) | Lulus | 1 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | manufacturer: tambah, ubah, hapus; setiap perubahan satu baris audit (US-AUD-01 AC1) | Lulus | 6236 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | nama manufacturer ganda ditolak di kolom nama | Lulus | 1193 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC1: device function tanpa kategori ditolak; dengan kategori tersimpan | Lulus | 2583 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | nama device function ganda ditolak | Lulus | 1152 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC2: manufacturer yang masih dipakai model ditolak dengan jumlah model | Lulus | 1889 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC2: device function yang masih dipakai device ditolak dengan jumlah device | Lulus | 8974 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC3: nama device function yang diubah tampil di semua device-nya | Lulus | 8760 ms |
-| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | kategori device function yang dipakai device boleh diubah (keputusan PR 5) | Lulus | 8695 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC1, AC2: model tersimpan beserta port template sesuai urutan; audit mencatat port template | Lulus | 5612 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC1: model 0U disimpan bukan full-depth | Lulus | 4427 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | nama model unik per manufacturer; manufacturer lain boleh memakai nama yang sama | Lulus | 5859 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC3: nama port template ganda di model yang sama ditolak di barisnya | Lulus | 494 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC4: port template diubah → device yang sudah ada tidak berubah | Lulus | 12214 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC5: model yang masih dipakai device ditolak dengan jumlah device | Lulus | 10318 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC5: model tanpa device dihapus beserta port template-nya; audit menyimpan port template | Lulus | 7140 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC6: tinggi dan full-depth model yang dipakai device tidak dapat diubah | Lulus | 12152 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | AC6: nama, daya maksimum, dan manufacturer model yang dipakai tetap bisa diubah | Lulus | 12094 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | model tanpa device bebas diubah tinggi dan full-depth-nya | Lulus | 9010 ms |
-| PR 5 | server action katalog › US-CAT-02 model dan port template | nama model yang diubah langsung tampil di detail rack (nama model device) | Lulus | 10544 ms |
-| PR 5 | server action katalog › US-CAT-03 pola rentang lewat server action | AC1: port[1-48] tersimpan sebagai 48 port template port1 sampai port48 | Lulus | 4403 ms |
-| PR 5 | server action katalog › US-CAT-03 pola rentang lewat server action | AC1: pola tidak valid ditolak di barisnya tanpa menyimpan apa pun | Lulus | 2443 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | manufacturer: tambah, ubah, hapus; setiap perubahan satu baris audit (US-AUD-01 AC1) | Lulus | 6084 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | nama manufacturer ganda ditolak di kolom nama | Lulus | 1176 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC1: device function tanpa kategori ditolak; dengan kategori tersimpan | Lulus | 2637 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | nama device function ganda ditolak | Lulus | 1177 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC2: manufacturer yang masih dipakai model ditolak dengan jumlah model | Lulus | 1881 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC2: device function yang masih dipakai device ditolak dengan jumlah device | Lulus | 8949 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | AC3: nama device function yang diubah tampil di semua device-nya | Lulus | 8806 ms |
+| PR 5 | server action katalog › US-CAT-01 manufacturer dan device function | kategori device function yang dipakai device boleh diubah (keputusan PR 5) | Lulus | 8691 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC1, AC2: model tersimpan beserta port template sesuai urutan; audit mencatat port template | Lulus | 5430 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC1: model 0U disimpan bukan full-depth | Lulus | 4389 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | nama model unik per manufacturer; manufacturer lain boleh memakai nama yang sama | Lulus | 5805 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC3: nama port template ganda di model yang sama ditolak di barisnya | Lulus | 483 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC4: port template diubah → device yang sudah ada tidak berubah | Lulus | 11971 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC5: model yang masih dipakai device ditolak dengan jumlah device | Lulus | 9914 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC5: model tanpa device dihapus beserta port template-nya; audit menyimpan port template | Lulus | 6861 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC6: tinggi dan full-depth model yang dipakai device tidak dapat diubah | Lulus | 11768 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | AC6: nama, daya maksimum, dan manufacturer model yang dipakai tetap bisa diubah | Lulus | 11784 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | model tanpa device bebas diubah tinggi dan full-depth-nya | Lulus | 8900 ms |
+| PR 5 | server action katalog › US-CAT-02 model dan port template | nama model yang diubah langsung tampil di detail rack (nama model device) | Lulus | 10584 ms |
+| PR 5 | server action katalog › US-CAT-03 pola rentang lewat server action | AC1: port[1-48] tersimpan sebagai 48 port template port1 sampai port48 | Lulus | 4437 ms |
+| PR 5 | server action katalog › US-CAT-03 pola rentang lewat server action | AC1: pola tidak valid ditolak di barisnya tanpa menyimpan apa pun | Lulus | 2464 ms |
 
 ### `tests/integration/catalog-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 5 | query katalog | HAL-20: manufacturer urut nama dengan jumlah model | Lulus | 3156 ms |
-| PR 5 | query katalog | HAL-20: cari tidak peka huruf besar-kecil; % dan _ dibaca sebagai huruf biasa | Lulus | 3326 ms |
-| PR 5 | query katalog | HAL-21: device function dengan kategori dan jumlah device | Lulus | 2152 ms |
-| PR 5 | query katalog | HAL-22: model dengan manufacturer, jumlah port, dan jumlah device; filter manufacturer | Lulus | 2848 ms |
-| PR 5 | query katalog | HAL-22: cari pada nama model, manufacturer, atau gabungannya | Lulus | 3121 ms |
-| PR 5 | query katalog | design.md §6.1: 25 baris per halaman; halaman di luar jumlah → halaman terakhir | Lulus | 1896 ms |
-| PR 5 | query katalog | HAL-24: detail model berisi port template dan device yang memakainya | Lulus | 3542 ms |
+| PR 5 | query katalog | HAL-20: manufacturer urut nama dengan jumlah model | Lulus | 3308 ms |
+| PR 5 | query katalog | HAL-20: cari tidak peka huruf besar-kecil; % dan _ dibaca sebagai huruf biasa | Lulus | 3058 ms |
+| PR 5 | query katalog | HAL-21: device function dengan kategori dan jumlah device | Lulus | 2093 ms |
+| PR 5 | query katalog | HAL-22: model dengan manufacturer, jumlah port, dan jumlah device; filter manufacturer | Lulus | 2869 ms |
+| PR 5 | query katalog | HAL-22: cari pada nama model, manufacturer, atau gabungannya | Lulus | 3070 ms |
+| PR 5 | query katalog | design.md §6.1: 25 baris per halaman; halaman di luar jumlah → halaman terakhir | Lulus | 1865 ms |
+| PR 5 | query katalog | HAL-24: detail model berisi port template dan device yang memakainya | Lulus | 3473 ms |
 
 ### `tests/integration/counters.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07: asset tag berurutan mulai DCM-0001 | Lulus | 1404 ms |
-| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07: transaksi yang gagal tidak membuat nomor melompat | Lulus | 2326 ms |
-| PR 6 | counter nomor berurutan (BR-07, BR-15) | BR-07: beberapa asset tag sekaligus sama dengan berurutan satu per satu | Lulus | 1890 ms |
-| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-15: lima transaksi bersamaan mendapat nomor WO berbeda tanpa celah | Lulus | 2360 ms |
-| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07, BR-15: counter asset tag dan nomor WO tidak saling memengaruhi | Lulus | 1695 ms |
+| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07: asset tag berurutan mulai DCM-0001 | Lulus | 1459 ms |
+| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07: transaksi yang gagal tidak membuat nomor melompat | Lulus | 2406 ms |
+| PR 6 | counter nomor berurutan (BR-07, BR-15) | BR-07: beberapa asset tag sekaligus sama dengan berurutan satu per satu | Lulus | 1925 ms |
+| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-15: lima transaksi bersamaan mendapat nomor WO berbeda tanpa celah | Lulus | 2354 ms |
+| PR 3 | counter nomor berurutan (BR-07, BR-15) | BR-07, BR-15: counter asset tag dan nomor WO tidak saling memengaruhi | Lulus | 1722 ms |
 
 ### `tests/integration/db.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 1 | koneksi database | select 1 | Lulus | 974 ms |
-| PR 1 | koneksi database | transaksi interaktif tersedia | Lulus | 703 ms |
+| PR 1 | koneksi database | select 1 | Lulus | 995 ms |
+| PR 1 | koneksi database | transaksi interaktif tersedia | Lulus | 715 ms |
 
 ### `tests/integration/device-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 6 | server action device › US-AUTH-03 hak akses action device | AC1: semua action device ditolak untuk technician, walau dikirim langsung ke server | Lulus | 2464 ms |
-| PR 6 | server action device › US-AUTH-03 hak akses action device | AC1: semua action device ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 2453 ms |
+| PR 6 | server action device › US-AUTH-03 hak akses action device | AC1: semua action device ditolak untuk technician, walau dikirim langsung ke server | Lulus | 2442 ms |
+| PR 6 | server action device › US-AUTH-03 hak akses action device | AC1: semua action device ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 2430 ms |
 | PR 6 | server action device › US-AUTH-03 hak akses action device | AC1: tanpa sesi → ditolak (unauthenticated) | Lulus | 1 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC1: device tersimpan dan port terbentuk dari port template model (BR-20); satu baris audit | Lulus | 4427 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC2: asset tag berurutan (DCM-0001, DCM-0002, ...), tanpa lompatan saat gagal | Lulus | 8824 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC3: nama yang sudah dipakai ditolak di kolom nama | Lulus | 1961 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC3: serial yang sudah dipakai ditolak dengan nama pemiliknya; serial kosong boleh berulang | Lulus | 8831 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC4: asset tag tidak dapat diubah lewat ubah device | Lulus | 6377 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC5: data pembelian dan garansi boleh kosong; bila diisi tersimpan | Lulus | 7124 ms |
-| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | model tidak dapat diubah: ubah device tetap memakai model lama | Lulus | 6374 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC1, AC3: half-depth di U10 depan berhasil, lalu half-depth di U10 belakang juga berhasil | Lulus | 7353 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC2: full-depth di U10 → pemasangan di U10 sisi mana pun ditolak dengan nama device-nya | Lulus | 7582 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC4: half-depth di U10 belakang → full-depth di U10 ditolak | Lulus | 5624 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC5: rack 42U → device 2U di U42 ditolak karena melebihi tinggi rack | Lulus | 2213 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC6: model 0U di rack tersimpan tanpa sisi dan posisi U, dan tampil di daftar 0U | Lulus | 4197 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC7: device 2U di U5 menempati U5 dan U6 (posisi = U terbawah) | Lulus | 6349 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC8: device Aktif tanpa rack tersimpan sebagai device di lantai room | Lulus | 4649 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC9: pindah ke posisi yang beririsan dengan posisi lamanya sendiri berhasil; ke device lain ditolak | Lulus | 18621 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | pindah ke rack lain: rack baru diperiksa, posisi lama dikosongkan | Lulus | 8318 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | rack harus di room yang dipilih | Lulus | 1957 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | sisi dan posisi U wajib bila di rack dan model bukan 0U | Lulus | 1695 ms |
-| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | US-RAK-03 AC2: melebihi kapasitas daya rack hanya peringatan, penyimpanan tetap berhasil | Lulus | 6635 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC1, AC2: Stok tanpa penempatan tersimpan; Stok dengan penempatan ditolak | Lulus | 4173 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC4: Maintenance tidak dapat dipilih manual | Lulus | 493 ms |
-| PR 8 | server action device › US-DEV-03 status device (PRD §11 R3) | pindah ke stok: di audit log device tampil di atas cable yang dilepas (urutan tetap) | Lulus | 15249 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC3: Pensiunkan → penempatan dikosongkan, cable dilepas, plan nonaktif, WO Terjadwal dibatalkan; audit tiap perubahan | Lulus | 16254 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC3: pindah ke Stok lewat form ubah juga menjalankan dampak yang sama | Lulus | 12423 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC5: ada WO Dikerjakan → perubahan status ditolak dengan nomor WO-nya | Lulus | 6625 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | BR-11: device dengan WO Dikerjakan tampil Maintenance; penempatan tetap bisa diubah | Lulus | 11343 ms |
-| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | Pensiun → Aktif boleh (device dipasang ulang) | Lulus | 6154 ms |
-| PR 6 | server action device › US-DEV-05 hapus device (BR-14) | AC1: tanpa riwayat WO → device, port, cable, dan maintenance plan terhapus; audit per baris | Lulus | 13039 ms |
-| PR 9 | server action device › US-DEV-05 hapus device (BR-14) | menu baris HAL-08: data MOD-06 sama dengan header HAL-10 (port, cable, plan, WO) | Lulus | 10259 ms |
-| PR 6 | server action device › US-DEV-05 hapus device (BR-14) | AC2: punya riwayat WO (Selesai atau Dibatalkan) → ditolak dengan saran Pensiun | Lulus | 10249 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC1: device tersimpan dan port terbentuk dari port template model (BR-20); satu baris audit | Lulus | 4365 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC2: asset tag berurutan (DCM-0001, DCM-0002, ...), tanpa lompatan saat gagal | Lulus | 8737 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC3: nama yang sudah dipakai ditolak di kolom nama | Lulus | 1935 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC3: serial yang sudah dipakai ditolak dengan nama pemiliknya; serial kosong boleh berulang | Lulus | 8798 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC4: asset tag tidak dapat diubah lewat ubah device | Lulus | 6297 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | AC5: data pembelian dan garansi boleh kosong; bila diisi tersimpan | Lulus | 7737 ms |
+| PR 6 | server action device › US-DEV-01 mendaftarkan device dari model | model tidak dapat diubah: ubah device tetap memakai model lama | Lulus | 6314 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC1, AC3: half-depth di U10 depan berhasil, lalu half-depth di U10 belakang juga berhasil | Lulus | 7257 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC2: full-depth di U10 → pemasangan di U10 sisi mana pun ditolak dengan nama device-nya | Lulus | 7813 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC4: half-depth di U10 belakang → full-depth di U10 ditolak | Lulus | 5566 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC5: rack 42U → device 2U di U42 ditolak karena melebihi tinggi rack | Lulus | 2177 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC6: model 0U di rack tersimpan tanpa sisi dan posisi U, dan tampil di daftar 0U | Lulus | 4127 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC7: device 2U di U5 menempati U5 dan U6 (posisi = U terbawah) | Lulus | 6321 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC8: device Aktif tanpa rack tersimpan sebagai device di lantai room | Lulus | 4630 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | AC9: pindah ke posisi yang beririsan dengan posisi lamanya sendiri berhasil; ke device lain ditolak | Lulus | 18666 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | pindah ke rack lain: rack baru diperiksa, posisi lama dikosongkan | Lulus | 9050 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | rack harus di room yang dipilih | Lulus | 1952 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | sisi dan posisi U wajib bila di rack dan model bukan 0U | Lulus | 1717 ms |
+| PR 6 | server action device › US-DEV-02 validasi posisi di server (PRD §11 R1) | US-RAK-03 AC2: melebihi kapasitas daya rack hanya peringatan, penyimpanan tetap berhasil | Lulus | 6645 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC1, AC2: Stok tanpa penempatan tersimpan; Stok dengan penempatan ditolak | Lulus | 4208 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC4: Maintenance tidak dapat dipilih manual | Lulus | 490 ms |
+| PR 8 | server action device › US-DEV-03 status device (PRD §11 R3) | pindah ke stok: di audit log device tampil di atas cable yang dilepas (urutan tetap) | Lulus | 16522 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC3: Pensiunkan → penempatan dikosongkan, cable dilepas, plan nonaktif, WO Terjadwal dibatalkan; audit tiap perubahan | Lulus | 19390 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC3: pindah ke Stok lewat form ubah juga menjalankan dampak yang sama | Lulus | 17044 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | AC5: ada WO Dikerjakan → perubahan status ditolak dengan nomor WO-nya | Lulus | 8884 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | BR-11: device dengan WO Dikerjakan tampil Maintenance; penempatan tetap bisa diubah | Lulus | 11030 ms |
+| PR 6 | server action device › US-DEV-03 status device (PRD §11 R3) | Pensiun → Aktif boleh (device dipasang ulang) | Lulus | 6901 ms |
+| PR 6 | server action device › US-DEV-05 hapus device (BR-14) | AC1: tanpa riwayat WO → device, port, cable, dan maintenance plan terhapus; audit per baris | Lulus | 17184 ms |
+| PR 9 | server action device › US-DEV-05 hapus device (BR-14) | menu baris HAL-08: data MOD-06 sama dengan header HAL-10 (port, cable, plan, WO) | Lulus | 10297 ms |
+| PR 6 | server action device › US-DEV-05 hapus device (BR-14) | AC2: punya riwayat WO (Selesai atau Dibatalkan) → ditolak dengan saran Pensiun | Lulus | 10306 ms |
 
 ### `tests/integration/device-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 6 | query device › HAL-08 daftar device | 25 baris per halaman, urut nama; halaman 2 berisi sisanya | Lulus | 1436 ms |
-| PR 6 | query device › HAL-08 daftar device | baris berisi asset tag, function, model, lokasi singkat, status, dan garansi | Lulus | 2310 ms |
-| PR 6 | query device › HAL-08 daftar device | cari pada nama, asset tag, dan serial (tanpa beda huruf besar kecil) | Lulus | 2088 ms |
-| PR 6 | query device › HAL-08 daftar device | filter status Stok, Pensiun, dan Maintenance (dari WO Dikerjakan, T14) | Lulus | 4470 ms |
-| PR 6 | query device › HAL-08 daftar device | filter device function, room, rack, dan Tanpa rack | Lulus | 2554 ms |
-| PR 6 | query device › HAL-08 daftar device | filter garansi: habis dan segera habis (≤ 30 hari); batas hari ke-30 ikut | Lulus | 2342 ms |
-| PR 6 | query device › HAL-08 daftar device | pilihan filter: device function, room, dan rack berurutan nama | Lulus | 953 ms |
-| PR 6 | query device › HAL-09 pilihan form | model dengan tinggi, kedalaman, dan daya; rack dengan isinya untuk pratinjau | Lulus | 939 ms |
-| PR 6 | query device › HAL-10 detail device | identitas, lokasi lengkap, port dari model, dan isi rack untuk elevation mini | Lulus | 1417 ms |
-| PR 7 | query device › HAL-10 detail device | tab Port & cable: setiap port dengan device · port di ujung lain dan label cable (PR 7) | Lulus | 720 ms |
-| PR 6 | query device › HAL-10 detail device | device Stok tanpa penempatan: lokasi kosong, tanpa isi rack | Lulus | 728 ms |
-| PR 6 | query device › HAL-10 detail device | id yang tidak ada → null | Lulus | 248 ms |
+| PR 6 | query device › HAL-08 daftar device | 25 baris per halaman, urut nama; halaman 2 berisi sisanya | Lulus | 1470 ms |
+| PR 6 | query device › HAL-08 daftar device | baris berisi asset tag, function, model, lokasi singkat, status, dan garansi | Lulus | 2432 ms |
+| PR 6 | query device › HAL-08 daftar device | cari pada nama, asset tag, dan serial (tanpa beda huruf besar kecil) | Lulus | 2203 ms |
+| PR 6 | query device › HAL-08 daftar device | filter status Stok, Pensiun, dan Maintenance (dari WO Dikerjakan, T14) | Lulus | 3860 ms |
+| PR 6 | query device › HAL-08 daftar device | filter device function, room, rack, dan Tanpa rack | Lulus | 2689 ms |
+| PR 6 | query device › HAL-08 daftar device | filter garansi: habis dan segera habis (≤ 30 hari); batas hari ke-30 ikut | Lulus | 2424 ms |
+| PR 6 | query device › HAL-08 daftar device | pilihan filter: device function, room, dan rack berurutan nama | Lulus | 969 ms |
+| PR 6 | query device › HAL-09 pilihan form | model dengan tinggi, kedalaman, dan daya; rack dengan isinya untuk pratinjau | Lulus | 955 ms |
+| PR 6 | query device › HAL-10 detail device | identitas, lokasi lengkap, port dari model, dan isi rack untuk elevation mini | Lulus | 1433 ms |
+| PR 7 | query device › HAL-10 detail device | tab Port & cable: setiap port dengan device · port di ujung lain dan label cable (PR 7) | Lulus | 735 ms |
+| PR 6 | query device › HAL-10 detail device | device Stok tanpa penempatan: lokasi kosong, tanpa isi rack | Lulus | 731 ms |
+| PR 6 | query device › HAL-10 detail device | id yang tidak ada → null | Lulus | 240 ms |
 
 ### `tests/integration/location-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 6 | server action lokasi › US-RAK-02 data demo lokasi | AC1: Gedung A berisi RK-A01 s.d. RK-A04 (42U), Gedung B kosong; RK-A01 4.300 / 5.000 W (device seed PR 6) | Lulus | 1186 ms |
-| PR 4 | server action lokasi › US-AUTH-03 hak akses action lokasi | AC1: semua action lokasi ditolak untuk technician, walau dikirim langsung ke server | Lulus | 4420 ms |
-| PR 4 | server action lokasi › US-AUTH-03 hak akses action lokasi | AC1: semua action lokasi ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 4442 ms |
+| PR 6 | server action lokasi › US-RAK-02 data demo lokasi | AC1: Gedung A berisi RK-A01 s.d. RK-A04 (42U), Gedung B kosong; RK-A01 4.300 / 5.000 W (device seed PR 6) | Lulus | 1190 ms |
+| PR 4 | server action lokasi › US-AUTH-03 hak akses action lokasi | AC1: semua action lokasi ditolak untuk technician, walau dikirim langsung ke server | Lulus | 4412 ms |
+| PR 4 | server action lokasi › US-AUTH-03 hak akses action lokasi | AC1: semua action lokasi ditolak untuk viewer, walau dikirim langsung ke server | Lulus | 4399 ms |
 | PR 4 | server action lokasi › US-AUTH-03 hak akses action lokasi | AC1: tanpa sesi → ditolak (unauthenticated) | Lulus | 1 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC1: Admin membuat site lalu room di dalamnya; relasi benar dan audit tercatat | Lulus | 4624 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC1: nama kosong ditolak dengan pesan di kolomnya | Lulus | 492 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: nama site yang sudah dipakai ditolak | Lulus | 2925 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: nama room ganda di site yang sama ditolak; di site lain boleh | Lulus | 8765 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: mengganti nama site menjadi nama site lain ditolak | Lulus | 4884 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC5: nama site dan room yang diubah tampil di pohon lokasi dan detail rack | Lulus | 11446 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC6: room dipindah ke site lain, rack dan device ikut tanpa perubahan posisi | Lulus | 12693 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC6: nama room harus unik di site tujuan | Lulus | 8616 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: hapus room berisi rack dan device ditolak dengan jumlah keduanya | Lulus | 9079 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: hapus room yang hanya berisi device tanpa rack juga ditolak | Lulus | 6050 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: room kosong terhapus dan penghapusannya tercatat di audit | Lulus | 6042 ms |
-| PR 4 | server action lokasi › US-LOC-01 site dan room | AC3: hapus site berisi room ditolak dengan jumlah room; site kosong terhapus | Lulus | 10590 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC1: rack tersimpan dengan nama, room, dan tinggi 42U; audit tercatat | Lulus | 5834 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC1: tinggi di luar 1-60U ditolak | Lulus | 3952 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC2: nama rack ganda di room yang sama ditolak; di room lain boleh | Lulus | 10843 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC3: hapus rack berisi device ditolak; rack kosong terhapus | Lulus | 11621 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC4: tinggi kurang dari U tertinggi terpakai ditolak; tepat sama diterima | Lulus | 10470 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC5: rack dipindah ke room lain, device ikut dengan U dan sisi yang sama, audit per device | Lulus | 13044 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC5: nama rack harus unik di room tujuan | Lulus | 11023 ms |
-| PR 4 | server action lokasi › US-RAK-01 rack | AC1: rack yang sudah dihapus → tidak ditemukan | Lulus | 8348 ms |
-| PR 4 | server action lokasi › US-RAK-03 kapasitas daya rack | AC1: kapasitas daya tersimpan dan tampil sebagai persentase; AC3: dapat dikosongkan | Lulus | 9510 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC1: Admin membuat site lalu room di dalamnya; relasi benar dan audit tercatat | Lulus | 4629 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC1: nama kosong ditolak dengan pesan di kolomnya | Lulus | 487 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: nama site yang sudah dipakai ditolak | Lulus | 2929 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: nama room ganda di site yang sama ditolak; di site lain boleh | Lulus | 8828 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC4: mengganti nama site menjadi nama site lain ditolak | Lulus | 4914 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC5: nama site dan room yang diubah tampil di pohon lokasi dan detail rack | Lulus | 11669 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC6: room dipindah ke site lain, rack dan device ikut tanpa perubahan posisi | Lulus | 12943 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC6: nama room harus unik di site tujuan | Lulus | 9077 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: hapus room berisi rack dan device ditolak dengan jumlah keduanya | Lulus | 9565 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: hapus room yang hanya berisi device tanpa rack juga ditolak | Lulus | 6379 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC2: room kosong terhapus dan penghapusannya tercatat di audit | Lulus | 6411 ms |
+| PR 4 | server action lokasi › US-LOC-01 site dan room | AC3: hapus site berisi room ditolak dengan jumlah room; site kosong terhapus | Lulus | 11012 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC1: rack tersimpan dengan nama, room, dan tinggi 42U; audit tercatat | Lulus | 6217 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC1: tinggi di luar 1-60U ditolak | Lulus | 4128 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC2: nama rack ganda di room yang sama ditolak; di room lain boleh | Lulus | 11001 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC3: hapus rack berisi device ditolak; rack kosong terhapus | Lulus | 12276 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC4: tinggi kurang dari U tertinggi terpakai ditolak; tepat sama diterima | Lulus | 11073 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC5: rack dipindah ke room lain, device ikut dengan U dan sisi yang sama, audit per device | Lulus | 13723 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC5: nama rack harus unik di room tujuan | Lulus | 11423 ms |
+| PR 4 | server action lokasi › US-RAK-01 rack | AC1: rack yang sudah dihapus → tidak ditemukan | Lulus | 8858 ms |
+| PR 4 | server action lokasi › US-RAK-03 kapasitas daya rack | AC1: kapasitas daya tersimpan dan tampil sebagai persentase; AC3: dapat dikosongkan | Lulus | 10069 ms |
 
 ### `tests/integration/location-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC3: U terpakai per sisi dan AC6: estimasi daya dihitung dari device di rack | Lulus | 5960 ms |
-| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC2: device membawa model, full-depth, sisi, dan posisi untuk elevation | Lulus | 3047 ms |
-| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC1: device Aktif dengan WO Dikerjakan tampil berstatus Maintenance (BR-11) | Lulus | 3314 ms |
-| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC1: rack yang tidak ada → null (HAL-30) | Lulus | 704 ms |
-| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC3: pohon lokasi berisi ringkasan rack, device tanpa rack, dan jumlah device room | Lulus | 3976 ms |
+| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC3: U terpakai per sisi dan AC6: estimasi daya dihitung dari device di rack | Lulus | 6138 ms |
+| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC2: device membawa model, full-depth, sisi, dan posisi untuk elevation | Lulus | 3182 ms |
+| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC1: device Aktif dengan WO Dikerjakan tampil berstatus Maintenance (BR-11) | Lulus | 3439 ms |
+| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC1: rack yang tidak ada → null (HAL-30) | Lulus | 742 ms |
+| PR 4 | US-RAK-02 query elevation dan pohon lokasi | AC3: pohon lokasi berisi ringkasan rack, device tanpa rack, dan jumlah device room | Lulus | 4186 ms |
 
 ### `tests/integration/plan-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC1: plan tersimpan aktif dengan checklist berurutan dan satu audit beserta checklist | Lulus | 3189 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC2, BR-16: device srv-app-03 (Stok/Pensiun) ditolak | Lulus | 1468 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC2, BR-16: device srv-old-01 (Stok/Pensiun) ditolak | Lulus | 1474 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-16: device berstatus Maintenance (ada WO Dikerjakan) boleh diberi plan | Lulus | 2439 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC5, BR-12: teknisi dengan keahlian tidak cocok ditolak di kolom teknisi | Lulus | 1722 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-12: teknisi nonaktif dan user bukan Teknisi ditolak | Lulus | 3421 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-12: teknisi Keduanya diterima untuk device IT maupun Fasilitas | Lulus | 5164 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | P3: tenggat sebelum hari ini WIB ditolak; tepat hari ini diterima | Lulus | 3441 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | checklist kosong ditolak skema yang sama dengan form (PRD Lampiran C) | Lulus | 743 ms |
-| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | device yang tidak ada ditolak sebagai tidak ditemukan | Lulus | 1228 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | judul, interval, teknisi, dan checklist berubah; item diganti dan audit mencatat sebelum-sesudah | Lulus | 6876 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | Simpan tanpa perubahan tidak menulis audit | Lulus | 5403 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P2: device tidak berubah walau device lain ikut dikirim | Lulus | 5867 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P2: selama ada WO terbuka tenggat tidak dapat diubah, tetapi kolom lain tetap bisa | Lulus | 8296 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P3: plan yang tenggatnya sudah lewat tetap bisa disimpan bila tenggat tidak diubah | Lulus | 8099 ms |
-| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | BR-12: teknisi bawaan yang diganti ke teknisi tidak cocok ditolak saat ubah | Lulus | 4900 ms |
-| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | US-MP-01 AC3: nonaktifkan; WO terbuka tetap ada dan perubahan tercatat | Lulus | 5349 ms |
-| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | nonaktifkan plan yang sudah nonaktif tidak menulis audit lagi | Lulus | 5859 ms |
-| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | US-MP-01 AC3: aktifkan kembali; tenggat yang belum lewat tetap | Lulus | 6859 ms |
-| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | P4: aktifkan plan yang tenggatnya sudah lewat → dimajukan per interval, tidak sebelum hari ini | Lulus | 4905 ms |
-| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | BR-16: plan device Pensiun tidak dapat diaktifkan (srv-old-01 di data demo) | Lulus | 2450 ms |
-| PR 9 | server action maintenance plan › hapus (US-MP-01 AC4, BR-14) | US-MP-01 AC4: plan tanpa WO dihapus permanen beserta checklist; audit menyimpan isinya | Lulus | 5150 ms |
-| PR 9 | server action maintenance plan › hapus (US-MP-01 AC4, BR-14) | US-MP-01 AC4, BR-14: plan dengan riwayat WO ditolak dengan saran menonaktifkan | Lulus | 4406 ms |
-| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | semua action plan ditolak untuk technician | Lulus | 4424 ms |
-| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | semua action plan ditolak untuk viewer | Lulus | 4413 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC1: plan tersimpan aktif dengan checklist berurutan dan satu audit beserta checklist | Lulus | 3205 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC2, BR-16: device srv-app-03 (Stok/Pensiun) ditolak | Lulus | 1479 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC2, BR-16: device srv-old-01 (Stok/Pensiun) ditolak | Lulus | 1485 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-16: device berstatus Maintenance (ada WO Dikerjakan) boleh diberi plan | Lulus | 2464 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | US-MP-01 AC5, BR-12: teknisi dengan keahlian tidak cocok ditolak di kolom teknisi | Lulus | 1718 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-12: teknisi nonaktif dan user bukan Teknisi ditolak | Lulus | 3465 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | BR-12: teknisi Keduanya diterima untuk device IT maupun Fasilitas | Lulus | 5166 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | P3: tenggat sebelum hari ini WIB ditolak; tepat hari ini diterima | Lulus | 3458 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | checklist kosong ditolak skema yang sama dengan form (PRD Lampiran C) | Lulus | 726 ms |
+| PR 9 | server action maintenance plan › buat (US-MP-01 AC1, AC2, AC5) | device yang tidak ada ditolak sebagai tidak ditemukan | Lulus | 1236 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | judul, interval, teknisi, dan checklist berubah; item diganti dan audit mencatat sebelum-sesudah | Lulus | 6877 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | Simpan tanpa perubahan tidak menulis audit | Lulus | 5409 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P2: device tidak berubah walau device lain ikut dikirim | Lulus | 5873 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P2: selama ada WO terbuka tenggat tidak dapat diubah, tetapi kolom lain tetap bisa | Lulus | 8338 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | P3: plan yang tenggatnya sudah lewat tetap bisa disimpan bila tenggat tidak diubah | Lulus | 8068 ms |
+| PR 9 | server action maintenance plan › ubah (keputusan PR 9, P2 dan P3) | BR-12: teknisi bawaan yang diganti ke teknisi tidak cocok ditolak saat ubah | Lulus | 4897 ms |
+| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | US-MP-01 AC3: nonaktifkan; WO terbuka tetap ada dan perubahan tercatat | Lulus | 5402 ms |
+| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | nonaktifkan plan yang sudah nonaktif tidak menulis audit lagi | Lulus | 5976 ms |
+| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | US-MP-01 AC3: aktifkan kembali; tenggat yang belum lewat tetap | Lulus | 6883 ms |
+| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | P4: aktifkan plan yang tenggatnya sudah lewat → dimajukan per interval, tidak sebelum hari ini | Lulus | 4926 ms |
+| PR 9 | server action maintenance plan › nonaktifkan dan aktifkan (US-MP-01 AC3) | BR-16: plan device Pensiun tidak dapat diaktifkan (srv-old-01 di data demo) | Lulus | 2452 ms |
+| PR 9 | server action maintenance plan › hapus (US-MP-01 AC4, BR-14) | US-MP-01 AC4: plan tanpa WO dihapus permanen beserta checklist; audit menyimpan isinya | Lulus | 5157 ms |
+| PR 9 | server action maintenance plan › hapus (US-MP-01 AC4, BR-14) | US-MP-01 AC4, BR-14: plan dengan riwayat WO ditolak dengan saran menonaktifkan | Lulus | 4371 ms |
+| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | semua action plan ditolak untuk technician | Lulus | 4422 ms |
+| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | semua action plan ditolak untuk viewer | Lulus | 4411 ms |
 | PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | tanpa login ditolak | Lulus | 0 ms |
-| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | plan yang tidak ada: ubah, nonaktifkan, aktifkan, dan hapus menjawab tidak ditemukan | Lulus | 5623 ms |
-| PR 9 | server action maintenance plan | menu baris HAL-16: data MOD-06 sama dengan header HAL-18 (jumlah item, riwayat WO, WO terbuka, hari ini WIB) | Lulus | 5133 ms |
-| PR 9 | server action maintenance plan | US-IMP-02 AC3: panel dampak HAL-17 untuk device terpilih (ups-01 menyuplai 4 PDU-A) | Lulus | 1219 ms |
+| PR 9 | server action maintenance plan › hak akses (US-AUTH-03 AC1, PRD §5) | plan yang tidak ada: ubah, nonaktifkan, aktifkan, dan hapus menjawab tidak ditemukan | Lulus | 5652 ms |
+| PR 9 | server action maintenance plan | menu baris HAL-16: data MOD-06 sama dengan header HAL-18 (jumlah item, riwayat WO, WO terbuka, hari ini WIB) | Lulus | 5104 ms |
+| PR 9 | server action maintenance plan | US-IMP-02 AC3: panel dampak HAL-17 untuk device terpilih (ups-01 menyuplai 4 PDU-A) | Lulus | 1193 ms |
 
 ### `tests/integration/plan-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 9 | query maintenance plan › HAL-16 daftar | aktif dulu, lalu tenggat terdekat; plan nonaktif di akhir | Lulus | 477 ms |
-| PR 9 | query maintenance plan › HAL-16 daftar | cari judul atau nama device, beberapa kata sekaligus | Lulus | 1935 ms |
-| PR 9 | query maintenance plan › HAL-16 daftar | filter status dan device | Lulus | 1721 ms |
-| PR 9 | query maintenance plan › HAL-16 daftar | pilihan filter device: hanya device yang punya plan (srv-lms-02 tidak) | Lulus | 248 ms |
-| PR 9 | query maintenance plan › HAL-18 detail | checklist berurutan, teknisi bawaan, kategori device; belum ada WO | Lulus | 1413 ms |
-| PR 9 | query maintenance plan › HAL-18 detail | tabel WO terbaru dulu; WO terbuka dikenali (BR-08) | Lulus | 1873 ms |
-| PR 9 | query maintenance plan › HAL-18 detail | plan yang tidak ada → null | Lulus | 230 ms |
-| PR 9 | query maintenance plan › HAL-17 pilihan form | BR-16: hanya device Aktif/Maintenance; 3 device Stok/Pensiun disembunyikan | Lulus | 947 ms |
-| PR 9 | query maintenance plan › HAL-17 pilihan form | mode ubah: device plan tetap dimuat walau Pensiun | Lulus | 490 ms |
-| PR 9 | query maintenance plan › HAL-17 pilihan form | BR-12: semua Teknisi beserta keahlian dan statusnya (Admin dan Viewer tidak) | Lulus | 244 ms |
-| PR 9 | query maintenance plan | tab Maintenance HAL-10: plan aktif device saja, tenggat terdekat dulu | Lulus | 1463 ms |
+| PR 9 | query maintenance plan › HAL-16 daftar | aktif dulu, lalu tenggat terdekat; plan nonaktif di akhir | Lulus | 478 ms |
+| PR 9 | query maintenance plan › HAL-16 daftar | cari judul atau nama device, beberapa kata sekaligus | Lulus | 2459 ms |
+| PR 9 | query maintenance plan › HAL-16 daftar | filter status dan device | Lulus | 1717 ms |
+| PR 9 | query maintenance plan › HAL-16 daftar | pilihan filter device: hanya device yang punya plan (srv-lms-02 tidak) | Lulus | 253 ms |
+| PR 9 | query maintenance plan › HAL-18 detail | checklist berurutan, teknisi bawaan, kategori device; belum ada WO | Lulus | 1437 ms |
+| PR 9 | query maintenance plan › HAL-18 detail | tabel WO terbaru dulu; WO terbuka dikenali (BR-08) | Lulus | 1935 ms |
+| PR 9 | query maintenance plan › HAL-18 detail | plan yang tidak ada → null | Lulus | 247 ms |
+| PR 9 | query maintenance plan › HAL-17 pilihan form | BR-16: hanya device Aktif/Maintenance; 3 device Stok/Pensiun disembunyikan | Lulus | 946 ms |
+| PR 9 | query maintenance plan › HAL-17 pilihan form | mode ubah: device plan tetap dimuat walau Pensiun | Lulus | 475 ms |
+| PR 9 | query maintenance plan › HAL-17 pilihan form | BR-12: semua Teknisi beserta keahlian dan statusnya (Admin dan Viewer tidak) | Lulus | 247 ms |
+| PR 9 | query maintenance plan | tab Maintenance HAL-10: plan aktif device saja, tenggat terdekat dulu | Lulus | 1458 ms |
 
 ### `tests/integration/schema.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 3 | skema database: constraint › lokasi | US-LOC-01 AC4: nama site unik | Lulus | 2194 ms |
-| PR 3 | skema database: constraint › lokasi | US-LOC-01 AC4: nama room unik di site yang sama, boleh sama di site lain | Lulus | 4430 ms |
-| PR 3 | skema database: constraint › lokasi | US-RAK-01 AC1: tinggi rack bawaan 42U dan harus 1-60 | Lulus | 4286 ms |
-| PR 3 | skema database: constraint › lokasi | US-RAK-01 AC2: nama rack unik di room yang sama | Lulus | 3391 ms |
-| PR 3 | skema database: constraint › lokasi | kapasitas daya rack, bila diisi, harus lebih dari 0 | Lulus | 3359 ms |
-| PR 3 | skema database: constraint › lokasi | BR-14: room yang masih berisi rack tidak bisa dihapus (RESTRICT) | Lulus | 3385 ms |
-| PR 3 | skema database: constraint › katalog | tinggi model 0-60 (0 = device 0U) dan daya maksimum tidak negatif | Lulus | 4789 ms |
-| PR 3 | skema database: constraint › katalog | BR-22: uplink hanya untuk port template jenis data | Lulus | 3385 ms |
-| PR 3 | skema database: constraint › katalog | hapus model ikut menghapus port template-nya | Lulus | 3627 ms |
-| PR 3 | skema database: constraint › device (BR-05) | BR-05: device Stok atau Pensiun tidak boleh punya penempatan | Lulus | 5030 ms |
-| PR 3 | skema database: constraint › device (BR-05) | BR-05: device Aktif wajib punya room; tanpa rack boleh (berdiri di lantai room) | Lulus | 4355 ms |
-| PR 3 | skema database: constraint › device (BR-05) | sisi dan posisi U berpasangan, hanya di dalam rack, dan posisi minimal U1 | Lulus | 5772 ms |
-| PR 3 | skema database: constraint › device (BR-05) | asset tag dan nama unik; serial unik bila diisi, boleh kosong di banyak device | Lulus | 6250 ms |
-| PR 3 | skema database: constraint › device (BR-05) | BR-14: hapus device ikut menghapus port-nya; rack berisi device tidak bisa dihapus | Lulus | 3855 ms |
-| PR 3 | skema database: constraint › port dan cable | BR-22: uplink hanya untuk port jenis data; nama port unik per device | Lulus | 4069 ms |
-| PR 3 | skema database: constraint › port dan cable | BR-06: satu port hanya satu cable (di kolom A maupun B) dan ujungnya harus berbeda | Lulus | 6037 ms |
-| PR 3 | skema database: constraint › port dan cable | label cable unik dan panjang, bila diisi, lebih dari 0 | Lulus | 5010 ms |
-| PR 3 | skema database: constraint › port dan cable | port yang masih tersambung cable tidak bisa dihapus (RESTRICT) | Lulus | 4114 ms |
-| PR 3 | skema database: constraint › maintenance | interval maintenance plan harus lebih dari 0 | Lulus | 3305 ms |
-| PR 3 | skema database: constraint › maintenance | BR-17: WO preventif wajib punya maintenance plan asal, WO korektif tidak boleh | Lulus | 5002 ms |
-| PR 3 | skema database: constraint › maintenance | BR-08: satu maintenance plan hanya boleh punya satu WO terbuka | Lulus | 5699 ms |
-| PR 3 | skema database: constraint › maintenance | BR-15: nomor WO unik | Lulus | 4046 ms |
-| PR 3 | skema database: constraint › maintenance | NFR-06: notifikasi pengingat tidak bisa ganda; penugasan boleh berulang | Lulus | 5026 ms |
+| PR 3 | skema database: constraint › lokasi | US-LOC-01 AC4: nama site unik | Lulus | 2231 ms |
+| PR 3 | skema database: constraint › lokasi | US-LOC-01 AC4: nama room unik di site yang sama, boleh sama di site lain | Lulus | 4385 ms |
+| PR 3 | skema database: constraint › lokasi | US-RAK-01 AC1: tinggi rack bawaan 42U dan harus 1-60 | Lulus | 4453 ms |
+| PR 3 | skema database: constraint › lokasi | US-RAK-01 AC2: nama rack unik di room yang sama | Lulus | 3438 ms |
+| PR 3 | skema database: constraint › lokasi | kapasitas daya rack, bila diisi, harus lebih dari 0 | Lulus | 3433 ms |
+| PR 3 | skema database: constraint › lokasi | BR-14: room yang masih berisi rack tidak bisa dihapus (RESTRICT) | Lulus | 3418 ms |
+| PR 3 | skema database: constraint › katalog | tinggi model 0-60 (0 = device 0U) dan daya maksimum tidak negatif | Lulus | 4903 ms |
+| PR 3 | skema database: constraint › katalog | BR-22: uplink hanya untuk port template jenis data | Lulus | 3438 ms |
+| PR 3 | skema database: constraint › katalog | hapus model ikut menghapus port template-nya | Lulus | 3694 ms |
+| PR 3 | skema database: constraint › device (BR-05) | BR-05: device Stok atau Pensiun tidak boleh punya penempatan | Lulus | 5160 ms |
+| PR 3 | skema database: constraint › device (BR-05) | BR-05: device Aktif wajib punya room; tanpa rack boleh (berdiri di lantai room) | Lulus | 4425 ms |
+| PR 3 | skema database: constraint › device (BR-05) | sisi dan posisi U berpasangan, hanya di dalam rack, dan posisi minimal U1 | Lulus | 5879 ms |
+| PR 3 | skema database: constraint › device (BR-05) | asset tag dan nama unik; serial unik bila diisi, boleh kosong di banyak device | Lulus | 6342 ms |
+| PR 3 | skema database: constraint › device (BR-05) | BR-14: hapus device ikut menghapus port-nya; rack berisi device tidak bisa dihapus | Lulus | 3924 ms |
+| PR 3 | skema database: constraint › port dan cable | BR-22: uplink hanya untuk port jenis data; nama port unik per device | Lulus | 4190 ms |
+| PR 3 | skema database: constraint › port dan cable | BR-06: satu port hanya satu cable (di kolom A maupun B) dan ujungnya harus berbeda | Lulus | 6142 ms |
+| PR 3 | skema database: constraint › port dan cable | label cable unik dan panjang, bila diisi, lebih dari 0 | Lulus | 5134 ms |
+| PR 3 | skema database: constraint › port dan cable | port yang masih tersambung cable tidak bisa dihapus (RESTRICT) | Lulus | 4185 ms |
+| PR 3 | skema database: constraint › maintenance | interval maintenance plan harus lebih dari 0 | Lulus | 3461 ms |
+| PR 3 | skema database: constraint › maintenance | BR-17: WO preventif wajib punya maintenance plan asal, WO korektif tidak boleh | Lulus | 5155 ms |
+| PR 3 | skema database: constraint › maintenance | BR-08: satu maintenance plan hanya boleh punya satu WO terbuka | Lulus | 5894 ms |
+| PR 3 | skema database: constraint › maintenance | BR-15: nomor WO unik | Lulus | 4156 ms |
+| PR 3 | skema database: constraint › maintenance | NFR-06: notifikasi pengingat tidak bisa ganda; penugasan boleh berulang | Lulus | 5141 ms |
 
 ### `tests/integration/search-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian nama, tidak peka huruf besar, beserta lokasinya | Lulus | 477 ms |
-| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian asset tag | Lulus | 691 ms |
-| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian serial number | Lulus | 692 ms |
-| PR 8 | pencarian device | beberapa kata: setiap kata harus cocok, urutan kata bebas | Lulus | 692 ms |
-| PR 8 | pencarian device | device tanpa penempatan (Stok/Pensiun) tetap ditemukan dengan lokasi — | Lulus | 685 ms |
-| PR 8 | pencarian device | status Maintenance diturunkan dari WO Dikerjakan (T14) | Lulus | 1388 ms |
-| PR 8 | pencarian device | yang diawali kata kunci tampil lebih dulu, lalu nama A-Z | Lulus | 461 ms |
-| PR 8 | pencarian device | batas hasil memotong daftar, total tetap jumlah semua yang cocok | Lulus | 460 ms |
-| PR 8 | pencarian device | kata kunci kosong atau spasi saja → tanpa hasil; % dan _ dibaca huruf biasa | Lulus | 460 ms |
-| PR 8 | pencarian device | action KOM-31: semua peran boleh mencari, tanpa login ditolak | Lulus | 2000 ms |
+| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian nama, tidak peka huruf besar, beserta lokasinya | Lulus | 481 ms |
+| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian asset tag | Lulus | 721 ms |
+| PR 8 | pencarian device | US-SRCH-01 AC1: sebagian serial number | Lulus | 710 ms |
+| PR 8 | pencarian device | beberapa kata: setiap kata harus cocok, urutan kata bebas | Lulus | 721 ms |
+| PR 8 | pencarian device | device tanpa penempatan (Stok/Pensiun) tetap ditemukan dengan lokasi — | Lulus | 737 ms |
+| PR 8 | pencarian device | status Maintenance diturunkan dari WO Dikerjakan (T14) | Lulus | 1404 ms |
+| PR 8 | pencarian device | yang diawali kata kunci tampil lebih dulu, lalu nama A-Z | Lulus | 466 ms |
+| PR 8 | pencarian device | batas hasil memotong daftar, total tetap jumlah semua yang cocok | Lulus | 477 ms |
+| PR 8 | pencarian device | kata kunci kosong atau spasi saja → tanpa hasil; % dan _ dibaca huruf biasa | Lulus | 474 ms |
+| PR 8 | pencarian device | action KOM-31: semua peran boleh mencari, tanpa login ditolak | Lulus | 2051 ms |
 
 ### `tests/integration/seed.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
 | PR 3 | seed data demo (NFR-08) | NFR-08: mengosongkan semua tabel aplikasi, termasuk tabel PR 3 | Lulus | 2 ms |
-| PR 3 | seed data demo (NFR-08) | NFR-08: berisi 4 akun demo, 1 site, 2 room, dan 4 rack | Lulus | 10412 ms |
-| PR 3 | seed data demo (NFR-08) | NFR-08: lokasi sesuai PRD Lampiran A (Gedung A berisi RK-A01 s.d. RK-A04, Gedung B kosong) | Lulus | 8226 ms |
-| PR 6 | seed data demo (NFR-08) | NFR-08: dijalankan dua kali hasilnya sama, dan counter lanjut dari device seed terakhir | Lulus | 16026 ms |
-| PR 9 | seed data demo (NFR-08) | NFR-08: 35 device demo (PRD Lampiran A): 28 di rack, 4 tanpa rack, 2 Stok, 1 Pensiun; asset tag DCM-0001 s.d. DCM-0035 | Lulus | 7582 ms |
-| PR 6 | seed data demo (NFR-08) | NFR-08: RK-A01 = 5,5U terpakai (13%), 4.300 / 5.000 W (86%), 2 PDU 0U tanpa data daya (wireframe 02) | Lulus | 7829 ms |
-| PR 6 | seed data demo (NFR-08) | NFR-08: garansi demo relatif terhadap hari ini: srv-db-01 habis, 3 device segera habis (30 hari) | Lulus | 7061 ms |
-| PR 3 | seed data demo (NFR-08) | NFR-08: tetap berhasil walau audit log mereferensikan akun demo | Lulus | 14811 ms |
-| PR 5 | seed data demo (NFR-08) | NFR-08: katalog sesuai PRD Lampiran A (6 manufacturer, 8 device function, 11 model) | Lulus | 8079 ms |
-| PR 9 | seed data demo (NFR-08) | PR 9: 61 cable demo (Lampiran A, keputusan 46 dan 50); jalur daya A dari ups-01, jalur B dari ups-02; cable daya selalu outlet di port A (T8) | Lulus | 7098 ms |
-| PR 9 | seed data demo (NFR-08) | PR 9: 19 maintenance plan demo (Lampiran A, keputusan P1): 18 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12 | Lulus | 7820 ms |
+| PR 3 | seed data demo (NFR-08) | NFR-08: berisi 4 akun demo, 1 site, 2 room, dan 4 rack | Lulus | 10389 ms |
+| PR 3 | seed data demo (NFR-08) | NFR-08: lokasi sesuai PRD Lampiran A (Gedung A berisi RK-A01 s.d. RK-A04, Gedung B kosong) | Lulus | 9006 ms |
+| PR 6 | seed data demo (NFR-08) | NFR-08: dijalankan dua kali hasilnya sama, dan counter lanjut dari device seed terakhir | Lulus | 17871 ms |
+| PR 9 | seed data demo (NFR-08) | NFR-08: 35 device demo (PRD Lampiran A): 28 di rack, 4 tanpa rack, 2 Stok, 1 Pensiun; asset tag DCM-0001 s.d. DCM-0035 | Lulus | 8490 ms |
+| PR 6 | seed data demo (NFR-08) | NFR-08: RK-A01 = 5,5U terpakai (13%), 4.300 / 5.000 W (86%), 2 PDU 0U tanpa data daya (wireframe 02) | Lulus | 8977 ms |
+| PR 6 | seed data demo (NFR-08) | NFR-08: garansi demo relatif terhadap hari ini: srv-db-01 habis, 3 device segera habis (30 hari) | Lulus | 8476 ms |
+| PR 3 | seed data demo (NFR-08) | NFR-08: tetap berhasil walau audit log mereferensikan akun demo | Lulus | 17230 ms |
+| PR 5 | seed data demo (NFR-08) | NFR-08: katalog sesuai PRD Lampiran A (6 manufacturer, 8 device function, 11 model) | Lulus | 9253 ms |
+| PR 9 | seed data demo (NFR-08) | PR 9: 61 cable demo (Lampiran A, keputusan 46 dan 50); jalur daya A dari ups-01, jalur B dari ups-02; cable daya selalu outlet di port A (T8) | Lulus | 8933 ms |
+| PR 10 | seed data demo (NFR-08) | PR 9, PR 10: 20 maintenance plan demo (Lampiran A, keputusan P1 PR 9 dan P2 PR 10): 19 aktif, 1 nonaktif, tenggat relatif hari ini, teknisi lolos BR-12 | Lulus | 13364 ms |
+| PR 10 | seed data demo (NFR-08) | PR 10: 16 work order demo (Lampiran A, keputusan P2): 7 terbuka, 1 Dikerjakan dan terlambat, 1 tanpa teknisi, nomor menurut waktu dibuat | Lulus | 10738 ms |
+| PR 10 | seed data demo (NFR-08) | PR 10: riwayat setiap maintenance plan memenuhi BR-08, BR-09, dan BR-18 | Lulus | 9063 ms |
 | PR 3 | seed data demo (NFR-08) | seed menolak password pendek | Lulus | 1 ms |
 
 ### `tests/integration/user-actions.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 8 | server action user | US-AUTH-02 AC1: user baru tersimpan dan bisa langsung login sesuai perannya | Lulus | 3352 ms |
-| PR 8 | server action user | US-AUD-01 AC1: buat user tercatat satu kali tanpa password atau hash | Lulus | 2284 ms |
-| PR 8 | server action user | US-AUTH-02 AC2: email yang sudah terdaftar ditolak, termasuk beda huruf besar | Lulus | 1235 ms |
-| PR 8 | server action user | US-AUTH-02 AC2: mengganti email ke email user lain ditolak | Lulus | 3747 ms |
-| PR 8 | server action user | Teknisi wajib punya keahlian: tanpa keahlian ditolak di kolom keahlian | Lulus | 494 ms |
-| PR 8 | server action user | ubah user: peran dari Teknisi ke Viewer mengosongkan keahlian dan tercatat di audit | Lulus | 4505 ms |
-| PR 8 | server action user | US-AUTH-02 AC3: nonaktifkan → sesi aktif berakhir, login ditolak dengan pesan umum | Lulus | 7080 ms |
-| PR 8 | server action user | aktifkan kembali → bisa login dengan password yang sama; tercatat user_activate | Lulus | 7014 ms |
-| PR 8 | server action user | nonaktifkan user yang sudah nonaktif tidak menulis audit lagi | Lulus | 5505 ms |
-| PR 8 | server action user | US-AUTH-02 AC5: atur ulang password → password lama ditolak, sesi berakhir, password baru bisa | Lulus | 8058 ms |
-| PR 8 | server action user | atur ulang dengan password yang sedang berlaku ditolak; password dan sesi tidak berubah | Lulus | 5134 ms |
-| PR 8 | server action user | Simpan tanpa perubahan tidak menulis audit | Lulus | 4247 ms |
-| PR 8 | server action user | password baru kurang dari 8 karakter ditolak | Lulus | 2526 ms |
-| PR 8 | server action user | US-AUTH-02 AC6: Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri | Lulus | 4502 ms |
-| PR 8 | server action user | US-AUTH-02 AC6: Admin tetap boleh mengubah nama akunnya sendiri | Lulus | 2221 ms |
-| PR 8 | server action user | US-AUTH-02 AC4, US-AUTH-03 AC1: Teknisi dan Viewer ditolak di kelima action | Lulus | 4307 ms |
+| PR 8 | server action user | US-AUTH-02 AC1: user baru tersimpan dan bisa langsung login sesuai perannya | Lulus | 3358 ms |
+| PR 8 | server action user | US-AUD-01 AC1: buat user tercatat satu kali tanpa password atau hash | Lulus | 2293 ms |
+| PR 8 | server action user | US-AUTH-02 AC2: email yang sudah terdaftar ditolak, termasuk beda huruf besar | Lulus | 1230 ms |
+| PR 8 | server action user | US-AUTH-02 AC2: mengganti email ke email user lain ditolak | Lulus | 3776 ms |
+| PR 8 | server action user | Teknisi wajib punya keahlian: tanpa keahlian ditolak di kolom keahlian | Lulus | 492 ms |
+| PR 8 | server action user | ubah user: peran dari Teknisi ke Viewer mengosongkan keahlian dan tercatat di audit | Lulus | 4479 ms |
+| PR 8 | server action user | US-AUTH-02 AC3: nonaktifkan → sesi aktif berakhir, login ditolak dengan pesan umum | Lulus | 7170 ms |
+| PR 8 | server action user | aktifkan kembali → bisa login dengan password yang sama; tercatat user_activate | Lulus | 7033 ms |
+| PR 8 | server action user | nonaktifkan user yang sudah nonaktif tidak menulis audit lagi | Lulus | 5462 ms |
+| PR 8 | server action user | US-AUTH-02 AC5: atur ulang password → password lama ditolak, sesi berakhir, password baru bisa | Lulus | 8035 ms |
+| PR 8 | server action user | atur ulang dengan password yang sedang berlaku ditolak; password dan sesi tidak berubah | Lulus | 5123 ms |
+| PR 8 | server action user | Simpan tanpa perubahan tidak menulis audit | Lulus | 4240 ms |
+| PR 8 | server action user | password baru kurang dari 8 karakter ditolak | Lulus | 2541 ms |
+| PR 8 | server action user | US-AUTH-02 AC6: Admin tidak dapat menonaktifkan, mengubah peran, atau mengatur ulang password akunnya sendiri | Lulus | 4513 ms |
+| PR 8 | server action user | US-AUTH-02 AC6: Admin tetap boleh mengubah nama akunnya sendiri | Lulus | 2209 ms |
+| PR 8 | server action user | US-AUTH-02 AC4, US-AUTH-03 AC1: Teknisi dan Viewer ditolak di kelima action | Lulus | 4204 ms |
 | PR 8 | server action user | tanpa login ditolak (unauthenticated) | Lulus | 0 ms |
-| PR 8 | server action user | user yang tidak ada → not_found | Lulus | 2449 ms |
+| PR 8 | server action user | user yang tidak ada → not_found | Lulus | 2466 ms |
 
 ### `tests/integration/user-queries.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
 | PR 8 | query user | HAL-25: semua user urut nama A-Z dengan peran, keahlian, dan status | Lulus | 492 ms |
-| PR 8 | query user | cari nama atau email, tidak peka huruf besar | Lulus | 984 ms |
-| PR 8 | query user | filter peran dan status (nonaktif = banned) | Lulus | 2212 ms |
-| PR 8 | query user | jumlah WO terbuka milik user (dampak MOD-06 nonaktifkan); WO selesai tidak dihitung | Lulus | 1468 ms |
-| PR 8 | query user | HAL-26: satu user untuk form ubah; id tidak ada → null | Lulus | 737 ms |
-| PR 8 | query user | pilihan pelaku HAL-27 memuat user nonaktif | Lulus | 983 ms |
+| PR 8 | query user | cari nama atau email, tidak peka huruf besar | Lulus | 968 ms |
+| PR 8 | query user | filter peran dan status (nonaktif = banned) | Lulus | 2208 ms |
+| PR 8 | query user | jumlah WO terbuka milik user (dampak MOD-06 nonaktifkan); WO selesai tidak dihitung | Lulus | 1694 ms |
+| PR 8 | query user | HAL-26: satu user untuk form ubah; id tidak ada → null | Lulus | 728 ms |
+| PR 8 | query user | pilihan pelaku HAL-27 memuat user nonaktif | Lulus | 970 ms |
+
+### `tests/integration/work-order-actions.test.ts`
+
+| PR | Kelompok | Tes | Hasil | Durasi |
+|---|---|---|---|---|
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-02 AC1, BR-15: nomor berurutan, Korektif, Terjadwal, checklist tersalin, satu audit | Lulus | 6137 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-03 AC3, P3: teknisi yang ditugaskan saat dibuat menerima notifikasi | Lulus | 2787 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-02 AC2: tanpa checklist dan tanpa teknisi boleh; tidak ada notifikasi | Lulus | 2545 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | BR-16: device Maintenance (ada WO Dikerjakan) boleh diberi WO korektif | Lulus | 4130 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-02 AC3, BR-16: device Stok/Pensiun (srv-app-03) ditolak di kolom device tanpa memakai nomor | Lulus | 7601 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-02 AC3, BR-16: device Stok/Pensiun (srv-old-01) ditolak di kolom device tanpa memakai nomor | Lulus | 6886 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | US-WO-03 AC1, AC2, BR-12: teknisi IT untuk CRAC ditolak; Fasilitas dan Keduanya diterima | Lulus | 7110 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | BR-12: teknisi nonaktif dan user bukan Teknisi ditolak | Lulus | 3197 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | P5 nomor 1: tenggat sebelum hari ini WIB ditolak; tepat hari ini diterima | Lulus | 4384 ms |
+| PR 10 | server action work order › buat WO korektif (US-WO-02, US-WO-03 AC1-AC3) | deskripsi masalah kosong ditolak skema yang sama dengan form | Lulus | 492 ms |
+| PR 10 | server action work order › tugaskan dan ganti teknisi (US-WO-03, MOD-08) | US-WO-03 AC3: menugaskan WO tanpa teknisi; audit dan notifikasi untuk teknisi | Lulus | 5868 ms |
+| PR 10 | server action work order › tugaskan dan ganti teknisi (US-WO-03, MOD-08) | US-WO-03 AC3: mengganti teknisi WO Dikerjakan; teknisi baru menerima notifikasi | Lulus | 8827 ms |
+| PR 10 | server action work order › tugaskan dan ganti teknisi (US-WO-03, MOD-08) | P5 nomor 3: teknisi yang sama ditolak; BR-12 berlaku untuk teknisi baru | Lulus | 6596 ms |
+| PR 10 | server action work order › tugaskan dan ganti teknisi (US-WO-03, MOD-08) | WO yang sudah Selesai atau Dibatalkan tidak dapat diganti teknisinya | Lulus | 6388 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | US-WO-04 AC2: Dikerjakan, waktu mulai tercatat, device tampil Maintenance, audit wo_start | Lulus | 7816 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | WO tanpa teknisi tidak dapat dimulai, juga oleh Admin | Lulus | 3930 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | mulai yang kedua ditolak karena WO sudah Dikerjakan | Lulus | 7354 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | dua orang menekan Mulai bersamaan: tepat satu berhasil | Lulus | 5820 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | P5 nomor 4: teknisi yang sudah dinonaktifkan tidak dapat memulai; Admin harus mengganti teknisi | Lulus | 4893 ms |
+| PR 10 | server action work order › mulai pekerjaan (US-WO-04 AC2, BR-11) | US-WO-04 AC6: Teknisi lain ditolak di server; Admin boleh memulai WO teknisi mana pun | Lulus | 6865 ms |
+| PR 10 | server action work order › checklist (KOM-37, P4, P5 nomor 5) | centang tersimpan langsung dengan pelaku dan waktunya; setiap centang tercatat di audit | Lulus | 7824 ms |
+| PR 10 | server action work order › checklist (KOM-37, P4, P5 nomor 5) | centang yang sama dengan keadaan sekarang tidak menulis audit; lepas centang mengosongkan pelaku | Lulus | 11379 ms |
+| PR 10 | server action work order › checklist (KOM-37, P4, P5 nomor 5) | P5 nomor 5: WO Terjadwal belum dapat dicentang | Lulus | 3948 ms |
+| PR 10 | server action work order › checklist (KOM-37, P4, P5 nomor 5) | US-WO-04 AC6: Teknisi lain tidak dapat mencentang; item WO lain tidak ditemukan | Lulus | 13405 ms |
+| PR 10 | server action work order › checklist (KOM-37, P4, P5 nomor 5) | P5 nomor 5: Admin yang mencentang tercatat sebagai pelaku | Lulus | 7532 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-04 AC4: item belum dicentang ditolak; catatan kosong ditolak | Lulus | 11367 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-04 AC3: Selesai dengan catatan dan waktu selesai; device kembali Aktif; audit wo_complete | Lulus | 13775 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-04 AC5, BR-11: device tetap Maintenance selama masih ada WO Dikerjakan lain | Lulus | 16960 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-02 AC2: WO tanpa checklist selesai cukup dengan catatan hasil | Lulus | 8125 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-04 AC6: Teknisi lain tidak dapat menyelesaikan; WO Terjadwal tidak dapat diselesaikan | Lulus | 10107 ms |
+| PR 10 | server action work order › selesaikan pekerjaan (US-WO-04 AC3-AC5, AC7) | US-WO-04 AC7, BR-09: WO preventif Selesai → tenggat plan = tenggat WO + interval, bukan tanggal selesai | Lulus | 9068 ms |
+| PR 10 | server action work order › batalkan (US-WO-04 AC1, AC7, AC8; MOD-07) | alasan wajib | Lulus | 3221 ms |
+| PR 10 | server action work order › batalkan (US-WO-04 AC1, AC7, AC8; MOD-07) | US-WO-04 AC8: batal WO Dikerjakan → device Aktif lagi; centang yang ada tetap tersimpan | Lulus | 11777 ms |
+| PR 10 | server action work order › batalkan (US-WO-04 AC1, AC7, AC8; MOD-07) | US-WO-04 AC7, BR-09: WO preventif Dibatalkan juga memajukan tenggat plan | Lulus | 3944 ms |
+| PR 10 | server action work order › batalkan (US-WO-04 AC1, AC7, AC8; MOD-07) | P5 nomor 7: BR-09 tetap berjalan walau plan sudah nonaktif | Lulus | 3924 ms |
+| PR 10 | server action work order › batalkan (US-WO-04 AC1, AC7, AC8; MOD-07) | WO yang sudah Selesai tidak dapat dibatalkan | Lulus | 8353 ms |
+| PR 10 | server action work order › hak akses (US-AUTH-03 AC1, PRD §5) | Viewer ditolak untuk semua action WO | Lulus | 6349 ms |
+| PR 10 | server action work order › hak akses (US-AUTH-03 AC1, PRD §5) | Teknisi ditolak untuk buat, tugaskan, batalkan, dan panel dampak HAL-14 (khusus Admin) | Lulus | 4896 ms |
+| PR 10 | server action work order › hak akses (US-AUTH-03 AC1, PRD §5) | tanpa login ditolak | Lulus | 1 ms |
+| PR 10 | server action work order › hak akses (US-AUTH-03 AC1, PRD §5) | WO yang tidak ada menjawab tidak ditemukan | Lulus | 7366 ms |
+| PR 10 | server action work order | US-IMP-02 AC1: panel dampak HAL-14 untuk device terpilih (ups-01 menyuplai 4 PDU-A) | Lulus | 1887 ms |
+| PR 10 | server action work order | US-DEV-03 AC5: device dengan WO Dikerjakan dari action tidak dapat dipindah ke Stok | Lulus | 7010 ms |
+
+### `tests/integration/work-order-queries.test.ts`
+
+| PR | Kelompok | Tes | Hasil | Durasi |
+|---|---|---|---|---|
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | P6: WO terbuka dulu dengan tenggat terdekat (yang terlambat paling atas), lalu WO tertutup terbaru dulu | Lulus | 483 ms |
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | US-WO-06 AC4: cari nomor WO, judul, atau nama device; setiap kata harus cocok | Lulus | 2587 ms |
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | filter status, jenis, dan teknisi | Lulus | 3297 ms |
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | filter Belum ada teknisi: WO preventif crac-01 dari plan tanpa teknisi bawaan | Lulus | 477 ms |
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | BR-10: filter terlambat memakai tenggat sebelum hari ini WIB dan hanya WO terbuka | Lulus | 981 ms |
+| PR 10 | query work order › HAL-13 daftar (US-WO-05 AC1, AC2; US-WO-06 AC4) | pilihan filter teknisi: teknisi yang pernah ditugaskan, urut nama | Lulus | 231 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | WO preventif Dikerjakan: plan asal, dibuat Sistem, checklist dengan pelaku centang | Lulus | 1515 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | US-WO-06 AC3: WO korektif dibuat Admin, dengan deskripsi masalah dan tanpa plan | Lulus | 717 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | WO Dibatalkan menyimpan alasannya; WO Selesai menyimpan catatan dan waktu selesai | Lulus | 1431 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | WO tanpa teknisi: teknisi kosong | Lulus | 709 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | US-WO-04 AC5: WO Dikerjakan lain untuk device yang sama disebut (MOD-07 tidak menulis device kembali Aktif) | Lulus | 1664 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | id yang tidak ada → null | Lulus | 247 ms |
+| PR 10 | query work order › HAL-15 detail (US-WO-06 AC1-AC3) | MOD-08: semua Teknisi beserta keahlian dan status aktifnya | Lulus | 244 ms |
+| PR 10 | query work order › HAL-03 Tugas saya (US-WO-05 AC3) | Rina: hanya WO terbuka miliknya, tenggat terdekat dulu, mengisi keempat kelompok di data demo | Lulus | 478 ms |
+| PR 10 | query work order › HAL-03 Tugas saya (US-WO-05 AC3) | Joko: dua WO terbuka; WO tertutup dan WO milik teknisi lain tidak ikut | Lulus | 478 ms |
+| PR 10 | query work order › HAL-03 Tugas saya (US-WO-05 AC3) | Viewer tidak punya tugas | Lulus | 464 ms |
+| PR 10 | query work order › HAL-10 tab Maintenance (design.md HAL-10, bagian PR 10) | srv-db-01: WO Dikerjakan sebagai WO terbuka; riwayat WO tertutup tenggat terbaru dulu | Lulus | 478 ms |
+| PR 10 | query work order › HAL-10 tab Maintenance (design.md HAL-10, bagian PR 10) | crac-02: WO Dibatalkan ikut riwayat | Lulus | 480 ms |
+| PR 10 | query work order › HAL-10 tab Maintenance (design.md HAL-10, bagian PR 10) | device tanpa WO: kedua daftar kosong | Lulus | 481 ms |
 
 ## Unit (Vitest)
 
@@ -545,9 +627,9 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 5 | hasil server action (tech.md §7) | ok dan fail berbentuk { ok } tanpa melempar error | Lulus | 2 ms |
+| PR 5 | hasil server action (tech.md §7) | ok dan fail berbentuk { ok } tanpa melempar error | Lulus | 3 ms |
 | PR 5 | hasil server action (tech.md §7) | kolom datar memakai nama kolomnya; pesan pertama per kolom yang dipakai | Lulus | 5 ms |
-| PR 5 | hasil server action (tech.md §7) | baris dalam daftar memakai path lengkap, sama dengan nama field form (portTemplates.1.name) | Lulus | 2 ms |
+| PR 5 | hasil server action (tech.md §7) | baris dalam daftar memakai path lengkap, sama dengan nama field form (portTemplates.1.name) | Lulus | 1 ms |
 
 ### `tests/unit/audit-diff.test.ts`
 
@@ -566,8 +648,10 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 8 | auditDiff | work order: status dan tipe memakai label WO, bukan label device dan cable | Lulus | 0 ms |
 | PR 8 | auditDiff | field yang belum dikenal tetap tampil dengan nama aslinya | Lulus | 0 ms |
 | PR 9 | maintenance plan di audit (keputusan PR 9) | checklist tampil sebagai daftar dan status plan sebagai Aktif/Nonaktif | Lulus | 0 ms |
+| PR 10 | work order di audit (keputusan PR 10, P4) | centang checklist tampil sebagai perubahan Checklist dengan tanda [x] | Lulus | 0 ms |
+| PR 10 | work order di audit (keputusan PR 10, P4) | status dan jenis WO memakai label WO, bukan label device atau cable | Lulus | 0 ms |
 | PR 8 | auditRefIds dan auditEntityHref | mengumpulkan id per jenis objek dari kedua sisi tanpa ganda | Lulus | 0 ms |
-| PR 9 | auditRefIds dan auditEntityHref | tautan objek MOD-09 sesuai sitemap; maintenance plan ke HAL-18, WO belum punya halaman | Lulus | 0 ms |
+| PR 10 | auditRefIds dan auditEntityHref | tautan objek MOD-09 sesuai sitemap; maintenance plan ke HAL-18, WO ke HAL-15 | Lulus | 0 ms |
 
 ### `tests/unit/audit-snapshot.test.ts`
 
@@ -622,6 +706,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 7 | teks panel dampak (KOM-36) | ringkasan kelompok power { down: 2, backup: 0 } | Lulus | 0 ms |
 | PR 7 | teks panel dampak (KOM-36) | ringkasan kelompok data { down: 16, backup: 0 } | Lulus | 0 ms |
 | PR 7 | teks panel dampak (KOM-36) | ringkasan kelompok data { down: 1, backup: 2 } | Lulus | 0 ms |
+| PR 10 | teks panel dampak (KOM-36) | ringkasan menyebut device Maintenance penyebab jalur cadangan tidak andal (P1 PR 10) | Lulus | 0 ms |
 
 ### `tests/unit/cable-rules.test.ts`
 
@@ -636,8 +721,8 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 7 | portKindsMatch (BR-06) | power_outlet ↔ power_outlet = false | Lulus | 0 ms |
 | PR 7 | checkCableEnds | data ↔ data di dua device Aktif: sah (US-CAB-01 AC1) | Lulus | 1 ms |
 | PR 7 | checkCableEnds | power outlet ↔ power inlet bertipe Power: sah, dari urutan mana pun | Lulus | 1 ms |
-| PR 7 | checkCableEnds | port yang sudah tersambung ditolak dengan label cable-nya (AC2) | Lulus | 2 ms |
-| PR 7 | checkCableEnds | port data ke port daya ditolak (AC3) | Lulus | 1 ms |
+| PR 7 | checkCableEnds | port yang sudah tersambung ditolak dengan label cable-nya (AC2) | Lulus | 1 ms |
+| PR 7 | checkCableEnds | port data ke port daya ditolak (AC3) | Lulus | 0 ms |
 | PR 7 | checkCableEnds | inlet ke inlet dan outlet ke outlet ditolak (AC4) | Lulus | 0 ms |
 | PR 7 | checkCableEnds | dua port di device yang sama ditolak (AC5) | Lulus | 0 ms |
 | PR 7 | checkCableEnds | device Stok atau Pensiun ditolak; Maintenance (tersimpan Aktif) boleh (AC7) | Lulus | 0 ms |
@@ -652,7 +737,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 7 | orientCable (T8) | cable data tidak ditukar walau port A uplink | Lulus | 0 ms |
 | PR 7 | nextCableLabel (saran label, keputusan PR 7 P2) | dimulai dari C-0001 bila belum ada cable | Lulus | 0 ms |
 | PR 7 | nextCableLabel (saran label, keputusan PR 7 P2) | angka terbesar + 1, celah tidak diisi | Lulus | 0 ms |
-| PR 7 | nextCableLabel (saran label, keputusan PR 7 P2) | label di luar pola diabaikan; angka lebih dari empat digit tetap utuh | Lulus | 1 ms |
+| PR 7 | nextCableLabel (saran label, keputusan PR 7 P2) | label di luar pola diabaikan; angka lebih dari empat digit tetap utuh | Lulus | 0 ms |
 | PR 7 | compactPortNames (KOM-40) | nomor berurutan digabung menjadi rentang | Lulus | 0 ms |
 | PR 7 | compactPortNames (KOM-40) | dua nomor berurutan ditulis keduanya; nama tanpa nomor apa adanya | Lulus | 0 ms |
 | PR 7 | compactPortNames (KOM-40) | awalan berbeda tidak digabung; nol di depan tidak dianggap berurutan | Lulus | 0 ms |
@@ -661,18 +746,18 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 7 | cableSchema | isian lengkap sah; label dipangkas | Lulus | 4 ms |
+| PR 7 | cableSchema | isian lengkap sah; label dipangkas | Lulus | 5 ms |
 | PR 7 | cableSchema | warna dan panjang opsional (null) | Lulus | 0 ms |
 | PR 7 | cableSchema | port wajib dipilih dan kedua ujung harus berbeda | Lulus | 2 ms |
-| PR 7 | cableSchema | label wajib | Lulus | 0 ms |
-| PR 7 | cableSchema | tipe dan warna harus dari daftar | Lulus | 0 ms |
+| PR 7 | cableSchema | label wajib | Lulus | 1 ms |
+| PR 7 | cableSchema | tipe dan warna harus dari daftar | Lulus | 1 ms |
 | PR 7 | cableSchema | panjang 0 ditolak | Lulus | 0 ms |
 | PR 7 | cableSchema | panjang -1 ditolak | Lulus | 0 ms |
 | PR 7 | cableSchema | panjang 10000 ditolak | Lulus | 0 ms |
 | PR 7 | cableSchema | panjang 1.255 ditolak | Lulus | 1 ms |
 | PR 7 | cableSchema | panjang dua desimal diterima | Lulus | 0 ms |
-| PR 7 | skema ubah dan lepas | ubah memerlukan id dan aturan yang sama | Lulus | 2 ms |
-| PR 7 | skema ubah dan lepas | lepas hanya memerlukan id | Lulus | 1 ms |
+| PR 7 | skema ubah dan lepas | ubah memerlukan id dan aturan yang sama | Lulus | 1 ms |
+| PR 7 | skema ubah dan lepas | lepas hanya memerlukan id | Lulus | 0 ms |
 
 ### `tests/unit/catalog-messages.test.ts`
 
@@ -694,11 +779,11 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 5 | US-CAT-02 aturan model dan port template | AC3: nama port ganda di model yang sama ditandai di baris berikutnya | Lulus | 3 ms |
+| PR 5 | US-CAT-02 aturan model dan port template | AC3: nama port ganda di model yang sama ditandai di baris berikutnya | Lulus | 2 ms |
 | PR 5 | US-CAT-02 aturan model dan port template | AC3: pembandingan setelah di-trim dan peka huruf besar-kecil, sama dengan database | Lulus | 0 ms |
 | PR 5 | US-CAT-02 aturan model dan port template | AC1: model 0U selalu disimpan bukan full-depth (Lampiran C) | Lulus | 0 ms |
 | PR 5 | US-CAT-02 aturan model dan port template | AC2: uplink hanya untuk port data (BR-22); konektor kosong menjadi null | Lulus | 0 ms |
-| PR 5 | US-CAT-02 aturan model dan port template | AC6: tinggi dan full-depth model yang dipakai device terkunci | Lulus | 1 ms |
+| PR 5 | US-CAT-02 aturan model dan port template | AC6: tinggi dan full-depth model yang dipakai device terkunci | Lulus | 0 ms |
 | PR 5 | US-CAT-02 aturan model dan port template | AC6: model tanpa device bebas diubah | Lulus | 0 ms |
 | PR 5 | US-CAT-02 aturan model dan port template | AC6: model 0U yang dipakai tidak dianggap berubah hanya karena isian full-depth | Lulus | 0 ms |
 | PR 5 | US-CAT-03 duplikat model | AC2: salinan spesifikasi dan port template, nama diberi akhiran (salinan) | Lulus | 0 ms |
@@ -710,7 +795,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 |---|---|---|---|---|
 | PR 5 | US-CAT-01 validasi manufacturer dan device function | nama di-trim; nama kosong ditolak dengan pesan | Lulus | 5 ms |
 | PR 5 | US-CAT-01 validasi manufacturer dan device function | AC1: device function wajib memilih kategori IT atau Fasilitas | Lulus | 1 ms |
-| PR 5 | US-CAT-02 validasi model | AC1: model dengan manufacturer, nama, tinggi, full-depth, dan daya tersimpan | Lulus | 4 ms |
+| PR 5 | US-CAT-02 validasi model | AC1: model dengan manufacturer, nama, tinggi, full-depth, dan daya tersimpan | Lulus | 3 ms |
 | PR 5 | US-CAT-02 validasi model | AC1: tinggi 0 sampai 60U, bilangan bulat; 0U disimpan bukan full-depth | Lulus | 1 ms |
 | PR 5 | US-CAT-02 validasi model | AC1: daya maksimum opsional dan tidak negatif | Lulus | 1 ms |
 | PR 5 | US-CAT-02 validasi model | AC1: manufacturer dan nama wajib | Lulus | 1 ms |
@@ -749,7 +834,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 7 | chainImpact (BR-21) | device yang menyuplai root (hulu) tidak termasuk dampak | Lulus | 0 ms |
 | PR 7 | chainImpact (BR-21) | siklus cable salah catat tidak membuat loop dan root tidak muncul di hasil | Lulus | 0 ms |
 | PR 7 | chainImpact (BR-21) | siklus tanpa root: kedua device saling menjadi cadangan | Lulus | 0 ms |
-| PR 7 | chainImpact (BR-21) › data lewat port uplink (US-IMP-05) | core → 4 ToR → 12 server: semuanya ikut terputus (US-IMP-05 AC1) | Lulus | 2 ms |
+| PR 7 | chainImpact (BR-21) › data lewat port uplink (US-IMP-05) | core → 4 ToR → 12 server: semuanya ikut terputus (US-IMP-05 AC1) | Lulus | 0 ms |
 | PR 7 | chainImpact (BR-21) › data lewat port uplink (US-IMP-05) | ToR: hanya server di bawahnya; core (hulu) tidak termasuk | Lulus | 0 ms |
 | PR 7 | chainImpact (BR-21) › data lewat port uplink (US-IMP-05) | server dengan dua uplink ke dua ToR berbeda: tetap terhubung lewat jalur cadangan | Lulus | 0 ms |
 | PR 7 | chainImpact (BR-21) › data lewat port uplink (US-IMP-05) | cable tanpa arah tidak diteruskan (US-IMP-05 AC3) | Lulus | 0 ms |
@@ -760,10 +845,17 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 7 | impactPanel (KOM-36) | PDU: setiap server hilir diberi label jalur cadangan atau ikut mati (US-IMP-03) | Lulus | 1 ms |
 | PR 7 | impactPanel (KOM-36) | UPS: device tidak langsung tampil di bawah penyuplainya dengan via (US-IMP-04 AC1) | Lulus | 0 ms |
 | PR 9 | impactPanel (KOM-36) | ringkasan: jumlah device langsung dan jumlah per label (tinjauan preview PR 9) | Lulus | 0 ms |
-| PR 7 | impactPanel (KOM-36) | satu device lewat dua cable tampil sekali dengan dua pasangan port | Lulus | 0 ms |
+| PR 7 | impactPanel (KOM-36) | satu device lewat dua cable tampil sekali dengan dua pasangan port | Lulus | 1 ms |
 | PR 7 | impactPanel (KOM-36) | cable data tanpa arah tampil langsung tanpa label (US-IMP-05 AC3) | Lulus | 0 ms |
 | PR 7 | impactPanel (KOM-36) | jumlah judul menghitung device unik di kedua kelompok | Lulus | 0 ms |
 | PR 7 | impactPanel (KOM-36) | core: ToR langsung dan server di bawahnya lewat ToR (US-IMP-05 AC1) | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | daya: ups-02 Maintenance → server di belakang PDU-A diberi label baru dengan penyebabnya | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | device Maintenance di luar jalur cadangan tidak mengubah hasil | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | root yang sedang Maintenance dan device yang dirinya sendiri Maintenance diabaikan | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | device dengan jalur lain yang tidak Maintenance tetap menyala | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | dua device Maintenance yang hanya bersama-sama memutus jalur disebut keduanya | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | data: uplink cadangan ke ToR yang sedang Maintenance | Lulus | 0 ms |
+| PR 10 | jalur cadangan yang device-nya sedang Maintenance (keputusan PR 10, P1) | panel: label, jumlah per label, dan penyebab beserta nomor WO | Lulus | 1 ms |
 
 ### `tests/unit/cron-route.test.ts`
 
@@ -781,19 +873,19 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 6 | tanggal WIB (T9, BR-13) | BR-13: hari ini dihitung di WIB, bukan UTC (23.30 UTC tanggal 3 = tanggal 4 WIB) | Lulus | 14 ms |
+| PR 6 | tanggal WIB (T9, BR-13) | BR-13: hari ini dihitung di WIB, bukan UTC (23.30 UTC tanggal 3 = tanggal 4 WIB) | Lulus | 21 ms |
 | PR 6 | tanggal WIB (T9, BR-13) | BR-13: pergantian tahun di WIB | Lulus | 0 ms |
-| PR 6 | tanggal WIB (T9, BR-13) | isIsoDate menerima YYYY-MM-DD yang ada dan menolak tanggal yang tidak ada | Lulus | 1 ms |
-| PR 6 | tanggal WIB (T9, BR-13) | addDays melewati akhir bulan dan tahun; boleh negatif | Lulus | 0 ms |
-| PR 6 | tanggal WIB (T9, BR-13) | BR-09: interval hari, minggu, dan bulan | Lulus | 0 ms |
+| PR 6 | tanggal WIB (T9, BR-13) | isIsoDate menerima YYYY-MM-DD yang ada dan menolak tanggal yang tidak ada | Lulus | 2 ms |
+| PR 6 | tanggal WIB (T9, BR-13) | addDays melewati akhir bulan dan tahun; boleh negatif | Lulus | 1 ms |
+| PR 6 | tanggal WIB (T9, BR-13) | BR-09: interval hari, minggu, dan bulan | Lulus | 1 ms |
 | PR 6 | tanggal WIB (T9, BR-13) | BR-09: 31 Jan + 1 bulan = 28 Feb, atau 29 Feb pada tahun kabisat | Lulus | 0 ms |
 | PR 6 | US-DEV-04 penanda garansi (warrantyState) | AC2: akhir garansi kosong → tanpa penanda | Lulus | 0 ms |
 | PR 6 | US-DEV-04 penanda garansi (warrantyState) | AC2: sudah lewat (sebelum hari ini) → Garansi habis | Lulus | 0 ms |
-| PR 6 | US-DEV-04 penanda garansi (warrantyState) | AC2: hari ini sampai 30 hari lagi → Garansi segera habis | Lulus | 0 ms |
+| PR 6 | US-DEV-04 penanda garansi (warrantyState) | AC2: hari ini sampai 30 hari lagi → Garansi segera habis | Lulus | 1 ms |
 | PR 6 | US-DEV-04 penanda garansi (warrantyState) | AC2: 31 hari lagi atau lebih → tanpa penanda (ok) | Lulus | 0 ms |
 | PR 8 | rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9) | Dari = 00.00 WIB tanggal itu; Sampai = 00.00 WIB hari berikutnya (eksklusif) | Lulus | 0 ms |
 | PR 8 | rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9) | catatan 23.59 WIB tanggal akhir ikut, 00.00 WIB hari berikutnya tidak | Lulus | 0 ms |
-| PR 8 | rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9) | Sampai di akhir tahun melewati pergantian tahun; kosong = tanpa batas | Lulus | 0 ms |
+| PR 8 | rentang tanggal WIB untuk filter audit log (US-AUD-01 AC2, T9) | Sampai di akhir tahun melewati pergantian tahun; kosong = tanpa batas | Lulus | 1 ms |
 | PR 9 | tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4) | tenggat yang belum lewat atau tepat hari ini tidak dimajukan | Lulus | 0 ms |
 | PR 9 | tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4) | lewat satu hari dimajukan satu interval (hari, minggu, bulan) | Lulus | 0 ms |
 | PR 9 | tenggat saat maintenance plan diaktifkan kembali (keputusan PR 9, P4) | dimajukan berkali-kali sampai tidak sebelum hari ini; boleh jatuh tepat hari ini | Lulus | 0 ms |
@@ -806,7 +898,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 |---|---|---|---|---|
 | PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | US-DEV-02 AC2: tabrakan menyebut rentang U dan device yang bertabrakan | Lulus | 2 ms |
 | PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | US-DEV-02 AC2: beberapa device disebut semua; 1U ditulis satu nomor | Lulus | 0 ms |
-| PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | US-DEV-02 AC5: melebihi tinggi rack menyebut posisi tertinggi yang masih muat | Lulus | 16 ms |
+| PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | US-DEV-02 AC5: melebihi tinggi rack menyebut posisi tertinggi yang masih muat | Lulus | 15 ms |
 | PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | US-DEV-02 AC5: device lebih tinggi dari rack disarankan rack lain | Lulus | 0 ms |
 | PR 6 | pesan posisi di form device (design.md §6.2, KOM-33) | BR-02: di bawah U1 | Lulus | 0 ms |
 | PR 6 | pesan status, hapus, dan daya device | joinList memakai koma dan 'dan' | Lulus | 0 ms |
@@ -845,15 +937,15 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC1: field wajib terisi → lolos; nama di-trim | Lulus | 3 ms |
-| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC1: nama, model, dan device function wajib | Lulus | 1 ms |
+| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC1: field wajib terisi → lolos; nama di-trim | Lulus | 5 ms |
+| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC1: nama, model, dan device function wajib | Lulus | 2 ms |
 | PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC3, AC5: serial, vendor, dan tanggal opsional; kosong disimpan null | Lulus | 0 ms |
-| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC5: tanggal harus YYYY-MM-DD yang ada | Lulus | 3 ms |
-| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC4: asset tag tidak diterima skema mana pun (diisi sistem) | Lulus | 2 ms |
+| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC5: tanggal harus YYYY-MM-DD yang ada | Lulus | 2 ms |
+| PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | AC4: asset tag tidak diterima skema mana pun (diisi sistem) | Lulus | 1 ms |
 | PR 6 | US-DEV-01 validasi device (PRD Lampiran C) | model tidak dapat diubah: skema ubah tidak membawa model | Lulus | 0 ms |
 | PR 6 | US-DEV-03 penempatan menurut status (BR-05) | AC1: status hanya Stok, Aktif, atau Pensiun; Maintenance tidak dapat dipilih (AC4) | Lulus | 0 ms |
 | PR 6 | US-DEV-03 penempatan menurut status (BR-05) | BR-05: Aktif wajib punya room | Lulus | 0 ms |
-| PR 6 | US-DEV-03 penempatan menurut status (BR-05) | US-DEV-02 AC8: Aktif tanpa rack boleh | Lulus | 1 ms |
+| PR 6 | US-DEV-03 penempatan menurut status (BR-05) | US-DEV-02 AC8: Aktif tanpa rack boleh | Lulus | 0 ms |
 | PR 6 | US-DEV-03 penempatan menurut status (BR-05) | AC2: Stok atau Pensiun dengan penempatan ditolak | Lulus | 0 ms |
 | PR 6 | US-DEV-03 penempatan menurut status (BR-05) | AC2: Stok tanpa penempatan lolos | Lulus | 0 ms |
 | PR 6 | US-DEV-03 penempatan menurut status (BR-05) | posisi U bilangan bulat minimal U1 | Lulus | 0 ms |
@@ -863,7 +955,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 4 | status device yang ditampilkan (BR-11, T14) | BR-11: Aktif dengan WO Dikerjakan → Maintenance | Lulus | 2 ms |
+| PR 4 | status device yang ditampilkan (BR-11, T14) | BR-11: Aktif dengan WO Dikerjakan → Maintenance | Lulus | 1 ms |
 | PR 4 | status device yang ditampilkan (BR-11, T14) | BR-11: Aktif tanpa WO Dikerjakan → Aktif | Lulus | 0 ms |
 | PR 4 | status device yang ditampilkan (BR-11, T14) | BR-11: stock tetap, walau ada WO Dikerjakan | Lulus | 0 ms |
 | PR 4 | status device yang ditampilkan (BR-11, T14) | BR-11: retired tetap, walau ada WO Dikerjakan | Lulus | 0 ms |
@@ -872,22 +964,22 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 3 | indeks dokumen (DOKUMEN.md) | setiap berkas .md di repo tercatat di DOKUMEN.md | Lulus | 14 ms |
-| PR 3 | indeks dokumen (DOKUMEN.md) | setiap berkas .md yang disebut DOKUMEN.md benar-benar ada | Lulus | 5 ms |
+| PR 3 | indeks dokumen (DOKUMEN.md) | setiap berkas .md di repo tercatat di DOKUMEN.md | Lulus | 12 ms |
+| PR 3 | indeks dokumen (DOKUMEN.md) | setiap berkas .md yang disebut DOKUMEN.md benar-benar ada | Lulus | 6 ms |
 
 ### `tests/unit/format.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
 | PR 4 | format angka Indonesia (design.md §6.5) | titik untuk ribuan, koma untuk desimal | Lulus | 2 ms |
-| PR 4 | format angka Indonesia (design.md §6.5) | satuan watt, U, dan persen | Lulus | 0 ms |
+| PR 4 | format angka Indonesia (design.md §6.5) | satuan watt, U, dan persen | Lulus | 1 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | nomor U tanpa nol di depan, rentang U12-U13 | Lulus | 0 ms |
 | PR 5 | format angka Indonesia (design.md §6.5) | tinggi dan kedalaman model (HAL-23, HAL-24) | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "5250" → 5250 | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "5.250" → 5250 | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "12.500" → 12500 | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "1,5" → 1.5 | Lulus | 0 ms |
-| PR 4 | format angka Indonesia (design.md §6.5) | isian angka "1.5" → 1.5 | Lulus | 1 ms |
+| PR 4 | format angka Indonesia (design.md §6.5) | isian angka "1.5" → 1.5 | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka " 42 " → 42 | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "" → null | Lulus | 0 ms |
 | PR 4 | format angka Indonesia (design.md §6.5) | isian angka "   " → null | Lulus | 0 ms |
@@ -904,10 +996,10 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 4 | warna device function (design.md §4.3) | CRAC → other | Lulus | 0 ms |
 | PR 4 | warna device function (design.md §4.3) | Fungsi baru → other | Lulus | 0 ms |
 | PR 4 | warna device function (design.md §4.3) | setiap warna memakai token isian dan garis kiri | Lulus | 0 ms |
-| PR 6 | lokasi singkat dan tanggal device (design.md §6.5) | lokasi singkat: di rack, 0U, tanpa rack, dan tanpa penempatan | Lulus | 0 ms |
+| PR 6 | lokasi singkat dan tanggal device (design.md §6.5) | lokasi singkat: di rack, 0U, tanpa rack, dan tanpa penempatan | Lulus | 1 ms |
 | PR 6 | lokasi singkat dan tanggal device (design.md §6.5) | tanggal: 5 Okt 2026; kosong → — | Lulus | 0 ms |
 | PR 8 | waktu kejadian dalam WIB (design.md §6.5, audit log) | timestamptz UTC ditampilkan dalam WIB: 01.12 UTC = 08.12 WIB | Lulus | 0 ms |
-| PR 8 | waktu kejadian dalam WIB (design.md §6.5, audit log) | 17.30 UTC sudah berganti tanggal di WIB; jam memakai 00, bukan 24 | Lulus | 1 ms |
+| PR 8 | waktu kejadian dalam WIB (design.md §6.5, audit log) | 17.30 UTC sudah berganti tanggal di WIB; jam memakai 00, bukan 24 | Lulus | 0 ms |
 | PR 9 | interval maintenance plan (design.md HAL-16) | setiap 3 bulan, setiap 2 minggu, setiap 14 hari | Lulus | 0 ms |
 
 ### `tests/unit/identifiers.test.ts`
@@ -949,17 +1041,17 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | cari di-trim; halaman bukan bilangan bulat positif → 1 | Lulus | 4 ms |
+| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | cari di-trim; halaman bukan bilangan bulat positif → 1 | Lulus | 2 ms |
 | PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | 25 baris per halaman; halaman di luar jumlah → halaman terakhir | Lulus | 0 ms |
-| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | keterangan "Menampilkan 1-25 dari 87 model" | Lulus | 16 ms |
-| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | URL daftar hanya memuat parameter yang terisi; halaman 1 tidak ditulis | Lulus | 1 ms |
+| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | keterangan "Menampilkan 1-25 dari 87 model" | Lulus | 17 ms |
+| PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | URL daftar hanya memuat parameter yang terisi; halaman 1 tidak ditulis | Lulus | 0 ms |
 | PR 5 | parameter halaman daftar (TPL-01, design.md §6.1) | % dan _ dari user dibaca sebagai huruf biasa saat mencari | Lulus | 0 ms |
 
 ### `tests/unit/location-messages.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 4 | kalimat isi lokasi | menggabungkan bagian dengan 'dan' dan membuang bagian nol | Lulus | 18 ms |
+| PR 4 | kalimat isi lokasi | menggabungkan bagian dengan 'dan' dan membuang bagian nol | Lulus | 22 ms |
 | PR 4 | kalimat isi lokasi | angka ribuan memakai format Indonesia | Lulus | 0 ms |
 | PR 4 | US-LOC-01 penolakan hapus site dan room (BR-14) | AC2: room berisi rack dan device → menyebut jumlah keduanya | Lulus | 0 ms |
 | PR 4 | US-LOC-01 penolakan hapus site dan room (BR-14) | AC2: room hanya berisi device tanpa rack → hanya jumlah device | Lulus | 0 ms |
@@ -986,8 +1078,8 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 4 | US-RAK-01 validasi rack | AC1: tinggi 41.5 ditolak (1 sampai 60U, bilangan bulat) | Lulus | 0 ms |
 | PR 4 | US-RAK-01 validasi rack | AC1: tinggi 1 diterima | Lulus | 0 ms |
 | PR 4 | US-RAK-01 validasi rack | AC1: tinggi 60 diterima | Lulus | 1 ms |
-| PR 4 | US-RAK-01 validasi rack | AC1: tinggi kosong ditolak | Lulus | 0 ms |
-| PR 4 | US-RAK-01 validasi rack | AC1: room wajib | Lulus | 0 ms |
+| PR 4 | US-RAK-01 validasi rack | AC1: tinggi kosong ditolak | Lulus | 1 ms |
+| PR 4 | US-RAK-01 validasi rack | AC1: room wajib | Lulus | 1 ms |
 | PR 4 | US-RAK-01 validasi rack | mode ubah wajib membawa id yang sah | Lulus | 1 ms |
 | PR 4 | US-RAK-03 kapasitas daya rack (opsional) | AC3: boleh kosong | Lulus | 0 ms |
 | PR 4 | US-RAK-03 kapasitas daya rack (opsional) | AC1: 5.000 W diterima | Lulus | 0 ms |
@@ -1019,35 +1111,39 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\maintenance-plans\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\maintenance-plans\[id]\edit\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\maintenance-plans\[id]\page.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\manufacturers\page.tsx | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\manufacturers\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\models\load.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\models\new\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\models\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\models\[id]\edit\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\models\[id]\page.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\my-tasks\page.tsx | Lulus | 0 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\racks\[id]\page.tsx | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\my-tasks\page.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\racks\[id]\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\search\page.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\users\new\page.tsx | Lulus | 3 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\users\new\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\users\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\users\[id]\edit\page.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\work-orders\load.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\work-orders\new\page.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\work-orders\page.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\(app)\work-orders\[id]\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(auth)\login\login-form.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\(auth)\login\page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\api\auth\[...all]\route.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\api\cron\daily\route.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\api\cron\daily\route.ts | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\dev\components\page.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\forbidden.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\forbidden.tsx | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\layout.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\not-found.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\app\page.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\app\page.tsx | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\_showcase\catalog-showcase.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\_showcase\interactive-showcase.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\app\_showcase\showcase.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\audit-compare.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\audit-compare.tsx | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\audit-table.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\bottom-nav.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\cable-actions.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\cable-color.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\cable-actions.tsx | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\cable-color.tsx | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\cable-form.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\catalog-forms.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\catalog-manager.tsx | Lulus | 1 ms |
@@ -1058,20 +1154,22 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\device-plans.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\device-port-table.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\device-status-badge.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\device-work-orders.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\form-dialog.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\global-search.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\impact-panel.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-buttons.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-card.tsx | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-card.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-forms.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-manager.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\location-tree.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\logo.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\logo.tsx | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\message-page.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\mobile-menu.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\model-form.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\nav-icons.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\nav-list.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\overdue-badge.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\page-header.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\plan-actions.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\plan-form.tsx | Lulus | 1 ms |
@@ -1083,19 +1181,24 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\reset-password-dialog.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\search-box.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\sidebar.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\use-action-submit.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\use-unsaved-guard.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\use-action-submit.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\use-unsaved-guard.tsx | Lulus | 4 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\user-actions.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\user-form.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\user-form.tsx | Lulus | 2 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\user-menu.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\user-status-badge.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\warranty-badge.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-actions.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-card.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-checklist.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-form.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-origin.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\sirama\wo-status-badge.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\badge.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\breadcrumb.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\button.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\checkbox.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\collapsible.tsx | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\collapsible.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\combobox.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\data-table-row.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\data-table.tsx | Lulus | 1 ms |
@@ -1113,10 +1216,11 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\segmented-control.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\sheet.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\tabs.tsx | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\textarea.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\toast.tsx | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\components\ui\tooltip.tsx | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\audit-diff.ts | Lulus | 0 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\cable-messages.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\audit-diff.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\cable-messages.ts | Lulus | 2 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\cable-rules.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\catalog-messages.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\catalog-rules.ts | Lulus | 1 ms |
@@ -1124,7 +1228,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\dates.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\device-messages.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\device-rules.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\device-status.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\device-status.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\enums.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\identifiers.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\location-messages.ts | Lulus | 1 ms |
@@ -1141,34 +1245,38 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\schemas\locations.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\schemas\plans.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\schemas\users.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\schemas\work-orders.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\search.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\user-messages.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\domain\user-rules.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\work-order-messages.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\domain\work-order-rules.ts | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\lib\format.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\lib\function-colors.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\lib\labels.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\lib\list-params.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\lib\list-params.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\lib\use-stored-value.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\lib\utils.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\proxy.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\auth.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\cables.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\catalog.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\devices.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\catalog.ts | Lulus | 3 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\devices.ts | Lulus | 2 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\locations.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\mutation.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\plans.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\result.ts | Lulus | 4 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\search.ts | Lulus | 3 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\plans.ts | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\result.ts | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\search.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\users.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\actions\work-orders.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\audit.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\auth.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\authz-constants.ts | Lulus | 2 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\authz-constants.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\authz.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\base-url.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\counters.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\cron\auth.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\client.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\client.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\errors.ts | Lulus | 0 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\schema\auth.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\schema\catalog.ts | Lulus | 1 ms |
@@ -1180,14 +1288,16 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\schema\maintenance.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\db\schema\system.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\devices.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\audit.ts | Lulus | 0 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\cables.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\notifications.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\audit.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\cables.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\catalog.ts | Lulus | 1 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\devices.ts | Lulus | 0 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\locations.ts | Lulus | 4 ms |
-| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\plans.ts | Lulus | 0 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\devices.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\locations.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\plans.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\search.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\users.ts | Lulus | 1 ms |
+| PR 1 | tidak ada warna atau ukuran di luar token | src\server\queries\work-orders.ts | Lulus | 1 ms |
 | PR 1 | tidak ada warna atau ukuran di luar token | src\server\sign-in.ts | Lulus | 1 ms |
 
 ### `tests/unit/plan-messages.test.ts`
@@ -1198,7 +1308,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 9 | MOD-06 maintenance plan | aktifkan: menyebut tenggat berikutnya, atau tenggat lama dan baru bila dimajukan (P4) | Lulus | 0 ms |
 | PR 9 | MOD-06 maintenance plan | aktifkan ditolak untuk device Pensiun (BR-16): menyebut device dan statusnya | Lulus | 0 ms |
 | PR 9 | MOD-06 maintenance plan | hapus: jumlah item checklist; varian informasi BR-14 dengan saran menonaktifkan | Lulus | 0 ms |
-| PR 9 | keterangan pilihan HAL-17 (design.md §6.2) | device dan teknisi yang disembunyikan, dan kategori device | Lulus | 1 ms |
+| PR 9 | keterangan pilihan HAL-17 (design.md §6.2) | device dan teknisi yang disembunyikan, dan kategori device | Lulus | 0 ms |
 | PR 9 | keterangan pilihan HAL-17 (design.md §6.2) | BR-12 ditolak server: menyebut nama teknisi dan solusinya | Lulus | 0 ms |
 
 ### `tests/unit/plan-rules.test.ts`
@@ -1227,20 +1337,20 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 9 | aktifkan kembali maintenance plan (US-MP-01 AC3, BR-16, keputusan PR 9 P4) | BR-16: device stock → ditolak | Lulus | 0 ms |
 | PR 9 | aktifkan kembali maintenance plan (US-MP-01 AC3, BR-16, keputusan PR 9 P4) | BR-16: device retired → ditolak | Lulus | 0 ms |
 | PR 9 | aktifkan kembali maintenance plan (US-MP-01 AC3, BR-16, keputusan PR 9 P4) | P4: tenggat yang belum lewat dipakai apa adanya | Lulus | 0 ms |
-| PR 9 | aktifkan kembali maintenance plan (US-MP-01 AC3, BR-16, keputusan PR 9 P4) | P4: tenggat yang sudah lewat dimajukan per interval sampai tidak sebelum hari ini | Lulus | 2 ms |
+| PR 9 | aktifkan kembali maintenance plan (US-MP-01 AC3, BR-16, keputusan PR 9 P4) | P4: tenggat yang sudah lewat dimajukan per interval sampai tidak sebelum hari ini | Lulus | 1 ms |
 
 ### `tests/unit/plan-schemas.test.ts`
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 9 | skema maintenance plan (US-MP-01 AC1) | isian lengkap diterima; judul dan item dipangkas | Lulus | 5 ms |
+| PR 9 | skema maintenance plan (US-MP-01 AC1) | isian lengkap diterima; judul dan item dipangkas | Lulus | 7 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | teknisi bawaan opsional: kosong disimpan sebagai null | Lulus | 1 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | kolom wajib kosong menampilkan pesan per kolom | Lulus | 1 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | interval 0 ditolak (bilangan bulat 1-365) | Lulus | 0 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | interval -1 ditolak (bilangan bulat 1-365) | Lulus | 0 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | interval 1.5 ditolak (bilangan bulat 1-365) | Lulus | 0 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | interval 366 ditolak (bilangan bulat 1-365) | Lulus | 0 ms |
-| PR 9 | skema maintenance plan (US-MP-01 AC1) | interval 1 dan 365 diterima | Lulus | 0 ms |
+| PR 9 | skema maintenance plan (US-MP-01 AC1) | interval 1 dan 365 diterima | Lulus | 1 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | tanggal yang tidak ada ditolak | Lulus | 1 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | checklist minimal satu item (PRD Lampiran C) | Lulus | 0 ms |
 | PR 9 | skema maintenance plan (US-MP-01 AC1) | item kosong ditolak di barisnya; batas 30 item dan 200 karakter | Lulus | 1 ms |
@@ -1253,7 +1363,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | AC1: port[1-48] menjadi 48 nama port1 sampai port48 | Lulus | 3 ms |
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | AC1: rentang dari 0 dan teks di belakang pola ikut disalin | Lulus | 1 ms |
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | AC1: angka awal dengan nol di depan menjaga lebar angka | Lulus | 0 ms |
-| PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | AC1: jumlahnya ditampilkan sebelum disimpan | Lulus | 17 ms |
+| PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | AC1: jumlahnya ditampilkan sebelum disimpan | Lulus | 20 ms |
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | nama biasa dikembalikan apa adanya setelah di-trim | Lulus | 0 ms |
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | kurung siku yang tidak sesuai pola ditolak | Lulus | 0 ms |
 | PR 5 | US-CAT-03 pola rentang nama port template (KOM-39) | satu pola paling banyak 256 port | Lulus | 0 ms |
@@ -1312,8 +1422,8 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC5: device 2U di U41 (U teratas = U42) masih muat; device 1U di U42 juga muat | Lulus | 0 ms |
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC5: device lebih tinggi dari rack ditolak di posisi mana pun | Lulus | 1 ms |
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | BR-02: posisi di bawah U1 ditolak; U1 sendiri berhasil | Lulus | 0 ms |
-| PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC7: device 2U di U5 menempati U5 dan U6, jadi bertabrakan dengan device di U6 tetapi tidak di U7 atau U4 | Lulus | 1 ms |
-| PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | irisan sebagian dari bawah dan dari atas sama-sama ditolak | Lulus | 0 ms |
+| PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC7: device 2U di U5 menempati U5 dan U6, jadi bertabrakan dengan device di U6 tetapi tidak di U7 atau U4 | Lulus | 0 ms |
+| PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | irisan sebagian dari bawah dan dari atas sama-sama ditolak | Lulus | 1 ms |
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | device 4U yang menutupi dua device 1U menyebut keduanya | Lulus | 0 ms |
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC9: device yang dipindah tidak bertabrakan dengan posisi lamanya sendiri (tidak ada di `others`) | Lulus | 0 ms |
 | PR 6 | US-DEV-02 validasi posisi di rack (checkPlacement, BR-01 s.d. BR-03, PRD §11 R1) | AC9: aturan AC2-AC5 tetap berlaku saat memindah device | Lulus | 0 ms |
@@ -1332,7 +1442,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menerima path internal /a/DCM-0001 | Lulus | 0 ms |
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "//evil.example" | Lulus | 0 ms |
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "/\\evil.example" | Lulus | 0 ms |
-| PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "https://evil.example" | Lulus | 0 ms |
+| PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "https://evil.example" | Lulus | 1 ms |
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "javascript:alert(1)" | Lulus | 0 ms |
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "devices" | Lulus | 0 ms |
 | PR 2 | isSafeNextPath (cegah pengalihan ke situs lain) | menolak "" | Lulus | 0 ms |
@@ -1360,7 +1470,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 8 | kata kunci pencarian | paling panjang 100 karakter | Lulus | 1 ms |
 | PR 8 | kata kunci pencarian | setiap kata dicari terpisah | Lulus | 0 ms |
 | PR 8 | kata kunci pencarian | batas hasil: 8 di header (KOM-31), 50 di HAL-04 | Lulus | 0 ms |
-| PR 8 | kata kunci pencarian | ringkasan HAL-04: jumlah saja, atau ajakan memperjelas kata kunci bila terpotong | Lulus | 17 ms |
+| PR 8 | kata kunci pencarian | ringkasan HAL-04: jumlah saja, atau ajakan memperjelas kata kunci bila terpotong | Lulus | 14 ms |
 
 ### `tests/unit/tokens.test.ts`
 
@@ -1374,7 +1484,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | token design system di globals.css | warna muted | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna line | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna line-strong | Lulus | 0 ms |
-| PR 1 | token design system di globals.css | warna air | Lulus | 1 ms |
+| PR 1 | token design system di globals.css | warna air | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna air-soft | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna air-ring | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna on-fill | Lulus | 0 ms |
@@ -1424,7 +1534,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | token design system di globals.css | warna cable-gray | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | warna cable-white | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | tidak ada warna literal di globals.css yang bukan token | Lulus | 1 ms |
-| PR 1 | token design system di globals.css | sudut radius-rack | Lulus | 1 ms |
+| PR 1 | token design system di globals.css | sudut radius-rack | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | sudut radius-control | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | sudut radius-card | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | sudut radius-modal | Lulus | 0 ms |
@@ -1432,7 +1542,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 1 | token design system di globals.css | bayangan shadow-float | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | bayangan shadow-overlay | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | bayangan ring-focus | Lulus | 0 ms |
-| PR 1 | token design system di globals.css | ukuran sidebar-width | Lulus | 0 ms |
+| PR 1 | token design system di globals.css | ukuran sidebar-width | Lulus | 1 ms |
 | PR 1 | token design system di globals.css | ukuran sidebar-collapsed | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | ukuran header-height | Lulus | 0 ms |
 | PR 1 | token design system di globals.css | ukuran header-height-mobile | Lulus | 0 ms |
@@ -1478,7 +1588,7 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 
 | PR | Kelompok | Tes | Hasil | Durasi |
 |---|---|---|---|---|
-| PR 8 | aksi terhadap akun sendiri (US-AUTH-02 AC6) | deactivate pada akun sendiri ditolak | Lulus | 4 ms |
+| PR 8 | aksi terhadap akun sendiri (US-AUTH-02 AC6) | deactivate pada akun sendiri ditolak | Lulus | 2 ms |
 | PR 8 | aksi terhadap akun sendiri (US-AUTH-02 AC6) | change_role pada akun sendiri ditolak | Lulus | 0 ms |
 | PR 8 | aksi terhadap akun sendiri (US-AUTH-02 AC6) | reset_password pada akun sendiri ditolak | Lulus | 0 ms |
 | PR 8 | aksi terhadap akun sendiri (US-AUTH-02 AC6) | deactivate pada akun lain diizinkan | Lulus | 0 ms |
@@ -1494,13 +1604,108 @@ Satu baris = satu skenario. Klik "video" untuk melihat rekamannya.
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | isian lengkap sah; nama dipangkas, email dipangkas dan huruf kecil | Lulus | 5 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | nama dan email kosong ditolak dengan pesan kolomnya | Lulus | 1 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | format email salah ditolak | Lulus | 0 ms |
-| PR 8 | createUserSchema (US-AUTH-02 AC1) | password awal minimal 8 karakter | Lulus | 1 ms |
+| PR 8 | createUserSchema (US-AUTH-02 AC1) | password awal minimal 8 karakter | Lulus | 0 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | peran wajib dipilih | Lulus | 0 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | Teknisi wajib punya keahlian (Lampiran C) | Lulus | 0 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | peran admin: keahlian dikosongkan walau terisi | Lulus | 0 ms |
 | PR 8 | createUserSchema (US-AUTH-02 AC1) | peran viewer: keahlian dikosongkan walau terisi | Lulus | 0 ms |
-| PR 8 | updateUserSchema dan resetPasswordSchema | mode ubah tanpa password; id wajib uuid | Lulus | 2 ms |
+| PR 8 | updateUserSchema dan resetPasswordSchema | mode ubah tanpa password; id wajib uuid | Lulus | 1 ms |
 | PR 8 | updateUserSchema dan resetPasswordSchema | US-AUTH-02 AC5: password baru minimal 8 karakter | Lulus | 1 ms |
+
+### `tests/unit/work-order-messages.test.ts`
+
+| PR | Kelompok | Tes | Hasil | Durasi |
+|---|---|---|---|---|
+| PR 10 | MOD-07 Batalkan work order (US-WO-04 AC7, AC8) | judul menyebut nomor WO | Lulus | 2 ms |
+| PR 10 | MOD-07 Batalkan work order (US-WO-04 AC7, AC8) | BR-09: WO preventif menyebut tenggat berikutnya maintenance plan | Lulus | 0 ms |
+| PR 10 | MOD-07 Batalkan work order (US-WO-04 AC7, AC8) | BR-11: WO Dikerjakan menyebut device kembali Aktif; preventif menyebut keduanya | Lulus | 0 ms |
+| PR 10 | MOD-07 Batalkan work order (US-WO-04 AC7, AC8) | WO korektif Terjadwal memakai kalimat umum | Lulus | 0 ms |
+| PR 10 | MOD-08 Tugaskan atau ganti teknisi (US-WO-03) | judul berbeda untuk WO tanpa teknisi dan yang sudah punya teknisi | Lulus | 0 ms |
+| PR 10 | MOD-08 Tugaskan atau ganti teknisi (US-WO-03) | menyebut keahlian yang dibutuhkan bila tidak ada teknisi yang cocok | Lulus | 0 ms |
+| PR 10 | KOM-37 Checklist pengerjaan (US-WO-04) | kemajuan checklist | Lulus | 0 ms |
+| PR 10 | KOM-37 Checklist pengerjaan (US-WO-04) | kekurangan sebelum Selesaikan (wireframe 03) | Lulus | 0 ms |
+| PR 10 | KOM-37 Checklist pengerjaan (US-WO-04) | waktu selesai dan batal ditulis dalam WIB | Lulus | 1 ms |
+| PR 10 | KOM-37 Checklist pengerjaan (US-WO-04) | alasan tombol Mulai belum dapat ditekan (P5 nomor 4) | Lulus | 0 ms |
+| PR 10 | KOM-37 Checklist pengerjaan (US-WO-04) | WO yang sudah diubah orang lain meminta muat ulang | Lulus | 0 ms |
+| PR 10 | KOM-44 Info asal WO (US-WO-06 AC2, AC3) | WO preventif dibuat Sistem; WO korektif oleh Admin | Lulus | 0 ms |
+| PR 10 | teks lain HAL-03, HAL-14 | toast setelah WO korektif disimpan menyebut nomornya | Lulus | 0 ms |
+| PR 10 | teks lain HAL-03, HAL-14 | kelompok Tugas saya berurutan sesuai design.md | Lulus | 1 ms |
+| PR 10 | teks lain HAL-03, HAL-14 | daftar nomor WO | Lulus | 0 ms |
+
+### `tests/unit/work-order-rules.test.ts`
+
+| PR | Kelompok | Tes | Hasil | Durasi |
+|---|---|---|---|---|
+| PR 10 | transisi status WO (US-WO-04 AC1) | scheduled → in_progress diizinkan | Lulus | 1 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | scheduled → cancelled diizinkan | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | in_progress → done diizinkan | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | in_progress → cancelled diizinkan | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | scheduled → done ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | in_progress → scheduled ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | done → in_progress ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | done → cancelled ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | cancelled → scheduled ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | cancelled → in_progress ditolak | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | Selesai dan Dibatalkan adalah status akhir; Terjadwal dan Dikerjakan masih terbuka | Lulus | 1 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | teknisi hanya dapat diganti dan WO dibatalkan selama masih terbuka (US-WO-03 AC3) | Lulus | 0 ms |
+| PR 10 | transisi status WO (US-WO-04 AC1) | P5 nomor 5: checklist hanya dapat dicentang selama Dikerjakan | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-08, status scheduled → terlambat true | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-08, status in_progress → terlambat true | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-09, status scheduled → terlambat false | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-10, status scheduled → terlambat false | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-01, status done → terlambat false | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | tenggat 2026-10-01, status cancelled → terlambat false | Lulus | 0 ms |
+| PR 10 | BR-10: WO terlambat (US-WO-05 AC1) | BR-10: hari tenggat ditentukan tanggal WIB yang diberikan, bukan jam UTC | Lulus | 0 ms |
+| PR 10 | hak mengerjakan WO (US-WO-04 AC6, PRD §5) | Admin boleh mengerjakan WO mana pun, termasuk yang belum punya teknisi | Lulus | 0 ms |
+| PR 10 | hak mengerjakan WO (US-WO-04 AC6, PRD §5) | Teknisi yang ditugaskan boleh; Teknisi lain ditolak | Lulus | 0 ms |
+| PR 10 | hak mengerjakan WO (US-WO-04 AC6, PRD §5) | WO tanpa teknisi tidak dapat dikerjakan Teknisi mana pun | Lulus | 0 ms |
+| PR 10 | hak mengerjakan WO (US-WO-04 AC6, PRD §5) | Viewer tidak pernah boleh mengerjakan, walau id-nya sama | Lulus | 0 ms |
+| PR 10 | BR-16: WO hanya untuk device Aktif atau Maintenance (US-WO-02 AC3) | device tersimpan active → true | Lulus | 0 ms |
+| PR 10 | BR-16: WO hanya untuk device Aktif atau Maintenance (US-WO-02 AC3) | device tersimpan stock → false | Lulus | 0 ms |
+| PR 10 | BR-16: WO hanya untuk device Aktif atau Maintenance (US-WO-02 AC3) | device tersimpan retired → false | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | WO Terjadwal dengan teknisi yang memenuhi syarat dan device Aktif boleh dimulai | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | WO tanpa teknisi tidak dapat dimulai | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | BR-12: teknisi yang sudah nonaktif atau keahliannya tidak cocok lagi ditolak | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | BR-16: device yang sudah bukan Aktif ditolak | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | WO berstatus in_progress tidak dapat dimulai lagi | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | WO berstatus done tidak dapat dimulai lagi | Lulus | 0 ms |
+| PR 10 | mulai pekerjaan (US-WO-04 AC2; P5 nomor 4) | WO berstatus cancelled tidak dapat dimulai lagi | Lulus | 0 ms |
+| PR 10 | selesaikan pekerjaan (US-WO-04 AC3, AC4; KOM-37) | semua item tercentang dan catatan terisi → boleh selesai | Lulus | 0 ms |
+| PR 10 | selesaikan pekerjaan (US-WO-04 AC3, AC4; KOM-37) | menghitung item yang belum dicentang dan catatan yang kosong | Lulus | 0 ms |
+| PR 10 | selesaikan pekerjaan (US-WO-04 AC3, AC4; KOM-37) | catatan berisi spasi saja dianggap kosong | Lulus | 0 ms |
+| PR 10 | selesaikan pekerjaan (US-WO-04 AC3, AC4; KOM-37) | WO korektif tanpa checklist cukup dengan catatan hasil (US-WO-02 AC2) | Lulus | 0 ms |
+| PR 10 | BR-09: tenggat berikutnya maintenance plan dari tenggat WO (US-WO-04 AC7) | tenggat WO 2026-10-06 + 3 month → 2027-01-06 | Lulus | 1 ms |
+| PR 10 | BR-09: tenggat berikutnya maintenance plan dari tenggat WO (US-WO-04 AC7) | tenggat WO 2026-10-06 + 2 week → 2026-10-20 | Lulus | 0 ms |
+| PR 10 | BR-09: tenggat berikutnya maintenance plan dari tenggat WO (US-WO-04 AC7) | tenggat WO 2026-10-06 + 14 day → 2026-10-20 | Lulus | 0 ms |
+| PR 10 | BR-09: tenggat berikutnya maintenance plan dari tenggat WO (US-WO-04 AC7) | tenggat WO 2026-01-31 + 1 month → 2026-02-28 | Lulus | 0 ms |
+| PR 10 | BR-09: tenggat berikutnya maintenance plan dari tenggat WO (US-WO-04 AC7) | tenggat WO 2027-11-30 + 3 month → 2028-02-29 | Lulus | 0 ms |
+| PR 10 | P5 nomor 1: tenggat WO korektif tidak sebelum hari ini | tenggat 2026-10-08 → false | Lulus | 0 ms |
+| PR 10 | P5 nomor 1: tenggat WO korektif tidak sebelum hari ini | tenggat 2026-10-09 → true | Lulus | 0 ms |
+| PR 10 | P5 nomor 1: tenggat WO korektif tidak sebelum hari ini | tenggat 2026-10-10 → true | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-06 → overdue | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-08 → overdue | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-09 → today | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-10 → week | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-16 → week | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | tenggat 2026-10-17 → later | Lulus | 0 ms |
+| PR 10 | kelompok Tugas saya (US-WO-05 AC3, design.md HAL-03) | batas 7 hari melewati akhir bulan dan akhir tahun | Lulus | 0 ms |
+
+### `tests/unit/work-order-schemas.test.ts`
+
+| PR | Kelompok | Tes | Hasil | Durasi |
+|---|---|---|---|---|
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | isian lengkap diterima; teks dipangkas | Lulus | 5 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | teknisi kosong dari form disimpan sebagai null (US-WO-03: teknisi opsional) | Lulus | 1 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | US-WO-02 AC2: checklist boleh kosong | Lulus | 0 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | kolom wajib kosong memberi pesan per kolom | Lulus | 1 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | tenggat harus tanggal yang ada | Lulus | 0 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | batas panjang judul dan deskripsi masalah | Lulus | 1 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | checklist paling banyak 30 item dan setiap item berisi | Lulus | 1 ms |
+| PR 10 | skema WO korektif (US-WO-02 AC1, AC2) | teknisi yang bukan id dari daftar ditolak | Lulus | 0 ms |
+| PR 10 | skema aksi WO (US-WO-03, US-WO-04) | P5 nomor 3: MOD-08 tidak dapat mengosongkan teknisi | Lulus | 1 ms |
+| PR 10 | skema aksi WO (US-WO-03, US-WO-04) | US-WO-04 AC4: catatan hasil wajib dan paling panjang 2.000 karakter | Lulus | 0 ms |
+| PR 10 | skema aksi WO (US-WO-03, US-WO-04) | US-WO-04 AC1: alasan pembatalan wajib | Lulus | 0 ms |
+| PR 10 | skema aksi WO (US-WO-03, US-WO-04) | centang item butuh id WO, id item, dan nilai ya/tidak | Lulus | 1 ms |
 
 ## Cara membuat ulang
 
