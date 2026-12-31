@@ -16,6 +16,7 @@ import { getDb } from "@/server/db/client";
 import {
   auditLogs,
   cables,
+  cronRuns,
   deviceFunctions,
   devices,
   maintenancePlanItems,
@@ -48,6 +49,7 @@ const EXPECTED_SUMMARY = {
   cables: 61,
   plans: 20,
   workOrders: 16,
+  notifications: 6,
 };
 
 /** NFR-08: `pnpm db:seed` mengembalikan database ke data demo dengan satu perintah. */
@@ -499,7 +501,6 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     );
 
     expect(await db.select().from(auditLogs)).toEqual([]);
-    expect(await db.select().from(notifications)).toEqual([]);
   });
 
   it("PR 10: riwayat setiap maintenance plan memenuhi BR-08, BR-09, dan BR-18", async () => {
@@ -526,6 +527,40 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
         expect(open.length, plan.title).toBe(1);
       }
     }
+  });
+
+  it("PR 11 (P5 = A): jadwal otomatis dijalankan sekali di akhir seed; 6 notifikasi belum dibaca, tanpa WO baru", async () => {
+    const summary = await resetDemoData(db, SEED_PASSWORD);
+    expect(summary.workOrders).toBe(16);
+    expect(summary.notifications).toBe(6);
+    const today = todayWIB();
+    const rows = await db
+      .select({
+        email: user.email,
+        type: notifications.type,
+        due: workOrders.due,
+        readAt: notifications.readAt,
+      })
+      .from(notifications)
+      .innerJoin(user, eq(user.id, notifications.userId))
+      .innerJoin(workOrders, eq(workOrders.id, notifications.workOrderId))
+      .orderBy(asc(user.email), asc(notifications.type), asc(workOrders.due));
+    expect(rows.every((r) => r.readAt === null)).toBe(true);
+    expect(rows.map((r) => [r.email, r.type, r.due])).toEqual([
+      // Andi: WO-0012 crac-01 tanpa teknisi (+3) dan WO-0010 srv-db-01 terlambat (-3).
+      ["andi@kampus.ac.id", "unassigned", addDays(today, 3)],
+      ["andi@kampus.ac.id", "overdue", addDays(today, -3)],
+      // Joko: pengingat WO-0016 (+1) dan WO-0011 (+2).
+      ["joko@kampus.ac.id", "due_reminder", addDays(today, 1)],
+      ["joko@kampus.ac.id", "due_reminder", addDays(today, 2)],
+      // Rina: pengingat WO-0010 (sudah lewat, P4 = A) dan WO-0015 (hari ini).
+      ["rina@kampus.ac.id", "due_reminder", addDays(today, -3)],
+      ["rina@kampus.ac.id", "due_reminder", today],
+    ]);
+    const runs = await db.select().from(cronRuns);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ runDate: today, ok: true });
+    expect(runs[0].summary).toMatchObject({ trigger: "seed", workOrdersCreated: [], errors: [] });
   });
 
   it("seed menolak password pendek", async () => {

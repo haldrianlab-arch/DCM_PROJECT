@@ -2,7 +2,7 @@ import { hashPassword } from "better-auth/crypto";
 import { eq, inArray, like } from "drizzle-orm";
 
 import { getDb } from "@/server/db/client";
-import { account, auditLogs, user } from "@/server/db/schema";
+import { account, auditLogs, notifications, user } from "@/server/db/schema";
 
 /**
  * Data uji user untuk E2E (US-AUTH-02, US-AUD-01). Email diawali `userPrefix` yang memuat nama
@@ -54,7 +54,11 @@ export async function userIdByEmail(email: string) {
   return row?.id;
 }
 
-/** Hapus user uji milik `prefix` beserta sesi, akun, dan catatan audit tentang mereka. */
+/**
+ * Hapus user uji milik `prefix` beserta sesi, akun, catatan audit tentang mereka, dan
+ * notifikasinya (Admin uji ikut menerima notifikasi jadwal otomatis yang dijalankan tes lain,
+ * PR 11; FK notifikasi ke user RESTRICT).
+ */
 export async function removeUserTestData(prefix: string) {
   const db = getDb();
   const rows = await db
@@ -64,5 +68,6 @@ export async function removeUserTestData(prefix: string) {
   const ids = rows.map((row) => row.id);
   if (ids.length === 0) return;
   await db.delete(auditLogs).where(inArray(auditLogs.entityId, ids));
+  await db.delete(notifications).where(inArray(notifications.userId, ids));
   await db.delete(user).where(inArray(user.id, ids));
 }

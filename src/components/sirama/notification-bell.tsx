@@ -59,7 +59,6 @@ export function NotificationBell() {
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          aria-label="Notifikasi terbaru"
           className="z-50 flex w-96 flex-col rounded-card border border-line bg-surface p-1 shadow-float"
         >
           <p className="px-3 pt-2 pb-1 text-card-title text-ink">Notifikasi</p>
