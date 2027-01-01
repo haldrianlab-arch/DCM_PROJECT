@@ -21,8 +21,17 @@ export type AppUser = {
 };
 
 /** User yang sedang login, atau null. Di-cache per permintaan agar sesi dibaca sekali. */
-export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
-  const result = await getAuth().api.getSession({ headers: await headers() });
+export const getCurrentUser = cache(async (): Promise<AppUser | null> =>
+  userFromHeaders(await headers()),
+);
+
+/**
+ * User dari header permintaan (cookie sesi), atau null bila tanpa sesi, peran tidak dikenal,
+ * atau akun nonaktif. Dipakai `getCurrentUser` dan route handler yang membaca
+ * `request.headers` langsung (gambar label QR, tech.md §9).
+ */
+export async function userFromHeaders(requestHeaders: Headers): Promise<AppUser | null> {
+  const result = await getAuth().api.getSession({ headers: requestHeaders });
   if (!result) return null;
   const { user } = result;
   if (!isRole(user.role) || user.banned) return null;
@@ -33,7 +42,7 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
     role: user.role,
     skill: (user.skill as Skill | null | undefined) ?? null,
   };
-});
+}
 
 /** Halaman yang wajib login (US-AUTH-01 AC4). */
 export async function requireUser(): Promise<AppUser> {

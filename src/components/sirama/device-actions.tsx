@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, Package, Pencil, Trash2 } from "lucide-react";
+import { Archive, Download, Package, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -21,6 +21,7 @@ import {
 } from "@/domain/device-messages";
 import { deviceDeleteBlocked } from "@/domain/device-rules";
 import type { DeviceStatus } from "@/domain/enums";
+import { labelFileName, labelImageUrl } from "@/domain/qr-label";
 import { deleteBlockedTitle } from "@/domain/location-messages";
 import { changeDeviceStatus, deleteDevice, getDeviceActionData } from "@/server/actions/devices";
 import type { DeviceActionData } from "@/server/queries/devices";
@@ -181,10 +182,17 @@ function DeviceMenu({
 }
 
 /**
- * Aksi Admin di header HAL-10 (design.md §9): Ubah (HAL-09), lalu menu titik tiga berisi
- * Pindah ke stok, Pensiunkan, dan Hapus. Setelah Hapus kembali ke HAL-08.
+ * Aksi Admin di header HAL-10 (design.md §9): Ubah (HAL-09), Unduh label (KOM-41 sebagai SVG,
+ * US-QR-01; PR 12), lalu menu titik tiga berisi Pindah ke stok, Pensiunkan, dan Hapus. Setelah
+ * Hapus kembali ke HAL-08.
  */
-export function DeviceActions({ device }: { device: DeviceActionData }) {
+export function DeviceActions({
+  device,
+  assetTag,
+}: {
+  device: DeviceActionData;
+  assetTag: string;
+}) {
   return (
     <>
       <Button variant="secondary" asChild>
@@ -192,6 +200,12 @@ export function DeviceActions({ device }: { device: DeviceActionData }) {
           <Pencil aria-hidden />
           Ubah
         </Link>
+      </Button>
+      <Button variant="secondary" asChild>
+        <a href={labelImageUrl(assetTag, { download: true })} download={labelFileName(assetTag)}>
+          <Download aria-hidden />
+          Unduh label
+        </a>
       </Button>
       <DeviceMenu
         device={device}

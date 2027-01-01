@@ -384,6 +384,25 @@ export type DeviceDetail = {
   };
 };
 
+export type DeviceByAssetTag = { id: string; assetTag: string; name: string };
+
+/**
+ * Device untuk tujuan pindai QR dan label (US-QR-01, US-QR-02), dicari lewat asset tag yang
+ * permanen, bukan nama (AC3). `assetTag` harus sudah dirapikan `parseAssetTag`. Semua status
+ * ikut (label Stok dan Pensiun tetap menempel di barangnya).
+ */
+export async function findDeviceByAssetTag(
+  db: DbLike,
+  assetTag: string,
+): Promise<DeviceByAssetTag | null> {
+  const [row] = await db
+    .select({ id: devices.id, assetTag: devices.assetTag, name: devices.name })
+    .from(devices)
+    .where(eq(devices.assetTag, assetTag))
+    .limit(1);
+  return row ?? null;
+}
+
 /** Detail device, atau `null` bila tidak ada. */
 export async function getDeviceDetail(db: DbLike, id: string): Promise<DeviceDetail | null> {
   const [row] = await db
