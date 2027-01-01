@@ -11,6 +11,7 @@ import { WoOrigin } from "@/components/sirama/wo-origin";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Notice } from "@/components/ui/notice";
 import { todayWIB } from "@/domain/dates";
+import { ASSIGN_PARAM } from "@/domain/notification-messages";
 import {
   NO_TECHNICIAN_NOTICE,
   NO_TECHNICIAN_TEXT,
@@ -18,6 +19,7 @@ import {
 } from "@/domain/work-order-messages";
 import { canWorkOn, nextDueAfterClose, startProblem } from "@/domain/work-order-rules";
 import { formatDate } from "@/lib/format";
+import { paramOf } from "@/lib/list-params";
 import { WO_TYPE_LABEL } from "@/lib/labels";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
@@ -38,9 +40,14 @@ const linkClass =
 /**
  * HAL-15 Detail work order (design.md §9, TPL-02 seksi berurutan; US-WO-03, 04, 06,
  * US-IMP-02 AC3). Semua peran membaca; Teknisi yang ditugaskan dan Admin mengerjakan lewat
- * KOM-37; Admin mengganti teknisi (MOD-08) dan membatalkan (MOD-07).
+ * KOM-37; Admin mengganti teknisi (MOD-08) dan membatalkan (MOD-07). Dibuka dari notifikasi
+ * "WO belum punya teknisi" (`?tugaskan=1`), MOD-08 langsung terbuka bila WO masih tanpa teknisi
+ * (design.md HAL-05; PR 11).
  */
-export default async function WorkOrderDetailPage({ params }: PageProps<"/work-orders/[id]">) {
+export default async function WorkOrderDetailPage({
+  params,
+  searchParams,
+}: PageProps<"/work-orders/[id]">) {
   const user = await requireUser();
   const wo = await loadWorkOrder((await params).id);
   if (!wo) notFound();
@@ -77,6 +84,7 @@ export default async function WorkOrderDetailPage({ params }: PageProps<"/work-o
       wo.status === "in_progress" && wo.otherInProgress.length === 0 ? wo.device.name : null,
   };
   const noTechnician = !wo.technician && (wo.status === "scheduled" || wo.status === "in_progress");
+  const openAssign = isAdmin && noTechnician && paramOf(await searchParams, ASSIGN_PARAM) === "1";
 
   return (
     <PageBody>
@@ -133,7 +141,13 @@ export default async function WorkOrderDetailPage({ params }: PageProps<"/work-o
       {noTechnician ? (
         <div className="flex flex-col items-start gap-3">
           <Notice variant="warning">{NO_TECHNICIAN_NOTICE}</Notice>
-          {isAdmin ? <AssignTechnicianButton wo={header} technicians={technicians} /> : null}
+          {isAdmin ? (
+            <AssignTechnicianButton
+              wo={header}
+              technicians={technicians}
+              initialOpen={openAssign}
+            />
+          ) : null}
         </div>
       ) : null}
 

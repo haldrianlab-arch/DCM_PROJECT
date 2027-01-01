@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { bellLabel } from "@/domain/notification-messages";
 import { isActivePath, type NavItem } from "@/domain/roles";
 import { cn } from "@/lib/utils";
 import { NAV_ICON } from "./nav-icons";
+import { UnreadBadge } from "./notification-bell";
+import { useNotifications } from "./notification-context";
 
 /**
  * KOM-28 Bar navigasi bawah HP (design.md §5.4): 60 px + area aman layar, selalu terlihat
- * di layar 768 px atau kurang. Isi per peran dari bottomNavFor(). Angka notifikasi belum
- * dibaca ditambahkan di PR 11.
+ * di layar 768 px atau kurang. Isi per peran dari bottomNavFor(). Tombol Notifikasi
+ * menampilkan angka belum dibaca di sudut ikon (PR 11), dari sumber yang sama dengan lonceng.
  */
 export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const unread = useNotifications()?.summary.unread ?? 0;
   return (
     <nav
       aria-label="Navigasi bawah"
@@ -28,12 +32,19 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                // Nama utuh "Notifikasi, 2 belum dibaca" (sama dengan lonceng); angka di ikon aria-hidden.
+                aria-label={
+                  item.id === "notifications" && unread > 0 ? bellLabel(unread) : undefined
+                }
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-1 text-label-xs outline-none focus-visible:shadow-ring-focus",
                   active ? "text-air" : "text-ink-muted",
                 )}
               >
-                <Icon className="size-icon-nav" aria-hidden />
+                <span className="relative flex">
+                  <Icon className="size-icon-nav" aria-hidden />
+                  {item.id === "notifications" ? <UnreadBadge count={unread} /> : null}
+                </span>
                 {item.label}
               </Link>
             </li>

@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.16 (work order: teks HAL-03, HAL-10, HAL-13 s.d. HAL-15, KOM-36, KOM-37, MOD-07, MOD-08) |
-| Tanggal | 22 Desember 2026 |
+| Versi | 0.17 (jadwal otomatis dan notifikasi: HAL-05, HAL-13, HAL-15, KOM-28, KOM-30) |
+| Tanggal | 31 Desember 2026 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -455,7 +455,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 | KOM-27 | Header | Pencarian, lonceng, menu user (§5.3) | Semua halaman setelah login |
 | KOM-28 | Bar navigasi bawah | Navigasi HP (§5.4) | Semua halaman setelah login di HP |
 | KOM-29 | Breadcrumb | Jejak lokasi halaman (§5.5) | Semua halaman kecuali Dashboard dan Tugas saya |
-| KOM-30 | Lonceng notifikasi | Ikon lonceng dengan angka belum dibaca; diklik membuka daftar 5 notifikasi terbaru dan tautan "Lihat semua". Setiap notifikasi berikon jenis (§4.5, empat jenis di HAL-05); nomor WO di teks memakai Geist Mono | Header (Admin, Teknisi) |
+| KOM-30 | Lonceng notifikasi | Ikon lonceng dengan angka belum dibaca; diklik membuka daftar 5 notifikasi terbaru dan tautan "Lihat semua". Setiap notifikasi berikon jenis (§4.5, empat jenis di HAL-05); nomor WO di teks memakai Geist Mono. Keputusan PR 11: angka berlatar `air` di sudut ikon, di atas 99 ditulis *"99+"*, tanpa angka bila semua sudah dibaca; dropdown berjudul *"Notifikasi"*, kosong *"Belum ada notifikasi."*; isi diperbarui setiap pindah halaman dan saat dibuka. Angka yang sama tampil di tombol Notifikasi KOM-28 | Header (Admin, Teknisi) |
 | KOM-31 | Pencarian global | Kolom cari device di header; Ctrl K (⌘ K di Mac) memfokuskannya dari mana saja, dengan petunjuk tombol di dalam kolom selama kosong. Hasil muncul sebagai daftar di bawah kolom saat mengetik (nama, asset tag, lokasi singkat, lencana status; paling banyak 8, dicari 200 ms setelah berhenti mengetik, aturan hasil sama dengan HAL-04); panah atas/bawah memilih hasil, Enter membuka hasil terpilih atau HAL-04 bila belum memilih (petunjuk *"Tekan Enter untuk melihat semua hasil"*), Esc menutup | Header |
 
 ### 8.4 Komponen khusus SIRAMA
@@ -687,6 +687,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 | Admin | WO terlambat (`triangle-alert`) | *"WO-0010 terlambat sejak 6 Okt 2026"* |
 
 - **Aksi:** klik notifikasi membuka HAL-15 dan menandainya sudah dibaca; untuk jenis "WO tanpa teknisi", HAL-15 langsung membuka MOD-08. Tombol "Tandai semua sudah dibaca".
+- **Keputusan PR 11 (P3, P4):** kalimat pengingat menurut sisa hari saat notifikasi dibuat (WIB): *"Tenggat WO-0012 tinggal 3 hari (11 Okt 2026)"*, *"Tenggat WO-0012 hari ini (11 Okt 2026)"*, dan untuk tenggat yang sudah lewat (teknisi baru ditugaskan atau jadwal otomatis sempat tidak berjalan) *"Tenggat WO-0012 sudah lewat (6 Okt 2026)"*. Notifikasi "WO tanpa teknisi" untuk setiap WO preventif Terjadwal yang belum punya teknisi, sekali per WO. Waktu relatif: *"baru saja"*, *"5 menit lalu"*, *"3 jam lalu"*, *"2 hari lalu"*, lalu tanggal (*"5 Okt 2026"*) untuk 7 hari atau lebih. 25 notifikasi per halaman. Tombol "Tandai semua sudah dibaca" (sekunder) nonaktif bila semua sudah dibaca; toast *"Semua notifikasi ditandai sudah dibaca"*. Kosong: KOM-25 *"Belum ada notifikasi. Penugasan dan pengingat work order akan muncul di sini."* MOD-08 dibuka lewat `?tugaskan=1` hanya bila WO masih tanpa teknisi; parameter dihapus saat MOD-08 ditutup.
 - **Referensi:** US-NOTIF-01, 02, 03.
 
 ### HAL-06 Lokasi
@@ -785,7 +786,8 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Kolom:** nomor WO, judul, device, jenis, teknisi (atau *"Belum ada teknisi"* dalam teks miring), tenggat, status (ditambah lencana Terlambat bila berlaku).
 - **Pencarian:** nomor WO, judul, nama device.
 - **Filter:** status, jenis, teknisi (termasuk "Belum ada teknisi"), hanya yang terlambat.
-- **Aksi Admin:** "Buat WO korektif" (HAL-14).
+- **Aksi Admin:** "Buat WO korektif" (HAL-14) dan "Jalankan jadwal otomatis" (PR 11).
+- **Jadwal otomatis (keputusan PR 11, P2):** tombol sekunder *"Jalankan jadwal otomatis"* di kiri "Buat WO korektif", hanya Admin, tanpa ikon dan tanpa dialog konfirmasi (menjalankan dua kali tidak membuat WO atau notifikasi ganda). Menjalankan aturan yang sama dengan jadwal otomatis pagi (F4) saat itu juga, untuk demo, preview, dan bila jadwal pagi terlambat. Toast *"Jadwal otomatis selesai: 1 WO dibuat, 4 notifikasi"* atau *"Jadwal otomatis selesai: tidak ada WO atau notifikasi baru"*; bila sebagian gagal *"Jadwal otomatis gagal sebagian. Jalankan lagi; WO dan notifikasi tidak akan ganda."* Di bawah judul (Admin), keterangan kecil `ink-muted`: *"Jadwal otomatis terakhir berjalan 1 Jan 2027, 07.12 WIB: 1 WO dibuat, 4 notifikasi."* (atau *"... : tidak ada WO atau notifikasi baru."*, *"Jadwal otomatis sedang berjalan sejak ..."*, atau *"Jadwal otomatis belum pernah berjalan."*). Bila eksekusi terakhir gagal, keterangan diganti KOM Notice peringatan *"Jadwal otomatis terakhir gagal (1 Jan 2027, 07.12 WIB). Jalankan lagi; WO dan notifikasi tidak akan ganda."*
 - **Keputusan PR 10 (P6):** cari *"Cari nomor WO, judul, atau device"* (setiap kata harus cocok); filter Status (empat status), Jenis, Teknisi (teknisi yang pernah ditugaskan, ditambah *"Belum ada teknisi"*), dan Tenggat berisi *"Hanya yang terlambat"* (`?overdue=1`). Urutan: WO terbuka dulu (tenggat terdekat, sehingga yang terlambat paling atas), lalu WO tertutup (tenggat terbaru dulu); 25 baris per halaman. Baris dapat diklik ke HAL-15. Lencana Terlambat: KOM-12 pekat (`status-red`, teks putih, ikon `triangle-alert`, teks *"Terlambat"*) di samping lencana status, juga di HAL-15, HAL-03, HAL-10, dan HAL-18. Kosong: *"Belum ada work order."* (Admin: tombol "Buat WO korektif") / *"Tidak ada work order yang cocok."*
 - **Referensi:** US-WO-05, US-WO-06 AC4.
 
@@ -1029,7 +1031,7 @@ Flowchart ada di [`docs/diagrams/flowchart.md`](../docs/diagrams/flowchart.md):
 | F1 | Login dan pengalihan per peran | HAL-01 → HAL-02 / HAL-03 / HAL-10 |
 | F2 | Memasang device ke rack | HAL-07 (KOM-32) → HAL-09 → HAL-07 |
 | F3 | Menyambung cable | HAL-12 → HAL-11 atau HAL-10 |
-| F4 | Jadwal otomatis harian (cron; US-WO-01, US-NOTIF-01, 02) | Tanpa halaman; hasil tampil di HAL-13, HAL-03, HAL-05 |
+| F4 | Jadwal otomatis harian (cron; US-WO-01, US-NOTIF-01, 02) | Tanpa halaman; hasil tampil di HAL-13, HAL-03, HAL-05. Admin dapat menjalankannya saat itu juga dari HAL-13 (PR 11) |
 | F5 | Mengerjakan WO | HAL-03 → HAL-15 |
 | F6 | Memindai QR | Kamera HP → `/a/[asset-tag]` → (HAL-01) → HAL-10 |
 
@@ -1117,3 +1119,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.14 | 21 Des 2026 | Mengikuti PRD v0.14 (PR 9). **Diubah:** HAL-10 tab Maintenance bagian PR 9 (plan aktif, teks kosong, tombol tambah, blok HP), HAL-16 (cari, urutan, status teks dengan ikon, interval, teks kosong), HAL-17 (mode ubah: device tetap dan tenggat terkunci saat ada WO terbuka; pilihan tersembunyi; pesan; toast; tujuan Batal), HAL-18 (letak aksi, tabel WO, teks kosong), KOM-38 (tombol ikon, batas, pesan), MOD-06 teks nonaktifkan/aktifkan dan hapus maintenance plan beserta varian informasinya, MOD-09 tautan dan checklist maintenance plan. Keputusan PR 9 (P2-P5). |
 | 0.15 | 22 Des 2026 | Tinjauan preview PR 9. **Diubah:** HAL-08 dan HAL-16 mendapat menu titik tiga per baris (isi sama dengan header HAL-10 dan HAL-18; data MOD-06 dibaca saat item dipilih, bila gagal varian informasi *"Data tidak dapat dimuat"*); KOM-36 judul menyebut jumlah langsung dan lewat device lain, keterangan kelompok berisi jumlah per label; ringkasan HAL-08 menjadi 35 device (PRD v0.15). |
 | 0.16 | 30 Des 2026 | Mengikuti PRD v0.16 (PR 10). **Diubah:** HAL-03 (jumlah per kelompok, batas kelompok), HAL-10 tab Maintenance bagian PR 10 (WO terbuka, riwayat WO, Buat WO korektif, tugas aktif HP), HAL-13 (cari, filter, urutan, lencana Terlambat, teks kosong), HAL-14 (label opsional, validasi, toast, tujuan Batal, tanpa mode ubah), HAL-15 (jenis, teknisi kosong, tombol per peran), KOM-36 label "Jalur cadangan sedang Maintenance" dan versi ringkas "Lihat daftar", KOM-37 (teks per kondisi, centang berurutan), MOD-07 kalimat dampak, MOD-08 (teknisi saat ini tidak ditawarkan, teks kosong, toast). Keputusan PR 10 (P1, P3, P5, P6). |
+| 0.17 | 31 Des 2026 | Mengikuti PRD v0.17 (PR 11). **Diubah:** HAL-13 tombol "Jalankan jadwal otomatis" dan keterangan eksekusi terakhir (P2), HAL-05 varian kalimat pengingat, cakupan WO tanpa teknisi, waktu relatif, halaman, teks kosong, `?tugaskan=1` (P3, P4), KOM-30 angka dan dropdown, F4 |

@@ -1,7 +1,7 @@
 /**
  * `pnpm db:seed`: kembalikan database ke data demo (tech.md §11, NFR-08).
  * PR 3: akun demo + lokasi (site, room, rack). PR 5: katalog. PR 6: device. PR 7: cable.
- * PR 9: maintenance plan. PR 10: work order.
+ * PR 9: maintenance plan. PR 10: work order. PR 11: notifikasi dari jadwal otomatis.
  *
  * PERINGATAN: mengosongkan SEMUA tabel terlebih dahulu. Pastikan DATABASE_URL menunjuk
  * branch yang benar (lokal: branch Neon `dev`).
@@ -27,7 +27,8 @@ async function main() {
         `${summary.sites} site, ${summary.rooms} room, ${summary.racks} rack, ` +
         `${summary.manufacturers} manufacturer, ${summary.deviceFunctions} device function, ` +
         `${summary.models} model, ${summary.devices} device (${summary.ports} port), ${summary.cables} cable, ` +
-        `${summary.plans} maintenance plan, ${summary.workOrders} work order.`,
+        `${summary.plans} maintenance plan, ${summary.workOrders} work order, ` +
+        `${summary.notifications} notifikasi.`,
     );
   } finally {
     await db.$client.end();

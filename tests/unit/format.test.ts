@@ -10,6 +10,7 @@ import {
   formatDate,
   formatDateTime,
   formatInterval,
+  formatRelative,
   formatWatt,
   parseIdNumber,
 } from "@/lib/format";
@@ -118,5 +119,33 @@ describe("interval maintenance plan (design.md HAL-16)", () => {
     expect(formatInterval(3, "month")).toBe("setiap 3 bulan");
     expect(formatInterval(2, "week")).toBe("setiap 2 minggu");
     expect(formatInterval(14, "day")).toBe("setiap 14 hari");
+  });
+});
+
+describe("waktu relatif notifikasi (design.md §6.5)", () => {
+  const now = new Date("2026-10-09T05:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+  const MIN = 60_000;
+
+  it.each([
+    [0, "baru saja"],
+    [59 * 1000, "baru saja"],
+    [MIN, "1 menit lalu"],
+    [59 * MIN, "59 menit lalu"],
+    [60 * MIN, "1 jam lalu"],
+    [3 * 60 * MIN + 5 * MIN, "3 jam lalu"],
+    [24 * 60 * MIN, "1 hari lalu"],
+    [6 * 24 * 60 * MIN, "6 hari lalu"],
+  ])("selisih %i ms: %s", (ms, expected) => {
+    expect(formatRelative(ago(ms), now)).toBe(expected);
+  });
+
+  it("7 hari atau lebih menjadi tanggal WIB", () => {
+    expect(formatRelative(ago(7 * 24 * 60 * MIN), now)).toBe("2 Okt 2026");
+    expect(formatRelative("2026-09-30T17:30:00Z", now)).toBe("1 Okt 2026");
+  });
+
+  it("waktu sedikit di depan (jam server berbeda) dianggap baru saja", () => {
+    expect(formatRelative(new Date(now.getTime() + 5000), now)).toBe("baru saja");
   });
 });

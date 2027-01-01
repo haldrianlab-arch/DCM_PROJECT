@@ -7,7 +7,15 @@
  * Murni: tanpa database, Next.js, atau React.
  */
 import { TZDate } from "@date-fns/tz";
-import { addDays as addCalendarDays, addMonths, addWeeks, format, isValid, parse } from "date-fns";
+import {
+  addDays as addCalendarDays,
+  addMonths,
+  addWeeks,
+  differenceInCalendarDays,
+  format,
+  isValid,
+  parse,
+} from "date-fns";
 
 import type { IntervalUnit } from "./enums";
 
@@ -39,6 +47,11 @@ export function todayWIB(now: Date = new Date()): IsoDate {
 /** Tambah (atau kurangi, bila negatif) sejumlah hari kalender. */
 export function addDays(date: IsoDate, days: number): IsoDate {
   return format(addCalendarDays(toCalendar(date), days), ISO_FORMAT);
+}
+
+/** Selisih hari kalender `to - from`: 8 Okt → 11 Okt = 3; 11 Okt → 6 Okt = -5. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return differenceInCalendarDays(toCalendar(to), toCalendar(from));
 }
 
 /**

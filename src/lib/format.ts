@@ -112,6 +112,29 @@ export function formatDateTime(value: Date | string, withZone = false): string {
   return withZone ? `${text} WIB` : text;
 }
 
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Batas waktu relatif notifikasi; yang lebih lama ditulis tanggal biasa. */
+export const RELATIVE_MAX_DAYS = 7;
+
+/**
+ * Waktu relatif, hanya untuk notifikasi (design.md §6.5): "baru saja", "5 menit lalu",
+ * "3 jam lalu", "2 hari lalu"; 7 hari atau lebih menjadi tanggal WIB "5 Okt 2026". `now`
+ * diberikan pemanggil agar tes memakai waktu tetap. Waktu di masa depan (jam server dan
+ * database sedikit berbeda) dianggap "baru saja".
+ */
+export function formatRelative(value: Date | string, now: Date): string {
+  const at = typeof value === "string" ? new Date(value) : value;
+  const elapsed = now.getTime() - at.getTime();
+  if (elapsed < MINUTE) return "baru saja";
+  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)} menit lalu`;
+  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)} jam lalu`;
+  if (elapsed < RELATIVE_MAX_DAYS * DAY) return `${Math.floor(elapsed / DAY)} hari lalu`;
+  return formatDateTime(at).split(",")[0];
+}
+
 /** Interval maintenance plan (design.md HAL-16): 3, "month" → "setiap 3 bulan". */
 export function formatInterval(value: number, unit: IntervalUnit): string {
   return `setiap ${formatNumber(value)} ${INTERVAL_UNIT_LABEL[unit]}`;

@@ -50,7 +50,8 @@ import {
  * - Device harus Aktif (BR-16), teknisi memenuhi BR-12, satu WO terbuka per plan (BR-08,
  *   indeks unik), preventif selalu punya plan (BR-17, CHECK).
  * - WO Selesai semua itemnya tercentang oleh teknisinya; WO-0010 dua item pertama.
- * Audit dan notifikasi tetap kosong setelah seed. Disimpan dengan dua insert.
+ * Audit kosong setelah seed; notifikasi dibuat jadwal otomatis di akhir seed (`reset.ts`, PR 11).
+ * Disimpan dengan dua insert.
  */
 
 const ANDI = "andi@kampus.ac.id";

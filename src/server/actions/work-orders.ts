@@ -73,6 +73,7 @@ import {
   workOrders,
 } from "@/server/db/schema";
 import { notifyAssigned } from "@/server/notifications";
+import { woSnapshot } from "@/server/work-orders";
 import { getImpactPanel } from "@/server/queries/cables";
 import { adminMutation, type RevalidateTarget } from "./mutation";
 import { fail, ok, validationFailure, type ActionResult } from "./result";
@@ -98,15 +99,6 @@ const ITEM_PAGES: readonly RevalidateTarget[] = [["/work-orders/[id]", "page"]];
 
 type WoRow = typeof workOrders.$inferSelect;
 type ItemRow = typeof workOrderItems.$inferSelect;
-
-/**
- * Isi kolom `before`/`after` audit: kolom WO dan checklist berurutan dalam bentuk terbaca,
- * "[x] teks" untuk item yang sudah dicentang, sehingga MOD-09 menyorot item yang berubah
- * (keputusan PR 10, P4).
- */
-function woSnapshot(wo: WoRow, items: readonly Pick<ItemRow, "text" | "done">[]) {
-  return { ...wo, items: items.map((item) => `${item.done ? "[x]" : "[ ]"} ${item.text}`) };
-}
 
 async function readItems(tx: Tx, workOrderId: string): Promise<ItemRow[]> {
   return tx

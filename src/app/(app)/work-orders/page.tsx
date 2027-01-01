@@ -2,6 +2,7 @@ import { ClipboardList, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CronRunButton } from "@/components/sirama/cron-run-button";
 import { WoStatusWithOverdue } from "@/components/sirama/overdue-badge";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -9,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { CellLink, DataTable, TablePagination } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { Notice } from "@/components/ui/notice";
 import { todayWIB } from "@/domain/dates";
 import { WO_STATUSES, WO_TYPES } from "@/domain/enums";
+import { lastCronRunText } from "@/domain/notification-messages";
 import {
   NO_TECHNICIAN_TEXT,
   OVERDUE_LABEL,
@@ -22,6 +25,7 @@ import { WO_STATUS_LABEL, WO_TYPE_LABEL } from "@/lib/labels";
 import { listHref, listParams, pageSummary, paramOf, PAGE_SIZE } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
+import { getLastCronRun } from "@/server/queries/notifications";
 import {
   getWoFilterTechnicians,
   listWorkOrders,
@@ -51,7 +55,8 @@ function CreateWoButton() {
  * judul, device, jenis, teknisi (atau "Belum ada teknisi" miring), tenggat, status ditambah
  * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, dan terlambat. WO
  * terbuka dulu dengan tenggat terdekat (keputusan PR 10, P6). Semua peran; Admin: "Buat WO
- * korektif".
+ * korektif" dan "Jalankan jadwal otomatis" beserta keterangan eksekusi terakhirnya (keputusan
+ * PR 11, P2 = A; tech.md §8, risiko TR1).
  */
 export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-orders">) {
   const user = await requireUser();
@@ -60,7 +65,10 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
   const params = listParams(raw);
   const db = getDb();
   const today = todayWIB();
-  const technicians = await getWoFilterTechnicians(db);
+  const [technicians, lastRun] = await Promise.all([
+    getWoFilterTechnicians(db),
+    canCreate ? getLastCronRun(db) : Promise.resolve(null),
+  ]);
   const technicianParam = paramOf(raw, "technician");
   const filters = {
     status: woStatusOf(paramOf(raw, "status")),
@@ -89,7 +97,26 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
     <PageBody>
       <div className="flex flex-col gap-3">
         <Breadcrumb items={[{ label: "Maintenance" }, { label: "Work order" }]} />
-        <PageHeader title="Work order" actions={canCreate ? <CreateWoButton /> : null} />
+        <PageHeader
+          title="Work order"
+          actions={
+            canCreate ? (
+              <>
+                <CronRunButton />
+                <CreateWoButton />
+              </>
+            ) : null
+          }
+        >
+          {canCreate && lastRun?.ok !== false ? (
+            <p className="text-small text-ink-muted" data-testid="last-cron-run">
+              {lastCronRunText(lastRun)}
+            </p>
+          ) : null}
+        </PageHeader>
+        {canCreate && lastRun?.ok === false ? (
+          <Notice variant="warning">{lastCronRunText(lastRun)}</Notice>
+        ) : null}
       </div>
       <div className="flex flex-col gap-4">
         <FilterBar
