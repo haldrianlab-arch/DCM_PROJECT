@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.17 (jadwal otomatis dan notifikasi: HAL-05, HAL-13, HAL-15, KOM-28, KOM-30) |
-| Tanggal | 31 Desember 2026 |
+| Versi | 0.18 (QR: KOM-41, HAL-10 label dan Unduh label, HAL-30 asset tag) |
+| Tanggal | 1 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -604,6 +604,12 @@ Label stiker untuk ditempel di device. Dipakai di HAL-10 (unduh) dan HAL-28 (cet
 - Kiri: QR code persegi setinggi hampir seluruh label, dengan margin putih. QR berisi tautan `/a/[asset-tag]`.
 - Kanan, rata kiri dari atas: **asset tag** (paling besar dan tebal, agar tetap terbaca manusia bila QR rusak), nama device (lebih kecil), wordmark SIRAMA (paling kecil).
 
+**Keputusan PR 12 (P1, P2)**
+- Dibuat server sebagai **satu berkas SVG** berukuran fisik 63,5 × 33,9 mm (route `/api/qr/[asset-tag]`). Gambar yang sama tampil di HAL-10 dan diunduh lewat "Unduh label" dengan nama berkas `label-DCM-0001.svg`, sehingga yang dilihat di layar sama dengan yang dicetak. SVG disisipkan ke Word, Google Docs, atau Canva dengan ukuran fisik yang benar.
+- QR dengan pita putih 4 modul di dalam persegi setinggi label dikurangi tepi 1,5 mm. QR berisi alamat lengkap `https://<domain>/a/DCM-0001`.
+- Asset tag memakai huruf monospace tebal; nama device paling banyak dua baris (16 karakter per baris, dipatahkan setelah spasi atau tanda hubung bila ada; sisanya dipotong dengan "…"); SIRAMA tebal kecil di bawah. Font Geist/Geist Mono bila terpasang di komputer pembuka, selain itu font sistem (Arial/Helvetica, monospace).
+- Warna hanya hitam dan putih; label adalah gambar cetak, bukan bagian UI, sehingga tidak memakai token warna.
+
 #### KOM-42 Kartu WO
 
 Ringkasan satu WO dalam bentuk kartu. Dipakai di HAL-03 dan HAL-10 versi HP.
@@ -758,6 +764,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 
 - **HP (tanpa tab), dari atas:** header; KOM-43 kartu lokasi; **tugas aktif** (KOM-42 untuk setiap WO terbuka, atau *"Tidak ada tugas aktif"*); lalu blok buka-tutup tertutup: Detail, Port & cable, Maintenance, Riwayat.
 - **Bagian per PR (keputusan PR 6):** PR 6 membuat header, tab Ringkasan (tanpa QR), dan tab Port & cable (kolom sambungan berisi "—"); di HP kartu lokasi dan blok Detail serta Port & cable. Tab Maintenance dan tugas aktif ditambah PR 9-10, kolom sambungan dan aksi cable PR 7, tab Riwayat PR 8, QR dan Unduh label PR 12, Buat WO korektif PR 10.
+- **QR dan Unduh label bagian PR 12 (P2):** seksi **"Label QR"** di akhir tab Ringkasan (desktop) dan di akhir blok Detail (HP), untuk semua peran: gambar KOM-41 selebar sekitar ukuran asli (240 px) dengan garis tepi `line`, teks alternatif *"Label QR DCM-0001"*. Tombol header Admin **"Unduh label"** (sekunder, ikon unduh) di antara "Ubah" dan menu titik tiga, di desktop dan HP; berkasnya `label-DCM-0001.svg`. Teknisi dan Viewer melihat label tanpa tombol.
 - **Tab Maintenance bagian PR 10 (P6):** dari atas: WO terbuka (KOM-42, urut tenggat terdekat; kosong *"Tidak ada WO terbuka."*), maintenance plan aktif (PR 9), riwayat WO Selesai dan Dibatalkan (tabel nomor sebagai tautan ke HAL-15, judul, jenis, teknisi, tenggat, status; tenggat terbaru dulu; kosong *"Belum ada riwayat work order."*). Tombol "Buat WO korektif" (Admin, device Aktif atau Maintenance) di atas tab bersama "Tambah maintenance plan". Jumlah di judul tab = WO terbuka + plan aktif. Di HP blok tugas aktif di bawah kartu lokasi (*"Tidak ada tugas aktif"*), dan blok Maintenance berisi plan dan riwayat.
 - **Tab Maintenance bagian PR 9:** tabel maintenance plan aktif device ini (judul sebagai tautan ke HAL-18, interval, tenggat berikutnya, teknisi bawaan), urut tenggat terdekat. Kosong: *"Belum ada maintenance plan aktif untuk device ini."* Tombol "Tambah maintenance plan" untuk Admin hanya bila device Aktif atau Maintenance, sama dengan "Sambungkan". Di HP blok berjudul *"Maintenance (n)"*. Tab bisa dibuka langsung lewat `?tab=maintenance` (tujuan Batal dari HAL-17). WO terbuka dan riwayat WO ditambah PR 10.
 - **Tab Riwayat hanya untuk Admin (PR 8):** matriks hak akses PRD §5 menetapkan "Lihat audit log" khusus Admin, dan PRD diutamakan bila bertentangan dengan tampilan. Teknisi dan Viewer tidak melihat tab atau blok Riwayat. Kosong: *"Belum ada perubahan tercatat untuk device ini."* Di HP blok berjudul *"Riwayat (n)"*.
@@ -936,7 +943,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Template:** TPL-06. Judul *"Akses ditolak"*, penjelasan *"Halaman ini tidak tersedia untuk peran Anda."*
 
 ### HAL-30 Tidak ditemukan
-- **Template:** TPL-06. Judul *"Halaman tidak ditemukan"*. Juga dipakai bila asset tag dari QR tidak ditemukan, dengan penjelasan *"Asset tag [kode] tidak terdaftar."*
+- **Template:** TPL-06. Judul *"Halaman tidak ditemukan"*. Juga dipakai bila asset tag dari QR tidak ditemukan, dengan penjelasan *"Asset tag [kode] tidak terdaftar."* Kode ditulis dalam huruf besar seperti yang dipindai (keputusan PR 12, P3); format yang bukan asset tag pun memakai kalimat ini. Status halaman 404.
 
 ---
 
@@ -1120,3 +1127,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.15 | 22 Des 2026 | Tinjauan preview PR 9. **Diubah:** HAL-08 dan HAL-16 mendapat menu titik tiga per baris (isi sama dengan header HAL-10 dan HAL-18; data MOD-06 dibaca saat item dipilih, bila gagal varian informasi *"Data tidak dapat dimuat"*); KOM-36 judul menyebut jumlah langsung dan lewat device lain, keterangan kelompok berisi jumlah per label; ringkasan HAL-08 menjadi 35 device (PRD v0.15). |
 | 0.16 | 30 Des 2026 | Mengikuti PRD v0.16 (PR 10). **Diubah:** HAL-03 (jumlah per kelompok, batas kelompok), HAL-10 tab Maintenance bagian PR 10 (WO terbuka, riwayat WO, Buat WO korektif, tugas aktif HP), HAL-13 (cari, filter, urutan, lencana Terlambat, teks kosong), HAL-14 (label opsional, validasi, toast, tujuan Batal, tanpa mode ubah), HAL-15 (jenis, teknisi kosong, tombol per peran), KOM-36 label "Jalur cadangan sedang Maintenance" dan versi ringkas "Lihat daftar", KOM-37 (teks per kondisi, centang berurutan), MOD-07 kalimat dampak, MOD-08 (teknisi saat ini tidak ditawarkan, teks kosong, toast). Keputusan PR 10 (P1, P3, P5, P6). |
 | 0.17 | 31 Des 2026 | Mengikuti PRD v0.17 (PR 11). **Diubah:** HAL-13 tombol "Jalankan jadwal otomatis" dan keterangan eksekusi terakhir (P2), HAL-05 varian kalimat pengingat, cakupan WO tanpa teknisi, waktu relatif, halaman, teks kosong, `?tugaskan=1` (P3, P4), KOM-30 angka dan dropdown, F4 |
+| 0.18 | 1 Jan 2027 | Keputusan PR 12 (P1-P3). **Diubah:** KOM-41 (SVG berukuran fisik, satu gambar untuk layar dan unduhan, pita putih, nama dua baris, font, hitam putih), HAL-10 bagian PR 12 (seksi Label QR untuk semua peran, tombol "Unduh label" Admin), HAL-30 (kode dalam huruf besar, status 404) |

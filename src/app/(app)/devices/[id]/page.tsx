@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { AuditTable } from "@/components/sirama/audit-table";
 import { DeviceActions } from "@/components/sirama/device-actions";
+import { DeviceLabel } from "@/components/sirama/device-label";
 import { DevicePlans } from "@/components/sirama/device-plans";
 import { DevicePortTable } from "@/components/sirama/device-port-table";
 import {
@@ -74,7 +75,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-/** Tab Ringkasan (desktop) dan blok Detail (HP): lokasi, identitas, pembelian dan garansi. */
+/**
+ * Tab Ringkasan (desktop) dan blok Detail (HP): lokasi, identitas, pembelian dan garansi, lalu
+ * label QR (PR 12).
+ */
 function DeviceSummary({ device, today }: { device: DeviceDetail; today: string }) {
   const position = positionText(device);
   return (
@@ -160,6 +164,8 @@ function DeviceSummary({ device, today }: { device: DeviceDetail; today: string 
           </Field>
         </dl>
       </section>
+
+      <DeviceLabel assetTag={device.assetTag} />
     </div>
   );
 }
@@ -279,9 +285,8 @@ function DeviceHistory({ entries }: { entries: AuditEntryView[] }) {
  * cable atau maintenance plan). Tab Riwayat (PR 8, US-AUD-01 AC4) berisi audit device ini;
  * hanya Admin yang boleh membuka audit log (PRD §5), jadi tab ini hanya tampil untuk Admin.
  * PR 10: tab Maintenance berisi WO terbuka, riwayat WO, dan "Buat WO korektif"; di HP blok
- * tugas aktif tampil di bawah kartu lokasi. QR dan Unduh label ditambahkan oleh PR yang membawa
- * datanya (keputusan PR 6, P1). Admin: Ubah, dan menu Pindah ke stok,
- * Pensiunkan, Hapus.
+ * tugas aktif tampil di bawah kartu lokasi. PR 12: label QR di Ringkasan (semua peran) dan
+ * "Unduh label" (Admin). Admin: Ubah, Unduh label, dan menu Pindah ke stok, Pensiunkan, Hapus.
  */
 export default async function DeviceDetailPage({
   params,
@@ -325,7 +330,11 @@ export default async function DeviceDetailPage({
         />
         <PageHeader
           title={device.name}
-          actions={canManage ? <DeviceActions device={deviceActionData(device)} /> : null}
+          actions={
+            canManage ? (
+              <DeviceActions device={deviceActionData(device)} assetTag={device.assetTag} />
+            ) : null
+          }
         >
           <div className="flex flex-wrap items-center gap-2" data-testid="device-identity">
             <span className="sr-id text-body text-ink-muted">{device.assetTag}</span>

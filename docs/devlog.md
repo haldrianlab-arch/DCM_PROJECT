@@ -10,6 +10,28 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 27: PR 12 QR, rencana dan kode (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/12-qr.md`. Keputusan tim 1 Jan 2027: P1-P4 semua A (label SVG berukuran fisik; satu route `/api/qr/[assetTag]` menghasilkan label KOM-41 utuh untuk pratinjau dan unduhan; `/a/[assetTag]` sebagai halaman dengan HAL-30 *"Asset tag [kode] tidak terdaftar."*; tanpa seed preview dan tanpa seed ulang produksi karena data demo tidak berubah). Connection string preview tidak diminta.
+- Paket `qrcode` 1.5.4 (5 Agu 2024) dan `@types/qrcode` 1.5.6 (24 Okt 2025, devDependency karena `qrcode` tanpa tipe sendiri).
+- Kode di branch `feat/12-qr`: `domain/qr-label.ts` (format asset tag, URL QR, tata letak label dalam mm, escape XML, kalimat HAL-30), `server/qr.ts`, route label dengan CSP dan `nosniff`, halaman `/a/[assetTag]` dan `not-found.tsx`, `findDeviceByAssetTag`, `userFromHeaders` (dipisah dari `getCurrentUser`), seksi Label QR di HAL-10 dan tombol "Unduh label" (Admin).
+- `?next=` tidak diubah: `isSafeNextPath` (PR 2) sudah menolak semua variasi yang dicoba; PR 12 menambah tes unit alur QR dan E2E login dengan `next` ke situs lain.
+- Tes baru: 32 unit, 4 integrasi, 5 skenario E2E (10 run). Dijalankan per berkas terhadap dev (ep-green-mountain): `qr-label` 23/23, `qr-route` 8/8, `roles`, `no-raw-colors`, `device-queries` 16/16, `qr.spec` 10/10 (lulus percobaan pertama). Tampilan label diperiksa dengan tangkapan layar SVG (nama pendek dan nama panjang dua baris).
+- Dokumen: tech.md v0.15, design.md v0.18 (PRD tidak berubah), `environment-variable.md` (domain QR), `docs/penjelasan/pr-12-qr.md`, `DOKUMEN.md`, `specs/README.md`, README (versi spec).
+- PR #25 dibuka, CI hijau (sekitar 11 menit), preview ter-deploy tanpa seed. Tim meninjau preview dan menyatakan oke (1 Jan 2027); langkah 4 (`/a/DCM-9999`) dan 6 (`?next=` ke situs lain) dijelaskan cara dan tujuannya lebih dulu.
+- `pnpm test:evidence` pertama gagal di satu spec lama: `locations.spec.ts` desktop (PR 4), dua percobaan gagal di langkah berbeda (Tambah rack, lalu Tambah room) karena modal belum tertutup dalam 5 detik; tangkapan layar menunjukkan tombol Simpan masih menunggu Neon. Latensi, bukan kode; spec yang sama lulus di HP dan di CI. Hasil itu tidak di-commit. Dijalankan ulang tanpa perubahan kode: semua pemeriksaan lulus, 1.379 tes Vitest lulus (integrasi sekitar 35 menit), E2E 179 lulus, 11 dilewati, 4 lulus setelah diulang (spec lama `devices.spec` dua tes HP, `locations.spec` HP, `maintenance-plans.spec` HP; kelima skenario QR lulus pada percobaan pertama). Tabel "Tes per PR" cocok dengan hitungan diff: PR 12 = 32 unit, 4 integrasi, 5 skenario E2E.
+
+**Keputusan**
+- Domain di QR = `resolveBaseUrl()` (sama dengan Better Auth): produksi selalu `dcmproject.vercel.app`; label dari preview menunjuk preview.
+- Label tampil untuk semua peran (PRD §5 lihat data), tombol Unduh label hanya Admin (design.md); route label tanpa sesi 401.
+- Tes `?next=` baru ditulis dalam satu `it(` berjudul tetap agar label PR di bukti testing tidak keliru (DOKUMEN.md no. 9).
+
+**Berikutnya**
+- Tim me-merge PR #25 setelah CI hijau (`docs/testing/` sudah commit terakhir). Setelah merge: status devlog, README baris Build (tanpa seed produksi); uji pindai label dari produksi dengan HP.
+
+---
+
 ## Sesi 26: PR 11 di-merge, seed produksi, bukti testing setelah merge (Tahap Build)
 
 **Dikerjakan**

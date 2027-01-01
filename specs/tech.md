@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Versi | 0.14 |
-| Tanggal | 31 Des 2026 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 11) |
+| Versi | 0.15 |
+| Tanggal | 1 Jan 2027 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 12) |
 | Acuan | [`PRD.md`](PRD.md) v0.17 (apa yang dibangun), [`design.md`](design.md) v0.17 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
@@ -50,7 +50,7 @@ Versi dikunci di `package.json` saat inisialisasi (versi stabil terbaru pada har
 | Form | `react-hook-form` + `@hookform/resolvers` |
 | UI | `tailwindcss` v4, komponen shadcn/ui (Radix, paket tunggal `radix-ui`), `cmdk` (pilihan dengan pencarian, KOM-06), `lucide-react`, font Geist dan Geist Mono |
 | Tanggal | `date-fns` + `@date-fns/tz` (dipasang PR 6: `todayWIB`, `addInterval`, garansi) |
-| QR | `qrcode` (SVG di server) |
+| QR | `qrcode` 1.5.4 (matriks QR di server; SVG label dibuat sendiri) + `@types/qrcode` |
 | Tes | `vitest`, `@playwright/test` |
 | Mutu kode | ESLint, Prettier, `tsc --noEmit` di CI |
 | Package manager | pnpm |
@@ -69,11 +69,11 @@ src/
       dashboard/ my-tasks/ search/ notifications/ locations/
       racks/[id]/ devices/ cables/ work-orders/ maintenance-plans/
       manufacturers/ device-functions/ models/ users/ audit-log/ account/
-    a/[assetTag]/route.ts       tujuan QR, dialihkan ke /devices/[id]
+    a/[assetTag]/page.tsx       tujuan QR, dialihkan ke /devices/[id]; not-found.tsx = HAL-30 asset tag
     api/
       auth/[...all]/route.ts    handler Better Auth
       cron/daily/route.ts       cron harian
-      qr/[assetTag]/route.ts    gambar QR (SVG)
+      qr/[assetTag]/route.ts    gambar label QR KOM-41 (SVG; ?unduh=1 sebagai berkas)
   proxy.ts                      cek cookie session; belum login → /login?next=...
   components/
     ui/                         komponen shadcn yang disalin (KOM-01 s.d. KOM-31)
@@ -99,6 +99,7 @@ src/
     cable-messages.ts           kalimat pesan cable, KOM-40, MOD-06 lepas cable, dan KOM-36
     user-rules.ts               aksi terlarang pada akun sendiri (US-AUTH-02 AC6)
     user-messages.ts            kalimat pesan user (MOD-06 nonaktifkan/aktifkan, MOD-12)
+    qr-label.ts                 format asset tag, URL QR, tata letak label KOM-41 dalam mm (SVG), escape XML
     search.ts                   normalisasi kata kunci pencarian, batas hasil, kalimat ringkasan
     audit-diff.ts               terjemahan snapshot audit untuk KOM-45 (label, format, nama objek)
     plan-rules.ts               teknisi bawaan (BR-12), plan per status device (BR-16), tenggat (P2, P3), hapus (BR-14), aktivasi (P4)
@@ -403,8 +404,11 @@ export async function placeDevice(input: unknown) {
 
 ## 9. QR code
 
-- URL di QR: `https://<domain>/a/DCM-0001` (asset tag, US-QR-01 AC1). Route `/a/[assetTag]` mencari device dan mengalihkan ke `/devices/[id]`, sehingga nama device boleh berubah (US-QR-02 AC3).
-- `/api/qr/[assetTag]` menghasilkan SVG dengan pustaka `qrcode`; label (KOM-41) menggabungkan SVG, asset tag, dan nama device dalam satu komponen yang bisa dicetak.
+- URL di QR: `https://<domain>/a/DCM-0001` (asset tag, US-QR-01 AC1). Domain = `resolveBaseUrl()` yang juga dipakai Better Auth (produksi selalu `https://dcmproject.vercel.app`, preview alamat branch, lokal `BETTER_AUTH_URL`), atau origin permintaan bila kosong. Label yang diunduh dari preview menunjuk preview.
+- **Tujuan pindai `/a/[assetTag]` adalah halaman (`page.tsx`), bukan route handler (keputusan PR 12, P3 = A)**, di luar grup `(app)`: `requireUser()` (sesi kedaluwarsa → login dengan `?next=`), `parseAssetTag` (`DCM-` + minimal empat angka; huruf kecil dirapikan), `findDeviceByAssetTag`, lalu `redirect("/devices/[id]")`. Nama device boleh berubah (US-QR-02 AC3); semua status device ikut. Tidak ditemukan atau format salah → `notFound()`, dan `a/[assetTag]/not-found.tsx` menampilkan HAL-30 *"Asset tag [kode] tidak terdaftar."* dengan kode dari header path proxy (status 404).
+- **`/api/qr/[assetTag]` menghasilkan label KOM-41 utuh (keputusan PR 12, P1 = A, P2 = A):** SVG berukuran fisik 63,5 × 33,9 mm, hitam putih. Gambar yang sama dipakai untuk pratinjau di HAL-10 dan untuk "Unduh label" (`?unduh=1` → `Content-Disposition: attachment; filename="label-DCM-0001.svg"`). `qrcode` hanya menghitung matriks modul (`QRCode.create`, koreksi kesalahan M); jalur SVG, pita putih 4 modul, dan teks disusun `domain/qr-label.ts` agar ukuran mm tepat dan teruji unit. Teks label memakai Geist/Geist Mono bila terpasang, lalu font sistem; nama device paling banyak dua baris (16 karakter per baris, dipotong "…").
+- **Hak akses dan keamanan route label:** wajib login (PRD keputusan 12), semua peran (PRD §5 "Lihat semua data"); tombol "Unduh label" hanya untuk Admin (tampilan). Sesi dibaca dari `request.headers` lewat `userFromHeaders` (aturan yang sama dengan `getCurrentUser`, termasuk akun nonaktif); tanpa sesi 401, format salah atau tidak terdaftar 404. Nama device adalah isian user, jadi semua teks di-escape XML, dan jawaban membawa `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, `X-Content-Type-Options: nosniff`, serta `Cache-Control: private, no-cache` (nama bisa berubah).
+- **`?next=` (US-QR-02 AC2)** memakai `isSafeNextPath` sejak PR 2: hanya path internal (diawali `/`, bukan `//` atau `/\`, tanpa karakter kontrol, bukan `/login` atau `/api`). PR 12 menambah tes alur QR tanpa mengubah kodenya.
 
 ---
 
@@ -543,3 +547,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.12 | 22 Des 2026 | Tinjauan preview PR 9: `impactPanel` menghasilkan `direct` dan `outcomes` (§5.2); action baca `getDeviceActionData` dan `getPlanActionData` untuk menu baris HAL-08 dan HAL-16, `ClickableRow` mengabaikan klik dari portal (§7); seed 35 device dan 61 cable dengan jalur daya A/B (§11). Tanpa migrasi dan tanpa paket baru |
 | 0.13 | 30 Des 2026 | Keputusan PR 10: `work-order-messages.ts`, `notifications.ts`, `nextWoNumbers` (§3); `chainImpact` dengan device Maintenance dan label `backup_maintenance` (§5.2, P1); Mulai, Selesai, centang, kelompok Tugas saya, BR-09 saat Selesai atau Dibatalkan (§5.3, P5); action WO, kunci device → WO → plan, snapshot audit WO dengan `items`, notifikasi penugasan (§7, P3, P4); seed 20 plan dan 16 WO (§11, P2). Tanpa migrasi dan tanpa paket baru |
 | 0.14 | 31 Des 2026 | Keputusan PR 11: tetap Vercel Cron Jobs (T10, P1); `cron-rules.ts`, `notification-messages.ts`, `server/work-orders.ts`, fungsi notifikasi cron (§3); cron harian satu fungsi untuk semua pemicu, transaksi per plan dengan kunci device → plan, teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang, cakupan notifikasi P3 dan P4, `cron_runs`, tombol Admin di HAL-13 (§8, P2); action notifikasi dan lonceng (§7); seed menjalankan cron sekali (§11, P5). Tanpa migrasi dan tanpa paket baru |
+| 0.15 | 1 Jan 2027 | Keputusan PR 12: paket `qrcode` 1.5.4 dan `@types/qrcode` (§2); `a/[assetTag]` menjadi `page.tsx` dengan `not-found.tsx` HAL-30, route `api/qr` menghasilkan label KOM-41 utuh, `qr-label.ts` (§3); domain QR, label SVG di server, hak akses dan header keamanan route label, `?next=` (§9). Tanpa migrasi dan tanpa perubahan data demo |
