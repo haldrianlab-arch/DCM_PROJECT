@@ -19,6 +19,8 @@ diambil beserta alasannya, dan langkah berikutnya.
 - `?next=` tidak diubah: `isSafeNextPath` (PR 2) sudah menolak semua variasi yang dicoba; PR 12 menambah tes unit alur QR dan E2E login dengan `next` ke situs lain.
 - Tes baru: 32 unit, 4 integrasi, 5 skenario E2E (10 run). Dijalankan per berkas terhadap dev (ep-green-mountain): `qr-label` 23/23, `qr-route` 8/8, `roles`, `no-raw-colors`, `device-queries` 16/16, `qr.spec` 10/10 (lulus percobaan pertama). Tampilan label diperiksa dengan tangkapan layar SVG (nama pendek dan nama panjang dua baris).
 - Dokumen: tech.md v0.15, design.md v0.18 (PRD tidak berubah), `environment-variable.md` (domain QR), `docs/penjelasan/pr-12-qr.md`, `DOKUMEN.md`, `specs/README.md`, README (versi spec).
+- PR #25 dibuka, CI hijau (sekitar 11 menit), preview ter-deploy tanpa seed. Tim meninjau preview dan menyatakan oke (1 Jan 2027); langkah 4 (`/a/DCM-9999`) dan 6 (`?next=` ke situs lain) dijelaskan cara dan tujuannya lebih dulu.
+- `pnpm test:evidence` pertama gagal di satu spec lama: `locations.spec.ts` desktop (PR 4), dua percobaan gagal di langkah berbeda (Tambah rack, lalu Tambah room) karena modal belum tertutup dalam 5 detik; tangkapan layar menunjukkan tombol Simpan masih menunggu Neon. Latensi, bukan kode; spec yang sama lulus di HP dan di CI. Hasil itu tidak di-commit. Dijalankan ulang tanpa perubahan kode: semua pemeriksaan lulus, 1.379 tes Vitest lulus (integrasi sekitar 35 menit), E2E 179 lulus, 11 dilewati, 4 lulus setelah diulang (spec lama `devices.spec` dua tes HP, `locations.spec` HP, `maintenance-plans.spec` HP; kelima skenario QR lulus pada percobaan pertama). Tabel "Tes per PR" cocok dengan hitungan diff: PR 12 = 32 unit, 4 integrasi, 5 skenario E2E.
 
 **Keputusan**
 - Domain di QR = `resolveBaseUrl()` (sama dengan Better Auth): produksi selalu `dcmproject.vercel.app`; label dari preview menunjuk preview.
@@ -26,7 +28,7 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Tes `?next=` baru ditulis dalam satu `it(` berjudul tetap agar label PR di bukti testing tidak keliru (DOKUMEN.md no. 9).
 
 **Berikutnya**
-- Push, buka PR 12, tinjauan preview oleh tim (tanpa seed). Setelah preview disetujui: `pnpm test:evidence`, commit `docs/testing/` sebagai commit terakhir, baru merge. Setelah merge: status devlog, README baris Build (tanpa seed produksi).
+- Tim me-merge PR #25 setelah CI hijau (`docs/testing/` sudah commit terakhir). Setelah merge: status devlog, README baris Build (tanpa seed produksi); uji pindai label dari produksi dengan HP.
 
 ---
 

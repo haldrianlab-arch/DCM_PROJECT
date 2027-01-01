@@ -102,6 +102,8 @@ Route wajib login (PRD keputusan 12). Semua peran boleh melihat label karena mat
 
 Spec E2E baru lulus pada percobaan pertama (10 dari 10 run, desktop dan HP).
 
+**Bukti testing dijalankan dua kali.** `pnpm test:evidence` pertama gagal di satu spec lama, `locations.spec.ts` desktop (PR 4, halaman Lokasi, tidak disentuh PR 12): modal belum tertutup dalam 5 detik setelah Simpan karena server masih menunggu database Neon (sekitar 240 ms per query dari laptop ke us-east-2). Hasil itu tidak di-commit. Dijalankan ulang tanpa perubahan kode: semua lulus, empat spec lama lulus setelah diulang sekali, dan kelima skenario QR lulus pada percobaan pertama.
+
 ---
 
 ## 6. Pengujian
