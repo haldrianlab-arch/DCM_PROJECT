@@ -1,4 +1,4 @@
-import { ClipboardList, Plus } from "lucide-react";
+import { ClipboardList, FileSpreadsheet, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -13,16 +13,12 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { Notice } from "@/components/ui/notice";
 import { todayWIB } from "@/domain/dates";
 import { WO_STATUSES, WO_TYPES } from "@/domain/enums";
+import { EXPORT_BUTTON_LABEL, PERIOD_FILTER_LABEL } from "@/domain/wo-export";
 import { lastCronRunText } from "@/domain/notification-messages";
-import {
-  NO_TECHNICIAN_TEXT,
-  OVERDUE_LABEL,
-  WO_LIST_EMPTY,
-  WO_LIST_NO_MATCH,
-} from "@/domain/work-order-messages";
+import { NO_TECHNICIAN_TEXT, WO_LIST_EMPTY, WO_LIST_NO_MATCH } from "@/domain/work-order-messages";
 import { formatDate } from "@/lib/format";
 import { WO_STATUS_LABEL, WO_TYPE_LABEL } from "@/lib/labels";
-import { listHref, listParams, pageSummary, paramOf, PAGE_SIZE } from "@/lib/list-params";
+import { listHref, pageSummary, PAGE_SIZE } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
 import { getLastCronRun } from "@/server/queries/notifications";
@@ -30,19 +26,39 @@ import {
   getWoFilterTechnicians,
   listWorkOrders,
   NO_TECHNICIAN_FILTER,
-  woDueFilterOf,
-  woStatusOf,
-  woTypeOf,
+  WO_DUE_FILTER_LABEL,
+  woListFiltersOf,
   type WoDueFilter,
 } from "@/server/queries/work-orders";
 
 export const metadata: Metadata = { title: "Work order" };
 
-/** Pilihan filter Tenggat (`?due=overdue`, `?due=week`; keputusan PR 13 P1). */
-const DUE_FILTER_LABEL: Record<WoDueFilter, string> = {
-  overdue: `Hanya yang ${OVERDUE_LABEL.toLowerCase()}`,
-  week: "7 hari ke depan",
-};
+/**
+ * "Ekspor Excel" (US-WO-08, PR 15): tautan unduhan ke route ekspor dengan filter yang sedang
+ * aktif. Periode terbalik: tombol nonaktif (pesannya tampil di bar filter).
+ */
+function ExportButton({ href }: { href: string | null }) {
+  const content = (
+    <>
+      <FileSpreadsheet aria-hidden />
+      {EXPORT_BUTTON_LABEL}
+    </>
+  );
+  if (!href) {
+    return (
+      <Button variant="secondary" disabled>
+        {content}
+      </Button>
+    );
+  }
+  return (
+    <Button variant="secondary" asChild>
+      <a href={href} download>
+        {content}
+      </a>
+    </Button>
+  );
+}
 
 function CreateWoButton() {
   return (
@@ -58,7 +74,8 @@ function CreateWoButton() {
 /**
  * HAL-13 Daftar work order (design.md §9, TPL-01; US-WO-05 AC1-AC2, US-WO-06 AC4): nomor,
  * judul, device, jenis, teknisi (atau "Belum ada teknisi" miring), tenggat, status ditambah
- * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, dan tenggat (terlambat atau 7 hari ke depan). WO
+ * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, tenggat (terlambat atau
+ * 7 hari ke depan), dan periode tenggat dari-sampai (PR 15); "Ekspor Excel" untuk semua peran. WO
  * terbuka dulu dengan tenggat terdekat (keputusan PR 10, P6). Semua peran; Admin: "Buat WO
  * korektif" dan "Jalankan jadwal otomatis" beserta keterangan eksekusi terakhirnya (keputusan
  * PR 11, P2 = A; tech.md §8, risiko TR1).
@@ -67,36 +84,33 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
   const user = await requireUser();
   const canCreate = user.role === "admin";
   const raw = await searchParams;
-  const params = listParams(raw);
   const db = getDb();
   const today = todayWIB();
   const [technicians, lastRun] = await Promise.all([
     getWoFilterTechnicians(db),
     canCreate ? getLastCronRun(db) : Promise.resolve(null),
   ]);
-  const technicianParam = paramOf(raw, "technician");
-  const filters = {
-    status: woStatusOf(paramOf(raw, "status")),
-    type: woTypeOf(paramOf(raw, "type")),
-    technician:
-      technicianParam === NO_TECHNICIAN_FILTER ||
-      technicians.some((tech) => tech.id === technicianParam)
-        ? technicianParam
-        : undefined,
-    due: woDueFilterOf(paramOf(raw, "due")),
+  const {
+    invalidPeriod,
+    page: pageParam,
+    ...filters
+  } = woListFiltersOf(
+    raw,
+    technicians.map((tech) => tech.id),
+  );
+  const result = await listWorkOrders(db, { ...filters, page: pageParam, today });
+  const query = {
+    q: filters.q || undefined,
+    status: filters.status,
+    type: filters.type,
+    technician: filters.technician,
+    due: filters.due,
+    from: filters.from,
+    to: filters.to,
   };
-  const result = await listWorkOrders(db, { ...params, ...filters, today });
-  const href = (page: number) =>
-    listHref("/work-orders", {
-      q: params.q,
-      status: filters.status,
-      type: filters.type,
-      technician: filters.technician,
-      due: filters.due,
-      page,
-    });
-  const filtered =
-    !!params.q || !!filters.status || !!filters.type || !!filters.technician || !!filters.due;
+  const href = (page: number) => listHref("/work-orders", { ...query, page });
+  const exportHref = invalidPeriod ? null : listHref("/api/work-orders/export", query);
+  const filtered = Object.values(query).some(Boolean);
 
   return (
     <PageBody>
@@ -105,12 +119,15 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
         <PageHeader
           title="Work order"
           actions={
-            canCreate ? (
-              <>
-                <CronRunButton />
-                <CreateWoButton />
-              </>
-            ) : null
+            <>
+              <ExportButton href={exportHref} />
+              {canCreate ? (
+                <>
+                  <CronRunButton />
+                  <CreateWoButton />
+                </>
+              ) : null}
+            </>
           }
         >
           {canCreate && lastRun?.ok !== false ? (
@@ -148,12 +165,13 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
             {
               key: "due",
               label: "Tenggat",
-              options: (Object.keys(DUE_FILTER_LABEL) as WoDueFilter[]).map((value) => ({
+              options: (Object.keys(WO_DUE_FILTER_LABEL) as WoDueFilter[]).map((value) => ({
                 value,
-                label: DUE_FILTER_LABEL[value],
+                label: WO_DUE_FILTER_LABEL[value],
               })),
             },
           ]}
+          dateRange={{ label: PERIOD_FILTER_LABEL, fromKey: "from", toKey: "to" }}
         />
         {result.total === 0 ? (
           <EmptyState
