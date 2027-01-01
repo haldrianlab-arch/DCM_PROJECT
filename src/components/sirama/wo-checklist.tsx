@@ -43,6 +43,7 @@ export function WoChecklist({
   items: serverItems,
   canWork,
   startBlocked,
+  photos,
 }: {
   wo: {
     id: string;
@@ -57,6 +58,8 @@ export function WoChecklist({
   canWork: boolean;
   /** Alasan Mulai belum dapat ditekan (tanpa teknisi, teknisi tidak memenuhi syarat). */
   startBlocked: string | null;
+  /** Bagian "Foto bukti" (PR 14), tampil di antara checklist dan catatan hasil. */
+  photos?: React.ReactNode;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -169,6 +172,8 @@ export function WoChecklist({
           ) : null}
         </section>
       ) : null}
+
+      {photos}
 
       {wo.status === "done" ? (
         <section aria-labelledby="wo-result" className="flex flex-col gap-2">

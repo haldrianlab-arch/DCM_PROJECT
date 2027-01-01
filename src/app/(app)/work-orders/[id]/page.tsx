@@ -8,6 +8,7 @@ import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { AssignTechnicianButton, WoAdminActions } from "@/components/sirama/wo-actions";
 import { WoChecklist } from "@/components/sirama/wo-checklist";
 import { WoOrigin } from "@/components/sirama/wo-origin";
+import { WoPhotos } from "@/components/sirama/wo-photos";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Notice } from "@/components/ui/notice";
 import { todayWIB } from "@/domain/dates";
@@ -42,7 +43,8 @@ const linkClass =
  * US-IMP-02 AC3). Semua peran membaca; Teknisi yang ditugaskan dan Admin mengerjakan lewat
  * KOM-37; Admin mengganti teknisi (MOD-08) dan membatalkan (MOD-07). Dibuka dari notifikasi
  * "WO belum punya teknisi" (`?tugaskan=1`), MOD-08 langsung terbuka bila WO masih tanpa teknisi
- * (design.md HAL-05; PR 11).
+ * (design.md HAL-05; PR 11). Foto bukti (US-PHOTO-01, PR 14) tampil di antara checklist dan
+ * catatan hasil.
  */
 export default async function WorkOrderDetailPage({
   params,
@@ -165,6 +167,13 @@ export default async function WorkOrderDetailPage({
         items={wo.items.map((item) => ({ id: item.id, text: item.text, done: item.done }))}
         canWork={canWork}
         startBlocked={startBlocked}
+        photos={
+          <WoPhotos
+            wo={{ id: wo.id, number: wo.number, status: wo.status }}
+            photos={wo.photos.map((photo) => ({ id: photo.id, fileName: photo.fileName }))}
+            canWork={canWork}
+          />
+        }
       />
 
       <WoOrigin wo={wo} />
