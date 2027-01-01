@@ -132,6 +132,20 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
       expect(await names({ warranty: "soon" }, addDays(today, -12))).not.toContain("sw-tor-03");
     });
 
+    it("P1 PR 13: filter habis atau segera habis menggabungkan keduanya (isi Lihat semua Garansi)", async () => {
+      expect(await names({ warranty: "attention" })).toEqual([
+        "srv-app-02",
+        "srv-db-01",
+        "srv-mail-01",
+        "sw-tor-03",
+      ]);
+      // ups-01 (hari ke-88) ikut tepat 30 hari sebelum garansinya habis; srv-db-01 tetap ikut.
+      const later = await names({ warranty: "attention" }, addDays(today, 58));
+      expect(later).toContain("ups-01");
+      expect(later).toContain("srv-db-01");
+      expect(await names({ warranty: "attention" }, addDays(today, 57))).not.toContain("ups-01");
+    });
+
     it("pilihan filter: device function, room, dan rack berurutan nama", async () => {
       const options = await getDeviceFilterOptions(db);
       expect(options.functions).toHaveLength(8);

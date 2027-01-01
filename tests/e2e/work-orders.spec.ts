@@ -350,7 +350,7 @@ test.describe("data demo work order (dibaca saja)", () => {
     await login(page, ANDI);
 
     await test.step("BR-10: HAL-13 Hanya yang terlambat", async () => {
-      await page.goto("/work-orders?overdue=1");
+      await page.goto("/work-orders?due=overdue");
       const row = page.getByRole("row", { name: /Cek fisik server srv-db-01/ });
       await expect(row).toContainText("Dikerjakan");
       await expect(row.getByTestId("overdue-badge")).toHaveText("Terlambat");
