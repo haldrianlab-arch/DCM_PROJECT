@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Versi | 0.20 (foto bukti work order di HAL-15, PR 14) |
-| Tanggal | 1 Januari 2027 |
+| Versi | 0.21 (ekspor Excel rekap work order di HAL-13, PR 15; MOD-11 Won't) |
+| Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
 | Design system | Artifact Design System "SIRAMA" di Claude Design; salinan token di [`specs/design-system/`](design-system/) |
@@ -794,10 +794,17 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **URL:** `/work-orders`. **Template:** TPL-01. **Peran:** semua.
 - **Kolom:** nomor WO, judul, device, jenis, teknisi (atau *"Belum ada teknisi"* dalam teks miring), tenggat, status (ditambah lencana Terlambat bila berlaku).
 - **Pencarian:** nomor WO, judul, nama device.
-- **Filter:** status, jenis, teknisi (termasuk "Belum ada teknisi"), hanya yang terlambat.
+- **Filter:** status, jenis, teknisi (termasuk "Belum ada teknisi"), hanya yang terlambat, periode tenggat (PR 15).
+- **Aksi semua peran:** "Ekspor Excel" (PR 15).
 - **Aksi Admin:** "Buat WO korektif" (HAL-14) dan "Jalankan jadwal otomatis" (PR 11).
 - **Jadwal otomatis (keputusan PR 11, P2):** tombol sekunder *"Jalankan jadwal otomatis"* di kiri "Buat WO korektif", hanya Admin, tanpa ikon dan tanpa dialog konfirmasi (menjalankan dua kali tidak membuat WO atau notifikasi ganda). Menjalankan aturan yang sama dengan jadwal otomatis pagi (F4) saat itu juga, untuk demo, preview, dan bila jadwal pagi terlambat. Toast *"Jadwal otomatis selesai: 1 WO dibuat, 4 notifikasi"* atau *"Jadwal otomatis selesai: tidak ada WO atau notifikasi baru"*; bila sebagian gagal *"Jadwal otomatis gagal sebagian. Jalankan lagi; WO dan notifikasi tidak akan ganda."* Di bawah judul (Admin), keterangan kecil `ink-muted`: *"Jadwal otomatis terakhir berjalan 1 Jan 2027, 07.12 WIB: 1 WO dibuat, 4 notifikasi."* (atau *"... : tidak ada WO atau notifikasi baru."*, *"Jadwal otomatis sedang berjalan sejak ..."*, atau *"Jadwal otomatis belum pernah berjalan."*). Bila eksekusi terakhir gagal, keterangan diganti KOM Notice peringatan *"Jadwal otomatis terakhir gagal (1 Jan 2027, 07.12 WIB). Jalankan lagi; WO dan notifikasi tidak akan ganda."*
 - **Keputusan PR 10 (P6):** cari *"Cari nomor WO, judul, atau device"* (setiap kata harus cocok); filter Status (empat status), Jenis, Teknisi (teknisi yang pernah ditugaskan, ditambah *"Belum ada teknisi"*), dan Tenggat berisi *"Hanya yang terlambat"* (`?due=overdue`; sebelum PR 13 `?overdue=1`) dan *"7 hari ke depan"* (`?due=week`, ditambah PR 13). Urutan: WO terbuka dulu (tenggat terdekat, sehingga yang terlambat paling atas), lalu WO tertutup (tenggat terbaru dulu); 25 baris per halaman. Baris dapat diklik ke HAL-15. Lencana Terlambat: KOM-12 pekat (`status-red`, teks putih, ikon `triangle-alert`, teks *"Terlambat"*) di samping lencana status, juga di HAL-15, HAL-03, HAL-10, dan HAL-18. Kosong: *"Belum ada work order."* (Admin: tombol "Buat WO korektif") / *"Tidak ada work order yang cocok."*
+- **Keputusan PR 15 (P1-P5 = A), Ekspor Excel:**
+  - Filter **"Periode tenggat"**: dua pemilih tanggal *"Dari"* dan *"Sampai"* (KOM-07) di bar filter KOM-18, sama dengan filter tanggal HAL-27 (`?from=`, `?to=`, inklusif). Chip *"Periode tenggat: 1 Des 2026 - 31 Des 2026"*. Tanggal akhir sebelum tanggal awal: pesan *"Tanggal akhir tidak boleh sebelum tanggal awal."* di bawah bar filter dan periode diabaikan.
+  - Tombol sekunder **"Ekspor Excel"** (ikon `file-spreadsheet`) paling kiri di header, untuk semua peran. Tombol mengunduh berkas berisi semua WO yang cocok dengan filter yang sedang aktif (semua halaman, urutan sama). Periode terbalik: tombol nonaktif.
+  - Nama berkas *"rekap-wo-2026-12-01-sd-2026-12-31.xlsx"*; tanpa periode *"rekap-wo-semua-<tanggal unduh>.xlsx"*.
+  - Sheet **Ringkasan**: judul *"Rekap work order SIRAMA"*, baris *"Periode tenggat"*, *"Filter lain"* (*"Tidak ada"* bila kosong), *"Diunduh"* (*"2 Jan 2027, 10.15 WIB oleh Sari (Viewer)"*), lalu *"Jumlah work order"*, jumlah per status, *"Terlambat (masih terbuka)"*, *"Selesai tepat waktu"* (persen, *"-"* bila belum ada WO Selesai), tabel Jenis, dan tabel Teknisi (Jumlah, Selesai, Terlambat; *"Belum ada teknisi"* di baris terakhir).
+  - Sheet **Work order**: judul kolom tebal dan tetap terlihat saat digulir, dengan filter Excel. Kolom: Nomor, Judul, Jenis, Status, Terlambat (*"Ya"*/*"Tidak"*), Device, Asset tag, Lokasi (*"Ruang Server Gedung A · RK-A01 · U10-U11"*), Teknisi, Tenggat (dd/mm/yyyy), Dimulai dan Selesai (dd/mm/yyyy hh:mm, WIB), Checklist (*"3 dari 5"*, *"-"* tanpa checklist), Foto bukti (jumlah), Catatan hasil / alasan batal, Dibuat oleh (*"Sistem"* untuk WO preventif otomatis).
 - **Referensi:** US-WO-05, US-WO-06 AC4.
 
 ### HAL-14 Form work order korektif
@@ -1026,7 +1033,8 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Jenis:** panel yang meluncur dari kiri. **Dibuka dari:** tombol menu di header ringkas HP.
 - **Isi:** sama dengan sidebar (§5.3), ditambah nama dan peran user, tautan "Akun saya" (HAL-31, Should), dan tombol "Keluar" di bawah.
 
-### MOD-11 Port (Should)
+### MOD-11 Port (Won't, PRD keputusan 57)
+- **Tidak dibangun:** port per device tidak diubah; perangkat dengan port berbeda dicatat sebagai model baru. Rancangan di bawah disimpan sebagai catatan.
 - **Template:** TPL-04. **Dibuka dari:** HAL-10 tab Port & cable ("Tambah port" atau "Ubah port").
 - **Field:** nama; jenis (KOM-09: Data, Power inlet, Power outlet; terkunci pada mode ubah bila port tersambung, dengan keterangan *"Jenis tidak dapat diubah selama port tersambung cable."*); tipe konektor (opsional); checkbox Uplink (hanya untuk jenis Data).
 - **Teks bantuan:** *"Perubahan hanya berlaku untuk device ini. Model dan device lain tidak berubah."*
@@ -1141,3 +1149,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.18 | 1 Jan 2027 | Keputusan PR 12 (P1-P3). **Diubah:** KOM-41 (SVG berukuran fisik, satu gambar untuk layar dan unduhan, pita putih, nama dua baris, font, hitam putih), HAL-10 bagian PR 12 (seksi Label QR untuk semua peran, tombol "Unduh label" Admin), HAL-30 (kode dalam huruf besar, status 404) |
 | 0.19 | 1 Jan 2027 | Keputusan PR 13 (P1, P2, P4). **Diubah:** HAL-02 bagian PR 13 (judul bagian, isi item, urutan, batas, teks kosong, langkah awal per peran), KOM-34 (cookie pilihan room, elevation mini depan/belakang, kW, site tanpa room), HAL-08 filter garansi *"Habis atau segera habis"*, HAL-13 filter Tenggat *"7 hari ke depan"* dan parameter `?due=`, KOM-19 warna tabel (kepala kolom `muted`, zebra `canvas`, disorot `muted`) |
 | 0.20 | 1 Jan 2027 | Keputusan PR 14 (P2-P4). **Baru:** HAL-15 bagian Foto bukti (US-PHOTO-01): letak di antara checklist dan catatan hasil, grid foto, tombol "Tambah foto", hapus dengan MOD-06, teks bantu, toast, dan pesan galat |
+| 0.21 | 2 Jan 2027 | Keputusan PR 15 (P1-P5). **Baru:** HAL-13 filter "Periode tenggat" dan tombol "Ekspor Excel" untuk semua peran, isi berkas (sheet Ringkasan dan Work order, nama berkas). **Diubah:** MOD-11 Port menjadi Won't (PRD keputusan 57) |

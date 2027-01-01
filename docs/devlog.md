@@ -6,7 +6,27 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 13 di-merge ke `main` (PR 13 Dashboard, PR #27, 1 Jan 2027; tanpa migrasi dan tanpa perubahan data demo, produksi tidak di-seed ulang). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, Notifikasi, dan QR berjalan. Bukti testing kini dibuat di GitHub Actions lewat label `evidence` (rencana 13b, branch `chore/evidence-ci`). Berikutnya PR 14 (upload foto bukti WO, US-PHOTO-01) dan PR 15 (ekspor Excel rekap WO) untuk UAS Pemrograman Web.
+**Status saat ini:** Tahap Build. PR 1 sampai PR 14 di-merge ke `main` (PR 14 Foto bukti WO, PR #29, 2 Jan 2027; migrasi `0002_work_order_photos` berjalan otomatis di build produksi, tanpa seed ulang). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order (dengan foto bukti di Vercel Blob `sirama-foto`), Tugas saya, Notifikasi, dan QR berjalan. Bukti testing dibuat di GitHub Actions lewat label `evidence`. Sedang dikerjakan: PR 15 ekspor Excel rekap WO (branch `feat/15-ekspor-excel-wo`). Sisa Should yang akan dikerjakan: Kalender, Akun saya (ganti password sendiri), cetak label QR massal; US-DEV-06 port per device menjadi Won't (keputusan 57).
+
+---
+
+## Sesi 31: merge PR 14, PR 15 ekspor Excel rekap WO (Tahap Build)
+
+**Dikerjakan**
+- Tim menyetujui preview PR 14. Bukti testing di GitHub Actions (run 53214364554): unit 1.038, integrasi 414, E2E 191 lulus + 11 dilewati; "Tes per PR" PR 14 = 21 unit, 11 integrasi, 2 skenario, cocok. PR #29 di-merge; deploy produksi berhasil (migrasi tabel foto di build), route foto produksi menjawab 401 tanpa login. Tanpa seed.
+- Tim bertanya apa saja yang belum dikerjakan. Sisa Should: Kalender (menu ada, halaman belum), Akun saya/ganti password sendiri, cetak label massal, port per device. US-CAT-03 dan US-RAK-03 ternyata sudah selesai (PR 4, 5, 6).
+- Rencana `plans/15-ekspor-excel-wo.md` (US-WO-08). Tim bertanya nilai bisnis ekspor Excel; dijelaskan: laporan bulanan ke atasan, bukti audit/akreditasi, diolah lagi (device yang sering rusak, beban teknisi), arsip. Tim menyerahkan pilihan: P1-P5 = A, ditambah jumlah per teknisi di Ringkasan.
+- Kode di branch `feat/15-ekspor-excel-wo` (di-rebase ke `main` setelah PR 14): `domain/wo-export.ts` (isi sheet Ringkasan dan Work order, tanggal Excel WIB, tepat waktu, nama berkas), `woListFiltersOf` dipakai bersama halaman dan route, filter periode tenggat `?from=`/`?to=` di `listWhere`, `listWorkOrdersForExport`, `countWorkOrders`, `server/wo-export-file.ts`, route `GET /api/work-orders/export`, tombol "Ekspor Excel" dan filter "Periode tenggat" di HAL-13. Paket `write-excel-file` 4.1.24 dan dev `read-excel-file` 9.3.35.
+- Temuan: `autoFilter: true` di `write-excel-file` butuh data berbentuk objek; untuk data baris rentang sel ditulis sendiri.
+- Tes baru: 18 unit, 7 integrasi, 2 skenario E2E (4 run). Dijalankan terhadap dev: `wo-export.test.ts` unit 18/18, integrasi 7/7, `work-order-queries` 20/20, `wo-export.spec` + `work-orders.spec` 16/16.
+- Dokumen: PRD v0.19 (US-WO-08, US-DEV-06 Won't, keputusan 57-58), design.md v0.21 (HAL-13, MOD-11 Won't), tech.md v0.19 (T4, §2, §9.2, §15), `docs/penjelasan/pr-15-ekspor-excel-wo.md`, `DOKUMEN.md`, README.
+
+**Keputusan**
+- US-DEV-06 (ubah port per device) menjadi Won't: perangkat khusus dicatat sebagai model baru (keputusan tim 2 Jan 2027).
+- Urutan berikutnya: PR 16 Kalender, PR 17 Akun saya, PR 18 cetak label massal.
+
+**Berikutnya**
+- Tim meninjau preview PR 15 (filter periode, unduh dan buka berkas di Excel). Setelah oke: label `evidence`, cocokkan "Tes per PR" (PR 15 = 18 unit, 7 integrasi, 2 skenario), commit `docs/testing/` terakhir.
 
 ---
 

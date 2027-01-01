@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.18 (foto bukti work order: AC US-PHOTO-01, Vercel Blob) |
-| Tanggal | 1 Januari 2027 |
+| Versi | 0.19 (ekspor Excel rekap work order US-WO-08; US-DEV-06 menjadi Won't) |
+| Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -137,9 +137,9 @@ Memantau kondisi tanpa mengubah data, sering dari HP. Peran yang sama juga cocok
 | Prioritas | Fitur |
 |---|---|
 | **Must** | Login + peran; manajemen user; Site → Room → Rack; elevation rack; katalog Manufacturer/Model/Device function; device dengan validasi posisi; device tanpa rack (berdiri di lantai room); port otomatis dari model; cable data dan daya; estimasi daya per rack; maintenance plan berulang; WO preventif otomatis (cron) dan korektif manual; nomor WO otomatis; checklist; penugasan berdasarkan keahlian; notifikasi in-app untuk Teknisi dan Admin; Admin mengatur ulang password user; impact analysis berantai untuk daya dan data (US-IMP-04, US-IMP-05); indikator jalur daya cadangan; QR per device; pencarian; dashboard; audit log; seed data; semua halaman tidak rusak di HP |
-| **Should** | Cetak label QR massal (satu lembar A4); kalender WO (termasuk tenggat maintenance plan yang belum menjadi WO); kapasitas daya rack dengan peringatan; pola rentang port template dan duplikat model; tambah/ubah/hapus port per device; user mengganti password sendiri |
+| **Should** | Cetak label QR massal (satu lembar A4); kalender WO (termasuk tenggat maintenance plan yang belum menjadi WO); kapasitas daya rack dengan peringatan; pola rentang port template dan duplikat model; user mengganti password sendiri |
 | **Could** | Kolom IP management per device; WO untuk rack atau room; daya per device yang berbeda dari modelnya; foto dampak saat pekerjaan dimulai; WO korektif lanjutan dari WO lain; foto bukti maintenance (dikerjakan PR 14 untuk UAS Pemrograman Web, US-PHOTO-01, Vercel Blob); trace cable menembus patch panel; visual graf topologi; persetujuan WO; vendor sebagai data terpisah (bukan teks); import CSV; notifikasi email; pindahkan device ke device function lain saat menghapus device function; optimasi tampilan HP untuk semua halaman; simulasi pembacaan data device; mode gelap; pemindai QR di dalam aplikasi |
-| **Won't** | IPAM penuh (prefix, VLAN, alokasi IP); virtualisasi; VPN; wireless; circuits; pembacaan data dari device fisik sungguhan (SNMP/IPMI/LLDP); pengadaan barang (status "Dipesan") |
+| **Won't** | Tambah/ubah/hapus port per device (US-DEV-06, keputusan 57: dibuat sebagai model baru); IPAM penuh (prefix, VLAN, alokasi IP); virtualisasi; VPN; wireless; circuits; pembacaan data dari device fisik sungguhan (SNMP/IPMI/LLDP); pengadaan barang (status "Dipesan") |
 
 ---
 
@@ -258,7 +258,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** Given device belum pernah punya WO, When dihapus, Then device beserta port dan cable-nya terhapus permanen setelah konfirmasi. Maintenance plan device itu (yang belum pernah menghasilkan WO) ikut terhapus, dan jumlahnya disebut di konfirmasi.
 - **AC2:** Given device sudah punya riwayat WO, When dihapus, Then ditolak dengan saran mengubah statusnya menjadi Pensiun.
 
-**US-DEV-06 (Should)** Sebagai Admin, saya ingin menyesuaikan port sebuah device tanpa mengubah model, misalnya saat server ditambah kartu jaringan.
+**US-DEV-06 (Won't, keputusan 57)** Sebagai Admin, saya ingin menyesuaikan port sebuah device tanpa mengubah model, misalnya saat server ditambah kartu jaringan.
 - **AC1:** When Admin menambah port (nama, jenis, tipe konektor) pada device, Then port tersimpan hanya pada device itu dan ditandai "ditambahkan manual".
 - **AC2:** When Admin mengubah nama atau tipe konektor port, Then hanya port device itu yang berubah; port template model dan device lain tidak berubah. Jenis port tidak dapat diubah selama port tersambung cable.
 - **AC3:** Given port tersambung cable, When dihapus, Then ditolak dengan saran melepas cable terlebih dahulu. Port kosong dapat dihapus setelah konfirmasi.
@@ -334,6 +334,13 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 
 **US-WO-07 (Could)** Sebagai Admin, saya ingin membuat WO korektif lanjutan dari WO lain, misalnya saat teknisi menemukan kerusakan ketika mengerjakan WO preventif.
 - **AC1:** WO lanjutan menampilkan "Lanjutan dari WO-xxxx" (dapat diklik), dan WO asal menampilkan daftar WO lanjutannya.
+
+**US-WO-08 (Could, dikerjakan PR 15)** Sebagai user, saya ingin mengunduh rekap work order per periode dalam format Excel untuk laporan, bukti audit, dan diolah lagi.
+- **AC1:** Given daftar Work order dengan filter periode tenggat (dari-sampai, inklusif) dan filter lain (status, jenis, teknisi, tenggat, pencarian), When saya menekan "Ekspor Excel", Then terunduh berkas `.xlsx` berisi semua WO yang cocok (bukan hanya satu halaman), dengan urutan yang sama dengan daftar.
+- **AC2:** Berkas berisi dua sheet: **Ringkasan** (periode, filter lain, waktu unduh dan pengunduh, jumlah per status, terlambat, persentase selesai tepat waktu, jumlah per jenis, dan per teknisi) dan **Work order** (satu baris per WO: nomor, judul, jenis, status, terlambat, device, asset tag, lokasi, teknisi, tenggat, dimulai, selesai, checklist, jumlah foto bukti, catatan hasil atau alasan batal, pembuat). Tanggal berformat tanggal Excel.
+- **AC3:** Tanggal akhir sebelum tanggal awal: pesan tampil di bar filter, periode diabaikan di daftar, dan ekspor tidak dapat dijalankan.
+- **AC4:** Ekspor wajib login dan boleh untuk semua peran (sama dengan hak melihat WO, §5).
+- **AC5:** Tidak ada WO yang cocok: berkas tetap terunduh dengan Ringkasan bernilai 0 dan sheet Work order berisi judul kolom saja.
 
 **US-NOTIF-01 (Must)** Sebagai Teknisi, saya ingin menerima notifikasi di aplikasi.
 - **AC1:** When WO ditugaskan kepada saya (saat dibuat atau saat teknisi diganti), Then saya menerima notifikasi.
@@ -675,6 +682,8 @@ Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eks
 | 54 | Cakupan notifikasi jadwal otomatis | Notifikasi "WO tanpa teknisi" untuk setiap WO preventif Terjadwal tanpa teknisi; pengingat tenggat juga untuk WO yang sudah lewat; teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang; batas 7 dan 3 hari tetap, tidak diatur user (catatan US-WO-01, US-NOTIF-03; PR 11 P3, P4). Alasan: tidak ada WO yang terlewat tanpa diketahui, dan batas yang bisa diubah menambah halaman pengaturan tanpa kebutuhan nyata |
 | 55 | Jadwal otomatis dari tombol dan seed | Admin dapat menjalankan jadwal otomatis dari HAL-13; seed menjalankannya sekali sehingga data demo berisi 6 notifikasi (Lampiran A; PR 11 P2, P5). Alasan: cron Vercel hanya berjalan di produksi sekali sehari, sedangkan demo dan preview perlu melihat hasilnya saat itu juga |
 | 56 | Foto bukti WO (PR 14, UAS Pemrograman Web) | US-PHOTO-01 dikerjakan dengan Vercel Blob private (bukan Cloudinary): tanpa akun dan secret tambahan, foto tanpa URL publik dan dibuka lewat server yang mengecek login. Foto opsional, paling banyak 3 per WO, dikecilkan di browser, hanya selama Dikerjakan; semua peran yang membuka WO dapat melihat (P1-P4 = A) |
+| 57 | Port per device (US-DEV-06) | Dipindah dari Should ke Won't (keputusan tim 2 Jan 2027): perangkat dengan konfigurasi khusus (misalnya server ditambah kartu jaringan) biasanya dibeli beberapa unit dengan spesifikasi sama, sehingga dicatat sebagai model baru dengan port template sendiri |
+| 58 | Ekspor Excel rekap WO (PR 15, UAS Pemrograman Web) | US-WO-08: periode dihitung dari tenggat, dipilih sebagai filter di daftar Work order sehingga yang diekspor sama dengan yang tampil, semua peran boleh, dua sheet (Ringkasan dan Work order), paket `write-excel-file` (P1-P5 = A) |
 
 ---
 
@@ -748,7 +757,7 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | Vendor | O | Teks |
 | Akhir garansi | O | |
 
-### Port (disalin dari port template saat device dibuat; dapat disesuaikan, US-DEV-06)
+### Port (disalin dari port template saat device dibuat; tidak diubah per device, keputusan 57)
 | Field | Sifat | Keterangan |
 |---|:---:|---|
 | Device | S | |
@@ -848,3 +857,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.16 | 30 Des 2026 | **Catatan US-WO-02, US-WO-03, US-WO-04:** aturan kecil WO (tenggat, WO tidak dapat diubah kecuali teknisi, Mulai, centang, audit, notifikasi di aplikasi). **Catatan US-IMP-03:** label "Jalur cadangan sedang Maintenance". **Lampiran A:** 16 WO demo dan plan `ups-02` (20 plan). Keputusan 51-53 (PR 10, P1-P5). |
 | 0.17 | 31 Des 2026 | **Catatan US-WO-01, US-NOTIF-03:** cakupan notifikasi jadwal otomatis (WO tanpa teknisi, pengingat yang sudah lewat, sekali per WO), teknisi bawaan yang tidak memenuhi BR-12, tombol "Jalankan jadwal otomatis". **Lampiran A:** 6 notifikasi demo dari seed. Keputusan 54-55 (PR 11, P2-P5). |
 | 0.18 | 1 Jan 2027 | **US-PHOTO-01 AC1-AC5** (Could, dikerjakan PR 14 untuk UAS Pemrograman Web): foto bukti WO disimpan di Vercel Blob private, bukan Cloudinary. **Lampiran C Work order:** field Foto bukti. Keputusan 56 (P1-P4). |
+| 0.19 | 2 Jan 2027 | **US-WO-08 AC1-AC5** (Could, dikerjakan PR 15 untuk UAS Pemrograman Web): ekspor Excel rekap WO per periode tenggat. **US-DEV-06** dipindah ke Won't (MoSCoW, Lampiran C Port). Keputusan 57-58. |
