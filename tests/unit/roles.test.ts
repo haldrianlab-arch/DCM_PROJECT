@@ -55,6 +55,24 @@ describe("isSafeNextPath (cegah pengalihan ke situs lain)", () => {
     "/x\nSet-Cookie: a=b",
   ])("menolak %j", (p) => expect(isSafeNextPath(p)).toBe(false));
 
+  it("alur pindai QR (PR 12): tujuan /a/<asset tag> diterima, situs lain ditolak", () => {
+    for (const path of ["/a/DCM-0001", "/a/dcm-0001", "/a/DCM-10000", "/a/DCM-0001?x=1"]) {
+      expect(isSafeNextPath(path), path).toBe(true);
+    }
+    for (const path of [
+      "https://evil.example/a/DCM-0001",
+      "//evil.example/a/DCM-0001",
+      "/\\evil.example/a/DCM-0001",
+      "\\\\evil.example/a/DCM-0001",
+      "http:/evil.example",
+      "/a/DCM-0001\t//evil.example",
+      "/a/DCM-0001\r\nLocation: https://evil.example",
+      " /a/DCM-0001",
+    ]) {
+      expect(isSafeNextPath(path), JSON.stringify(path)).toBe(false);
+    }
+  });
+
   it("menolak bukan string dan path terlalu panjang", () => {
     expect(isSafeNextPath(undefined)).toBe(false);
     expect(isSafeNextPath(["/devices"])).toBe(false);

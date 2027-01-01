@@ -6,6 +6,7 @@ import { addDays, todayWIB } from "@/domain/dates";
 import { getDb } from "@/server/db/client";
 import { deviceFunctions, devices, racks, rooms, workOrders } from "@/server/db/schema";
 import {
+  findDeviceByAssetTag,
   getDeviceDetail,
   getDeviceFilterOptions,
   getDeviceFormOptions,
@@ -234,6 +235,39 @@ describe.skipIf(!canRunAuthTests)("query device", () => {
 
     it("id yang tidak ada → null", async () => {
       expect(await getDeviceDetail(db, "6f1c2b8e-4a5d-4c3b-9e7f-1a2b3c4d5e6f")).toBeNull();
+    });
+  });
+
+  describe("tujuan pindai QR: cari lewat asset tag (US-QR-02)", () => {
+    it("asset tag demo → device yang benar (AC1)", async () => {
+      const [row] = await db.select().from(devices).where(eq(devices.name, "srv-web-01"));
+      expect(await findDeviceByAssetTag(db, "DCM-0001")).toEqual({
+        id: row.id,
+        assetTag: "DCM-0001",
+        name: "srv-web-01",
+      });
+    });
+
+    it("asset tag tidak terdaftar → null", async () => {
+      expect(await findDeviceByAssetTag(db, "DCM-9999")).toBeNull();
+    });
+
+    it("nama device diubah: QR lama tetap membuka device yang sama (AC3)", async () => {
+      await withRollback(async (tx) => {
+        const [row] = await tx.select().from(devices).where(eq(devices.name, "srv-web-01"));
+        await tx.update(devices).set({ name: "srv-web-01-baru" }).where(eq(devices.id, row.id));
+        expect(await findDeviceByAssetTag(tx, row.assetTag)).toEqual({
+          id: row.id,
+          assetTag: row.assetTag,
+          name: "srv-web-01-baru",
+        });
+      });
+    });
+
+    it("device Pensiun tetap ditemukan (stiker masih menempel di barangnya)", async () => {
+      const [row] = await db.select().from(devices).where(eq(devices.name, "srv-old-01"));
+      expect(row.status).toBe("retired");
+      expect(await findDeviceByAssetTag(db, row.assetTag)).toMatchObject({ id: row.id });
     });
   });
 });
