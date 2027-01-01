@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatModelSpec,
   formatNumber,
+  formatKilowatt,
   formatPercent,
   formatU,
   formatUnitRange,
@@ -28,6 +29,14 @@ describe("format angka Indonesia (design.md §6.5)", () => {
     expect(formatU(8.5)).toBe("8,5U");
     expect(formatU(42)).toBe("42U");
     expect(formatPercent(21)).toBe("21%");
+  });
+
+  it("kilowatt ringkas satu desimal untuk peta room (KOM-34)", () => {
+    expect(formatKilowatt(3400)).toBe("3,4 kW");
+    expect(formatKilowatt(3450)).toBe("3,5 kW");
+    expect(formatKilowatt(12500)).toBe("12,5 kW");
+    expect(formatKilowatt(2000)).toBe("2 kW");
+    expect(formatKilowatt(0)).toBe("0 kW");
   });
 
   it("nomor U tanpa nol di depan, rentang U12-U13", () => {

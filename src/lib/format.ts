@@ -18,6 +18,16 @@ export function formatWatt(value: number): string {
   return `${formatNumber(value)} W`;
 }
 
+const kilowattFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+
+/**
+ * 3400 → "3,4 kW": estimasi daya ringkas di peta room (KOM-34), yang kolomnya sempit. Halaman
+ * lain memakai `formatWatt`.
+ */
+export function formatKilowatt(watt: number): string {
+  return `${kilowattFormat.format(watt / 1000)} kW`;
+}
+
 /** 8.5 → "8,5U" (jumlah U, design.md §6.5). */
 export function formatU(value: number): string {
   return `${formatNumber(value)}U`;
