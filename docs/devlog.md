@@ -6,11 +6,11 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 11 di-merge ke `main` (PR 11 cron dan notifikasi, PR #23, 1 Jan 2027). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 11 pada 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi, satu `cron_runs` pemicu seed; audit kosong). Cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) kini menjalankan jadwal otomatis di produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, dan Notifikasi (lonceng dan HAL-05) berjalan. Berikutnya PR 12 (QR).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 12 di-merge ke `main` (PR 12 QR, PR #25, 1 Jan 2027; tanpa migrasi dan tanpa perubahan data demo, produksi tidak di-seed ulang). Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi, satu `cron_runs` pemicu seed; audit kosong). Cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) kini menjalankan jadwal otomatis di produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, Notifikasi (lonceng dan HAL-05), dan QR (label di detail device, Unduh label, pindai `/a/[asset-tag]`) berjalan. Berikutnya PR 13 (Dashboard), PR terakhir sebelum rilis R2.
 
 ---
 
-## Sesi 27: PR 12 QR, rencana dan kode (Tahap Build)
+## Sesi 27: PR 12 QR, rencana, kode, dan merge (Tahap Build)
 
 **Dikerjakan**
 - Rencana `plans/12-qr.md`. Keputusan tim 1 Jan 2027: P1-P4 semua A (label SVG berukuran fisik; satu route `/api/qr/[assetTag]` menghasilkan label KOM-41 utuh untuk pratinjau dan unduhan; `/a/[assetTag]` sebagai halaman dengan HAL-30 *"Asset tag [kode] tidak terdaftar."*; tanpa seed preview dan tanpa seed ulang produksi karena data demo tidak berubah). Connection string preview tidak diminta.
@@ -28,7 +28,9 @@ diambil beserta alasannya, dan langkah berikutnya.
 - Tes `?next=` baru ditulis dalam satu `it(` berjudul tetap agar label PR di bukti testing tidak keliru (DOKUMEN.md no. 9).
 
 **Berikutnya**
-- Tim me-merge PR #25 setelah CI hijau (`docs/testing/` sudah commit terakhir). Setelah merge: status devlog, README baris Build (tanpa seed produksi); uji pindai label dari produksi dengan HP.
+- `docs/testing/` di-commit sebagai commit terakhir, CI hijau, dan tim me-merge PR #25 pada 1 Jan 2027 (`6f08b14`). Produksi tidak di-seed (P4). Branch `docs/status-pr-12`: status devlog, README baris Build, `DOKUMEN.md`.
+- Uji pindai label dari produksi dengan HP (unduh label dari `dcmproject.vercel.app` agar QR menunjuk domain utama).
+- PR 13 Dashboard (US-DASH-01 dengan peta room KOM-34; tech.md §15), lalu rilis R2.
 
 ---
 
