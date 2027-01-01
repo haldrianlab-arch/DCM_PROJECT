@@ -19,6 +19,10 @@ test.afterEach(async ({ page }) => {
 const GEDUNG_A = "Ruang Server Gedung A · 4 rack";
 const GEDUNG_B = "Ruang Server Gedung B · 0 rack";
 
+// Navigasi pertama ke halaman tujuan bisa menunggu kompilasi server dev dan latensi Neon saat
+// banyak worker berjalan (pola yang sama dengan catalog.spec dan qr.spec).
+const NAV = { timeout: 15_000 };
+
 async function openDashboard(page: Page, email: string) {
   await login(page, email);
   await page.goto("/dashboard");
@@ -44,7 +48,7 @@ test.describe("US-DASH-01 dashboard", () => {
     }
     await jeda(page);
     await summary.getByRole("link", { name: /Maintenance/ }).click();
-    await expect(page).toHaveURL("/devices?status=maintenance");
+    await expect(page).toHaveURL("/devices?status=maintenance", NAV);
     await expect(page.getByRole("row", { name: /srv-db-01/ })).toBeVisible();
     await jeda(page);
 
@@ -54,7 +58,7 @@ test.describe("US-DASH-01 dashboard", () => {
     await expect(map.getByTestId("room-map-rack")).toHaveCount(4);
     await expect(map.getByRole("link", { name: /^RK-A01: utilisasi \d+%/ })).toContainText(/kW/);
     await map.getByRole("link", { name: /^RK-A01:/ }).click();
-    await expect(page).toHaveURL(/\/racks\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/racks\/[0-9a-f-]{36}$/, NAV);
     await expect(page.getByRole("heading", { level: 1, name: "RK-A01" })).toBeVisible();
     await jeda(page);
   });
@@ -107,7 +111,7 @@ test.describe("US-DASH-01 dashboard", () => {
     );
     await jeda(page);
     await overdue.getByRole("link", { name: /Cek fisik server srv-db-01/ }).click();
-    await expect(page).toHaveURL(/\/work-orders\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/work-orders\/[0-9a-f-]{36}$/, NAV);
     await expect(
       page.getByRole("heading", { level: 1, name: /Cek fisik server srv-db-01/ }),
     ).toBeVisible();
@@ -115,7 +119,7 @@ test.describe("US-DASH-01 dashboard", () => {
     await page.goBack();
     const attention = page.getByRole("region", { name: "Perlu perhatian" });
     await attention.getByRole("link", { name: "Lihat semua" }).click();
-    await expect(page).toHaveURL("/work-orders?due=week");
+    await expect(page).toHaveURL("/work-orders?due=week", NAV);
     await expect(page.getByRole("list", { name: "Filter aktif" })).toContainText("7 hari ke depan");
     await expect(page.getByRole("row", { name: /Cek fisik server srv-db-01/ })).toBeVisible();
     await jeda(page);
@@ -126,12 +130,12 @@ test.describe("US-DASH-01 dashboard", () => {
     await expect(warranty).toContainText("Garansi habis");
     await expect(warranty).toContainText("Garansi segera habis");
     await warranty.getByRole("link", { name: /srv-db-01/ }).click();
-    await expect(page).toHaveURL(/\/devices\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/devices\/[0-9a-f-]{36}$/, NAV);
     await expect(page.getByRole("heading", { level: 1, name: "srv-db-01" })).toBeVisible();
 
     await page.goBack();
     await warranty.getByRole("link", { name: "Lihat semua" }).click();
-    await expect(page).toHaveURL("/devices?warranty=attention");
+    await expect(page).toHaveURL("/devices?warranty=attention", NAV);
     await expect(page.getByRole("list", { name: "Filter aktif" })).toContainText(
       "Habis atau segera habis",
     );
