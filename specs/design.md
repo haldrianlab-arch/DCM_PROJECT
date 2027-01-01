@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.19 (Dashboard: HAL-02, KOM-34; filter HAL-08 dan HAL-13; warna tabel KOM-19) |
+| Versi | 0.20 (foto bukti work order di HAL-15, PR 14) |
 | Tanggal | 1 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -817,10 +817,19 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
   2. **Belum ada teknisi:** bila teknisi kosong, tampil pemberitahuan *"WO ini belum punya teknisi dan belum dapat dimulai."* dengan tombol Admin "Tugaskan teknisi" (MOD-08).
   3. KOM-36 versi ringkas (untuk WO preventif dan korektif; dihitung dari data cable saat ini).
   4. KOM-37 checklist pengerjaan.
-  5. KOM-44 info asal WO.
+  5. **Foto bukti** (US-PHOTO-01, PR 14), di antara checklist dan catatan hasil.
+  6. KOM-44 info asal WO.
 - **Tombol aksi utama** ("Mulai pekerjaan" atau "Selesaikan pekerjaan", dari KOM-37) menempel di bawah layar di HP (di atas bar navigasi). Hanya tampil untuk teknisi yang ditugaskan dan Admin.
 - **Aksi Admin di header:** "Ganti teknisi" (MOD-08; untuk Terjadwal dan Dikerjakan), "Batalkan" (MOD-07; untuk Terjadwal dan Dikerjakan).
 - **Keputusan PR 10 (P6):** baris jenis di header berisi *"Preventif"* atau *"Korektif"*. Info teknisi kosong ditulis *"Belum ada teknisi"* (miring). "Ganti teknisi" hanya tampil bila sudah ada teknisi; bila belum, tombol "Tugaskan teknisi" ada di pemberitahuan. Teknisi lain dan Viewer melihat halaman yang sama tanpa tombol. Bila device punya WO Dikerjakan lain, MOD-07 tidak menyebut device kembali Aktif.
+- **Keputusan PR 14 (P2-P4), Foto bukti:**
+  - Judul *"Foto bukti · n dari 3"*. Bagian tampil untuk semua peran bila WO punya foto; selama WO Dikerjakan juga tampil (kosong) bagi teknisi yang ditugaskan dan Admin. WO Terjadwal tanpa foto tidak menampilkan bagian ini.
+  - Teks bantu (hanya bagi yang dapat menambah): *"Opsional. Paling banyak 3 foto; foto dikecilkan sebelum dikirim."* Kosong: *"Belum ada foto."*
+  - Foto tampil sebagai kotak persegi (grid 3 kolom di HP, kotak 160 px berjajar di desktop, sudut `radius-card`, garis `line`); klik membuka foto ukuran penuh di tab baru. Teks alternatif *"Foto bukti 1 WO-0012"*.
+  - Tombol sekunder "Tambah foto" (ikon `camera`) membuka pemilih berkas (di HP: kamera atau galeri). Foto dikecilkan di browser ke sisi terpanjang 1.600 px (JPEG) sebelum dikirim; selama mengirim tombol menampilkan indikator memuat. Sudah 3 foto: tombol nonaktif dan teks bantu berganti *"Sudah 3 foto. Hapus salah satu untuk mengganti."*
+  - Tombol hapus ikon `trash-2` di pojok kanan atas setiap foto (label aksesibel *"Hapus Foto bukti 1 WO-0012"*) membuka MOD-06: judul *"Hapus foto ini?"*, isi *"Foto dihapus permanen dari work order ini."*, tombol bahaya "Hapus foto".
+  - Toast *"Foto ditambahkan"* dan *"Foto dihapus"*. Pesan galat (FormError di bawah foto): *"Foto harus berformat JPEG, PNG, atau WebP."*, *"Ukuran foto paling besar 2 MB."*, *"Satu work order paling banyak 3 foto. Hapus salah satu foto terlebih dahulu."*, *"Foto tidak dapat dibaca. Pilih foto JPEG, PNG, atau WebP."*, *"Foto tidak terkirim. Periksa koneksi lalu coba lagi."*, *"Foto dapat ditambahkan setelah pekerjaan dimulai."*, dan *"WO-0012 sudah berstatus Selesai. Foto tidak dapat diubah lagi."*
+  - Setelah Selesai atau Dibatalkan, foto tetap tampil tanpa tombol tambah dan hapus. Teknisi lain dan Viewer selalu melihat tanpa tombol.
 - **Referensi:** US-WO-03, 04, 06, US-IMP-02 AC3.
 
 ### HAL-16 Daftar maintenance plan
@@ -1131,3 +1140,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.17 | 31 Des 2026 | Mengikuti PRD v0.17 (PR 11). **Diubah:** HAL-13 tombol "Jalankan jadwal otomatis" dan keterangan eksekusi terakhir (P2), HAL-05 varian kalimat pengingat, cakupan WO tanpa teknisi, waktu relatif, halaman, teks kosong, `?tugaskan=1` (P3, P4), KOM-30 angka dan dropdown, F4 |
 | 0.18 | 1 Jan 2027 | Keputusan PR 12 (P1-P3). **Diubah:** KOM-41 (SVG berukuran fisik, satu gambar untuk layar dan unduhan, pita putih, nama dua baris, font, hitam putih), HAL-10 bagian PR 12 (seksi Label QR untuk semua peran, tombol "Unduh label" Admin), HAL-30 (kode dalam huruf besar, status 404) |
 | 0.19 | 1 Jan 2027 | Keputusan PR 13 (P1, P2, P4). **Diubah:** HAL-02 bagian PR 13 (judul bagian, isi item, urutan, batas, teks kosong, langkah awal per peran), KOM-34 (cookie pilihan room, elevation mini depan/belakang, kW, site tanpa room), HAL-08 filter garansi *"Habis atau segera habis"*, HAL-13 filter Tenggat *"7 hari ke depan"* dan parameter `?due=`, KOM-19 warna tabel (kepala kolom `muted`, zebra `canvas`, disorot `muted`) |
+| 0.20 | 1 Jan 2027 | Keputusan PR 14 (P2-P4). **Baru:** HAL-15 bagian Foto bukti (US-PHOTO-01): letak di antara checklist dan catatan hasil, grid foto, tombol "Tambah foto", hapus dengan MOD-06, teks bantu, toast, dan pesan galat |

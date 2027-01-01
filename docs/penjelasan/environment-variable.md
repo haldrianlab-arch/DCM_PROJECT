@@ -28,6 +28,7 @@ Aturan tim (CLAUDE.md): nilai rahasia **tidak pernah** di-commit ke Git. Contoh 
 | `BETTER_AUTH_URL` | Alamat aplikasi. Better Auth hanya menerima permintaan login dari alamat ini. Sejak PR 12 juga menjadi domain di dalam QR label device (`<alamat>/a/DCM-0001`) | Di laptop: `http://localhost:3000` | `src/server/auth.ts`, `src/server/base-url.ts`, `src/app/api/qr/[assetTag]/route.ts` |
 | `CRON_SECRET` | Kunci yang wajib dikirim untuk menjalankan cron harian | Dibuat sendiri: `openssl rand -base64 32`. Agar bisa menguji cron yang sama dengan produksi, nilainya disamakan dengan Vercel | `src/app/api/cron/daily/route.ts`, `src/server/cron/auth.ts` |
 | `SEED_PASSWORD` | Password keempat akun demo (andi, rina, joko, sari `@kampus.ac.id`). Juga dipakai tes untuk login | Ditentukan tim, minimal 8 karakter | `db/seed/index.ts`, tes integrasi dan E2E |
+| `BLOB_READ_WRITE_TOKEN` | Opsional (PR 14). Biasanya **dikosongkan**: tanpa variabel ini foto bukti WO disimpan di folder `.data/photos/` (tidak di-commit), sehingga laptop, CI, dan tes tidak menyentuh store online. Isi hanya bila ingin mencoba Vercel Blob dari laptop; foto lokal lalu tercampur di store dengan awalan `local/` | Vercel > Storage > `sirama-foto` > tab `.env.local` | `src/server/photo-storage.ts` |
 
 ## 3. Variabel di `.env.production.local` (laptop Haldrian)
 
@@ -57,6 +58,12 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | `BETTER_AUTH_URL` | Production saja | Alamat produksi: `https://dcmproject.vercel.app` | Domain produksi Vercel. Preview tidak diisi karena alamatnya berganti setiap deploy; kode memakai variabel bawaan Vercel di bawah |
 | `CRON_SECRET` | Production, Preview | Vercel Cron mengirim kunci ini setiap kali menjalankan cron harian | `openssl rand -base64 32` |
 
+### Dibuat otomatis oleh store Vercel Blob `sirama-foto` (PR 14)
+
+| Nama | Dipakai SIRAMA? | Keterangan |
+|---|---|---|
+| `BLOB_STORE_ID` | Ya | ID store private `sirama-foto`, terhubung ke Production dan Preview. Bila ada, foto bukti WO disimpan di Vercel Blob. Tidak ada token rahasia: paket `@vercel/blob` memakai kredensial OIDC jangka pendek dari Vercel. Letak foto diawali `production/` atau `preview/` (dari `VERCEL_ENV`) agar preview tidak menimpa produksi |
+
 ### Dibuat otomatis oleh integrasi Neon (Vercel > Storage)
 
 | Nama | Dipakai SIRAMA? | Keterangan |
@@ -71,6 +78,8 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | Nama | Untuk apa di SIRAMA |
 |---|---|
 | `VERCEL_URL`, `VERCEL_BRANCH_URL` | Alamat deployment preview; dipakai `src/server/auth.ts` dan domain QR label (PR 12) bila `BETTER_AUTH_URL` kosong. Akibatnya label yang diunduh dari preview menunjuk alamat preview |
+| `VERCEL_ENV` | `production` atau `preview`; awalan letak foto bukti WO di Vercel Blob (PR 14). Di laptop kosong, awalannya `local` |
+| `VERCEL_OIDC_TOKEN` | Kredensial jangka pendek untuk Vercel Blob (PR 14), dipakai otomatis oleh `@vercel/blob` |
 | `VERCEL_PROJECT_PRODUCTION_URL` | Alamat produksi; dimasukkan ke daftar alamat yang dipercaya Better Auth, dan menjadi domain QR label di produksi bila `BETTER_AUTH_URL` kosong |
 
 ---
@@ -108,6 +117,7 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | `CRON_SECRET` | Nilai C | Nilai C | Disamakan agar cron bisa diuji dengan kunci yang sama |
 | `SEED_PASSWORD` | Password demo | Tidak ada di Vercel | Password ini juga berlaku di produksi karena produksi di-seed dari laptop |
 | `DATABASE_URL` | Branch `dev` | Branch `main` (produksi) atau `preview/...` | **Tidak**, setiap lingkungan punya database sendiri |
+| `BLOB_STORE_ID` | Tidak ada (foto di `.data/photos/`) | Store `sirama-foto`, sama untuk Production dan Preview | Satu store, dipisah awalan letak `production/` dan `preview/` |
 
 ---
 
@@ -116,6 +126,7 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 | Gejala | Kemungkinan penyebab |
 |---|---|
 | `DATABASE_URL belum diisi` saat `pnpm dev` atau tes | `.env.local` belum dibuat atau kosong |
+| Foto bukti WO gagal terkirim atau gambarnya rusak di preview/produksi | Store `sirama-foto` belum terhubung ke lingkungan itu (Vercel > Storage > `sirama-foto` > Projects), sehingga `BLOB_STORE_ID` kosong dan aplikasi mencoba folder yang tidak dapat ditulis. Hubungkan lalu redeploy |
 | Login selalu gagal di laptop | Database `dev` belum di-seed dengan `SEED_PASSWORD` yang sekarang: jalankan `pnpm db:seed` |
 | Tes integrasi dan E2E auth "dilewati" | `SEED_PASSWORD` kosong di `.env.local` |
 | Cron menjawab "Tidak diizinkan." | `CRON_SECRET` tidak diisi atau kunci yang dikirim berbeda |
