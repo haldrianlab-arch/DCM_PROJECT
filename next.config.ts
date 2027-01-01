@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // forbidden() + app/forbidden.tsx untuk HAL-29 Akses ditolak (status 403).
     authInterrupts: true,
+    // Foto bukti WO (PR 14) dikirim lewat server action: paling besar 2 MB setelah dikecilkan
+    // di browser, ditambah sedikit ruang untuk isian lain. Bawaan Next.js 1 MB; batas body
+    // Vercel Functions 4,5 MB.
+    serverActions: { bodySizeLimit: "3mb" },
   },
   turbopack: {
     rules: {

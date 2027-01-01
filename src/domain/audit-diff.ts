@@ -115,6 +115,7 @@ const FIELDS: Record<string, FieldDef> = {
   createdBy: { label: "Dibuat oleh", format: ref("user") },
   ports: { label: "Port", format: { kind: "list" } },
   items: { label: "Checklist", format: { kind: "list" } },
+  photos: { label: "Foto bukti", format: { kind: "list" } },
   portTemplates: { label: "Port template", format: { kind: "portTemplates" } },
 };
 

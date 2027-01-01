@@ -15,6 +15,13 @@
       "when": 1796246957683,
       "tag": "0001_inventory_maintenance",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798820426377,
+      "tag": "0002_work_order_photos",
+      "breakpoints": true
     }
   ]
 }

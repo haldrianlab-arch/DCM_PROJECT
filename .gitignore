@@ -44,3 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# foto bukti WO lokal (server/photo-storage.ts)
+/.data/

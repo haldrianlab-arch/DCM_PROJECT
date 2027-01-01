@@ -10,6 +10,26 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 30: PR 14 foto bukti work order (Tahap Build)
+
+**Dikerjakan**
+- Rencana `plans/14-foto-bukti-wo.md`: perbandingan Cloudinary dan Vercel Blob, usulan AC1-AC5 US-PHOTO-01. Keputusan tim P1-P4 = A: Vercel Blob private, foto opsional, paling banyak 3 foto dikecilkan ke 1.600 px, semua peran melihat; hanya teknisi WO dan Admin yang menambah atau menghapus. Tanpa seed.
+- Tim membuat store Vercel Blob `sirama-foto` (Private) dari halaman project, otomatis terhubung ke Production dan Preview (`BLOB_STORE_ID`, kredensial OIDC; tanpa token rahasia).
+- Kode di branch `feat/14-foto-bukti-wo`: tabel `work_order_photos` + migrasi `0002_work_order_photos` (dijalankan di dev, ep-green-mountain), `domain/wo-photos.ts` (batas, magic number, pesan), `server/photo-storage.ts` (Blob atau folder `.data/photos/`), server action `uploadWoPhoto` dan `deleteWoPhoto`, route `GET /api/wo-photos/[id]` (wajib login, `nosniff`, CSP), `lib/resize-image.ts`, komponen `wo-photos.tsx` di HAL-15 antara checklist dan catatan hasil, label audit `photos`, paket `@vercel/blob` 3.0.1 (rilis 21 Des 2026).
+- Perubahan dari rencana: unggah memakai server action (batas body dinaikkan ke 3 MB di `next.config.ts`), bukan route handler `POST`, agar pola hak akses, audit, dan tesnya sama dengan action WO lain. Pemeriksaan ukuran dipindah dari Zod ke `photoUploadProblem` setelah tes integrasi menunjukkan pesan ukuran tertutup pesan validasi umum.
+- Tes baru: 21 unit, 11 integrasi, 2 skenario E2E (4 run). Dijalankan terhadap dev: `wo-photos.test.ts` 21/21, `wo-photo-actions.test.ts` 11/11, `wo-photos.spec.ts` + `work-orders.spec.ts` 16/16 (desktop dan HP). Tampilan diperiksa lewat tangkapan layar desktop dan HP 375 px.
+- Dokumen: PRD v0.18 (AC US-PHOTO-01, Cloudinary diganti Vercel Blob, Lampiran C, keputusan 56), design.md v0.20 (HAL-15 Foto bukti), tech.md v0.18 (T18, §9.1, tabel, env, §15 PR 14 dan PR 15), `.env.example`, `environment-variable.md`, `docs/penjelasan/pr-14-foto-bukti-wo.md`, `DOKUMEN.md`, README.
+
+**Keputusan**
+- Foto dibaca lewat route sendiri (bukan URL Blob) agar foto private tetap bisa dibuka semua peran yang login; `next/image` tidak dipakai karena pengoptimalnya tidak membawa cookie sesi.
+- Letak berkas diawali `VERCEL_ENV` (`production/`, `preview/`, `local/`) karena satu store dipakai Production dan Preview.
+
+**Berikutnya**
+- Tim meninjau preview PR 14 (tambah, hapus, Selesai, Viewer). Setelah oke: label `evidence`, unduh artefak, cocokkan "Tes per PR" (PR 14 = 21 unit, 11 integrasi, 2 skenario E2E), commit `docs/testing/` terakhir.
+- Setelah merge: migrasi produksi berjalan otomatis di build Vercel; tanpa seed. Lalu PR 15 ekspor Excel rekap WO.
+
+---
+
 ## Sesi 29: merge PR 13 dan bukti testing di GitHub Actions (Tahap Build)
 
 **Dikerjakan**

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Versi | 0.17 (jadwal otomatis dan notifikasi: cakupan notifikasi PR 11, 6 notifikasi demo) |
-| Tanggal | 31 Desember 2026 |
+| Versi | 0.18 (foto bukti work order: AC US-PHOTO-01, Vercel Blob) |
+| Tanggal | 1 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
 | Dokumen berikutnya | [`specs/design.md`](design.md) (Design Spec), `specs/tech.md` (Technical Spec) |
@@ -138,7 +138,7 @@ Memantau kondisi tanpa mengubah data, sering dari HP. Peran yang sama juga cocok
 |---|---|
 | **Must** | Login + peran; manajemen user; Site → Room → Rack; elevation rack; katalog Manufacturer/Model/Device function; device dengan validasi posisi; device tanpa rack (berdiri di lantai room); port otomatis dari model; cable data dan daya; estimasi daya per rack; maintenance plan berulang; WO preventif otomatis (cron) dan korektif manual; nomor WO otomatis; checklist; penugasan berdasarkan keahlian; notifikasi in-app untuk Teknisi dan Admin; Admin mengatur ulang password user; impact analysis berantai untuk daya dan data (US-IMP-04, US-IMP-05); indikator jalur daya cadangan; QR per device; pencarian; dashboard; audit log; seed data; semua halaman tidak rusak di HP |
 | **Should** | Cetak label QR massal (satu lembar A4); kalender WO (termasuk tenggat maintenance plan yang belum menjadi WO); kapasitas daya rack dengan peringatan; pola rentang port template dan duplikat model; tambah/ubah/hapus port per device; user mengganti password sendiri |
-| **Could** | Kolom IP management per device; WO untuk rack atau room; daya per device yang berbeda dari modelnya; foto dampak saat pekerjaan dimulai; WO korektif lanjutan dari WO lain; foto bukti maintenance (Cloudinary); trace cable menembus patch panel; visual graf topologi; persetujuan WO; vendor sebagai data terpisah (bukan teks); import CSV; notifikasi email; pindahkan device ke device function lain saat menghapus device function; optimasi tampilan HP untuk semua halaman; simulasi pembacaan data device; mode gelap; pemindai QR di dalam aplikasi |
+| **Could** | Kolom IP management per device; WO untuk rack atau room; daya per device yang berbeda dari modelnya; foto dampak saat pekerjaan dimulai; WO korektif lanjutan dari WO lain; foto bukti maintenance (dikerjakan PR 14 untuk UAS Pemrograman Web, US-PHOTO-01, Vercel Blob); trace cable menembus patch panel; visual graf topologi; persetujuan WO; vendor sebagai data terpisah (bukan teks); import CSV; notifikasi email; pindahkan device ke device function lain saat menghapus device function; optimasi tampilan HP untuk semua halaman; simulasi pembacaan data device; mode gelap; pemindai QR di dalam aplikasi |
 | **Won't** | IPAM penuh (prefix, VLAN, alokasi IP); virtualisasi; VPN; wireless; circuits; pembacaan data dari device fisik sungguhan (SNMP/IPMI/LLDP); pengadaan barang (status "Dipesan") |
 
 ---
@@ -353,7 +353,12 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** Setiap WO tampil pada tanggal tenggatnya dengan warna statusnya.
 - **AC2:** Tenggat maintenance plan aktif yang belum menjadi WO juga tampil, dibedakan sebagai "terjadwal otomatis", sampai 6 bulan ke depan (berdasarkan interval).
 
-**US-PHOTO-01 (Could)** Sebagai Teknisi, saya ingin mengunggah foto bukti saat menyelesaikan WO (Cloudinary).
+**US-PHOTO-01 (Could, dikerjakan PR 14)** Sebagai Teknisi, saya ingin mengunggah foto bukti saat menyelesaikan WO (Vercel Blob private).
+- **AC1:** Given WO Dikerjakan yang ditugaskan kepada saya (atau saya Admin), When saya menambah foto, Then foto tampil di bagian "Foto bukti" detail WO dan tercatat di audit log.
+- **AC2:** Foto berformat JPEG, PNG, atau WebP (diperiksa dari isi berkas), dikecilkan di browser sebelum dikirim (sisi terpanjang 1.600 px), paling besar 2 MB, dan satu WO paling banyak 3 foto. Di luar aturan itu ditolak dengan pesan.
+- **AC3:** Selama WO Dikerjakan foto dapat dihapus. Setelah Selesai atau Dibatalkan, foto tidak dapat ditambah atau dihapus.
+- **AC4:** Teknisi lain dan Viewer dapat melihat foto, tetapi tidak dapat menambah atau menghapus (termasuk lewat permintaan langsung ke server). Foto hanya dapat dibuka user yang sudah login.
+- **AC5:** Foto tidak wajib: WO tetap dapat Selesai tanpa foto.
 
 ### E7. Impact analysis
 
@@ -620,7 +625,7 @@ Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eks
 | 4 | Model cable | Port ke port langsung; trace patch panel = Could |
 | 5 | Sambungan listrik | Data dan daya dalam satu model port/cable |
 | 6 | Identitas aset | Nama + asset tag otomatis + serial number |
-| 7 | Jadwal maintenance | Maintenance plan berulang + WO otomatis (cron) + checklist; foto Cloudinary = Could |
+| 7 | Jadwal maintenance | Maintenance plan berulang + WO otomatis (cron) + checklist; foto bukti WO = Could, dikerjakan PR 14 dengan Vercel Blob (keputusan 56) |
 | 8 | Status WO | Terjadwal → Dikerjakan → Selesai/Dibatalkan; Terlambat dihitung; status device tersinkron |
 | 9 | Objek maintenance | Semua device; penugasan berdasarkan kategori device function (IT/Fasilitas) dan keahlian teknisi; vendor eksternal = Could |
 | 10 | Hak akses | Admin kelola data; Teknisi mengerjakan WO; Viewer melihat |
@@ -669,6 +674,7 @@ Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eks
 | 53 | Aturan kecil WO | Tenggat korektif tidak sebelum hari ini; WO tidak dapat diubah kecuali teknisinya; teknisi tidak dapat dikosongkan; Mulai memeriksa BR-12 dan status device; centang hanya saat Dikerjakan dan tercatat di audit; notifikasi penugasan hanya di aplikasi (catatan US-WO-02, 03, 04; PR 10 P3-P5) |
 | 54 | Cakupan notifikasi jadwal otomatis | Notifikasi "WO tanpa teknisi" untuk setiap WO preventif Terjadwal tanpa teknisi; pengingat tenggat juga untuk WO yang sudah lewat; teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang; batas 7 dan 3 hari tetap, tidak diatur user (catatan US-WO-01, US-NOTIF-03; PR 11 P3, P4). Alasan: tidak ada WO yang terlewat tanpa diketahui, dan batas yang bisa diubah menambah halaman pengaturan tanpa kebutuhan nyata |
 | 55 | Jadwal otomatis dari tombol dan seed | Admin dapat menjalankan jadwal otomatis dari HAL-13; seed menjalankannya sekali sehingga data demo berisi 6 notifikasi (Lampiran A; PR 11 P2, P5). Alasan: cron Vercel hanya berjalan di produksi sekali sehari, sedangkan demo dan preview perlu melihat hasilnya saat itu juga |
+| 56 | Foto bukti WO (PR 14, UAS Pemrograman Web) | US-PHOTO-01 dikerjakan dengan Vercel Blob private (bukan Cloudinary): tanpa akun dan secret tambahan, foto tanpa URL publik dan dibuka lewat server yang mengecek login. Foto opsional, paling banyak 3 per WO, dikecilkan di browser, hanya selama Dikerjakan; semua peran yang membuka WO dapat melihat (P1-P4 = A) |
 
 ---
 
@@ -788,6 +794,7 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | Status | S | Terjadwal, Dikerjakan, Selesai, Dibatalkan |
 | Catatan hasil | W saat menyelesaikan | |
 | Alasan pembatalan | W saat membatalkan | |
+| Foto bukti | O | 0-3 foto JPEG/PNG/WebP, ditambah atau dihapus hanya selama Dikerjakan (US-PHOTO-01) |
 | Waktu selesai | S | |
 | Dibuat oleh, waktu dibuat | S | User Admin atau "Sistem" |
 
@@ -840,3 +847,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.15 | 22 Des 2026 | **Lampiran A:** kelistrikan dua jalur (`ups-02` baru, 35 device, 61 cable), switch, firewall, dan storage diberi cable daya, `PSU2` `srv-backup-01` sengaja kosong. Keputusan 50 (PR 9, tinjauan preview). |
 | 0.16 | 30 Des 2026 | **Catatan US-WO-02, US-WO-03, US-WO-04:** aturan kecil WO (tenggat, WO tidak dapat diubah kecuali teknisi, Mulai, centang, audit, notifikasi di aplikasi). **Catatan US-IMP-03:** label "Jalur cadangan sedang Maintenance". **Lampiran A:** 16 WO demo dan plan `ups-02` (20 plan). Keputusan 51-53 (PR 10, P1-P5). |
 | 0.17 | 31 Des 2026 | **Catatan US-WO-01, US-NOTIF-03:** cakupan notifikasi jadwal otomatis (WO tanpa teknisi, pengingat yang sudah lewat, sekali per WO), teknisi bawaan yang tidak memenuhi BR-12, tombol "Jalankan jadwal otomatis". **Lampiran A:** 6 notifikasi demo dari seed. Keputusan 54-55 (PR 11, P2-P5). |
+| 0.18 | 1 Jan 2027 | **US-PHOTO-01 AC1-AC5** (Could, dikerjakan PR 14 untuk UAS Pemrograman Web): foto bukti WO disimpan di Vercel Blob private, bukan Cloudinary. **Lampiran C Work order:** field Foto bukti. Keputusan 56 (P1-P4). |

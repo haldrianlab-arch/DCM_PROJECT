@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.17 |
+| Versi | 0.18 |
 | Tanggal | 1 Jan 2027 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 12) |
-| Acuan | [`PRD.md`](PRD.md) v0.17 (apa yang dibangun), [`design.md`](design.md) v0.17 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 14) |
+| Acuan | [`PRD.md`](PRD.md) v0.18 (apa yang dibangun), [`design.md`](design.md) v0.20 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -20,7 +20,7 @@ Diputuskan pada sesi 12 (10 Nov 2026) dengan pilihan ganda; alasan lengkap di §
 | T1 | Framework | Next.js 16 (App Router), TypeScript strict |
 | T2 | Autentikasi | Better Auth (email + password, plugin admin), session di database |
 | T3 | Database | PostgreSQL di Neon, diakses lewat Drizzle ORM dengan driver `neon-serverless` (WebSocket `Pool`) agar transaksi interaktif tersedia |
-| T4 | Mutasi data | Server Actions; Route Handler hanya untuk cron, gambar QR, dan simulator (Could) |
+| T4 | Mutasi data | Server Actions (termasuk unggah foto bukti WO, PR 14); Route Handler hanya untuk cron, gambar QR, membaca foto bukti, dan simulator (Could) |
 | T5 | UI | shadcn/ui + Tailwind CSS v4, token SIRAMA dipetakan ke variabel CSS |
 | T6 | Impact analysis | Daya dan data berantai dengan satu fungsi murni TypeScript (`chainImpact`); arah data dari port uplink |
 | T7 | Audit log | Ditulis di kode aplikasi, dalam transaksi yang sama dengan perubahan data |
@@ -34,6 +34,7 @@ Diputuskan pada sesi 12 (10 Nov 2026) dengan pilihan ganda; alasan lengkap di §
 | T15 | Nomor berurutan | Asset tag dan nomor WO dari tabel `counters` yang dikunci dalam transaksi, sehingga tidak ada nomor yang terlewat |
 | T16 | Rendering | Cache Components Next.js tidak dipakai: halaman bersesi dirender per permintaan tanpa `<Suspense>` wajib (PR 2) |
 | T17 | Migrasi dan database preview | Setiap preview Vercel punya branch Neon sendiri; build Vercel menjalankan `pnpm db:migrate` sebelum `next build`, untuk preview dan produksi (PR 2) |
+| T18 | Penyimpanan foto | Vercel Blob store private `sirama-foto` (PR 14, P1 = A): foto tanpa URL publik, dibaca lewat route yang mengecek login; tanpa store (lokal, CI) foto disimpan di folder `.data/photos/` |
 
 ---
 
@@ -51,6 +52,7 @@ Versi dikunci di `package.json` saat inisialisasi (versi stabil terbaru pada har
 | UI | `tailwindcss` v4, komponen shadcn/ui (Radix, paket tunggal `radix-ui`), `cmdk` (pilihan dengan pencarian, KOM-06), `lucide-react`, font Geist dan Geist Mono |
 | Tanggal | `date-fns` + `@date-fns/tz` (dipasang PR 6: `todayWIB`, `addInterval`, garansi) |
 | QR | `qrcode` 1.5.4 (matriks QR di server; SVG label dibuat sendiri) + `@types/qrcode` |
+| Penyimpanan berkas | `@vercel/blob` 3.0.1 (PR 14: foto bukti WO, store private, kredensial OIDC otomatis di Vercel) |
 | Tes | `vitest`, `@playwright/test` |
 | Mutu kode | ESLint, Prettier, `tsc --noEmit` di CI |
 | Package manager | pnpm |
@@ -212,6 +214,7 @@ Tabrakan posisi rack (BR-03) dicek di aplikasi. Agar dua Admin yang menyimpan be
 | `maintenance_plan_items` | `plan_id`, `position`, `text` | minimal satu per plan (dicek di aplikasi) |
 | `work_orders` | `number`, `type`, `title`, `device_id`, `plan_id` (null), `problem` (text null), `due` (date), `technician_id` (null), `status`, `result_note` (null), `cancel_reason` (null), `started_at`, `completed_at`, `cancelled_at` (timestamptz null), `created_by` (user id null = Sistem) | `number` unik; CHECK `type = preventive` ⇔ `plan_id` tidak null; **indeks unik parsial** (`plan_id`) WHERE `status IN ('scheduled','in_progress')` (BR-08 dijaga database) |
 | `work_order_items` | `work_order_id`, `position`, `text`, `done` (bool), `done_at`, `done_by` | |
+| `work_order_photos` | `work_order_id` (cascade), `pathname` (unik, letak di penyimpanan), `file_name`, `content_type`, `size_bytes` (> 0), `uploaded_by` (restrict) | PR 14, US-PHOTO-01. Berkasnya di Vercel Blob atau `.data/photos/`, bukan di database |
 
 **Sistem**
 
@@ -412,6 +415,16 @@ export async function placeDevice(input: unknown) {
 - **Hak akses dan keamanan route label:** wajib login (PRD keputusan 12), semua peran (PRD §5 "Lihat semua data"); tombol "Unduh label" hanya untuk Admin (tampilan). Sesi dibaca dari `request.headers` lewat `userFromHeaders` (aturan yang sama dengan `getCurrentUser`, termasuk akun nonaktif); tanpa sesi 401, format salah atau tidak terdaftar 404. Nama device adalah isian user, jadi semua teks di-escape XML, dan jawaban membawa `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, `X-Content-Type-Options: nosniff`, serta `Cache-Control: private, no-cache` (nama bisa berubah).
 - **`?next=` (US-QR-02 AC2)** memakai `isSafeNextPath` sejak PR 2: hanya path internal (diawali `/`, bukan `//` atau `/\`, tanpa karakter kontrol, bukan `/login` atau `/api`). PR 12 menambah tes alur QR tanpa mengubah kodenya.
 
+### 9.1 Foto bukti work order (PR 14)
+
+- **Unggah lewat server action `uploadWoPhoto` (FormData), bukan route handler**, agar pola §7 (hak akses, Zod, transaksi, audit, `revalidatePath`) dan tes integrasinya sama dengan action WO lain. Batas body server action dinaikkan ke 3 MB (`experimental.serverActions.bodySizeLimit` di `next.config.ts`; bawaan 1 MB, batas body function Vercel 4,5 MB).
+- **Browser mengecilkan foto dulu** (`lib/resize-image.ts`): sisi terpanjang 1.600 px, JPEG kualitas 0,8, latar putih, orientasi EXIF dipakai. Foto HP 4-8 MB menjadi sekitar 200-500 KB, sehingga unggah cepat di jaringan seluler dan jauh di bawah batas.
+- **Server tidak percaya browser** (`domain/wo-photos.ts`, `photoUploadProblem`): WO harus Dikerjakan, paling banyak 3 foto, paling besar 2 MB, dan jenis dibaca dari magic number isi berkas (JPEG `FF D8 FF`, PNG, WebP `RIFF....WEBP`), bukan dari nama atau `type` kiriman. Hak akses lewat `lockWorkable` (`canWorkOn`: teknisi yang ditugaskan atau Admin), WO dikunci `FOR UPDATE` agar batas 3 foto tidak terlewati dua kiriman bersamaan.
+- **Urutan simpan:** berkas ditulis ke penyimpanan di dalam transaksi, lalu baris `work_order_photos` dan audit (`photos`: daftar nama berkas sebelum dan sesudah). Bila transaksi gagal, berkas dihapus lagi. Hapus foto: baris dan audit dihapus dalam transaksi, berkas dihapus setelah commit (berkas yatim lebih aman daripada baris tanpa berkas).
+- **Letak berkas:** `{lingkungan}/work-orders/{id WO}/{id foto}.{ext}` dengan lingkungan `VERCEL_ENV` (`production`, `preview`) atau `local`, sehingga preview dan produksi tidak saling menimpa walau satu store.
+- **Membaca foto: `GET /api/wo-photos/[id]`** (route handler, di luar matcher proxy): sesi dari `userFromHeaders` (tanpa sesi 401), semua peran boleh (P4 = A), id tidak dikenal 404. Isi di-stream dengan `Content-Type` dari database, `X-Content-Type-Options: nosniff`, CSP `default-src 'none'`, dan `Cache-Control: private, max-age=86400, immutable` (foto tidak pernah diubah, hanya dihapus). `next/image` tidak dipakai karena pengoptimalnya tidak membawa cookie sesi.
+- **Pemilihan penyimpanan** (`server/photo-storage.ts`): Vercel Blob bila `BLOB_STORE_ID` (otomatis dari store yang terhubung, kredensial OIDC) atau `BLOB_READ_WRITE_TOKEN` ada; selain itu folder `.data/photos/` (lokal, CI, workflow Bukti testing), dengan penjaga path traversal.
+
 ---
 
 ## 10. Antarmuka
@@ -467,7 +480,7 @@ Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-com
 
 **Satu project Neon** (`neon-cinnabar-globe`, AWS us-east-2) berisi semua branch: `main` (produksi), `dev` (lokal), `preview/...` (Vercel), `ci-...` (CI). Branch per preview diatur di Vercel > Storage > `neon-cinnabar-globe` > tab Projects > `dcm_project` > menu titik tiga > Update Project Connection > Create Database Branch For Deployment: Preview (Production tidak dicentang).
 
-**Environment variable:** `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (opsional, untuk migrasi), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (lokal dan produksi; preview memakai URL otomatis Vercel), `CRON_SECRET`, `SEED_PASSWORD`. Contohnya di `.env.example` tanpa nilai rahasia. CI butuh GitHub Secrets `NEON_API_KEY` dan `NEON_PROJECT_ID`.
+**Environment variable:** `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (opsional, untuk migrasi), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (lokal dan produksi; preview memakai URL otomatis Vercel), `CRON_SECRET`, `SEED_PASSWORD`, dan sejak PR 14 `BLOB_STORE_ID` (otomatis di Vercel dari store `sirama-foto`; tidak diisi di lokal) serta `BLOB_READ_WRITE_TOKEN` (opsional, hanya bila ingin memakai Blob dari laptop). Contohnya di `.env.example` tanpa nilai rahasia. CI butuh GitHub Secrets `NEON_API_KEY` dan `NEON_PROJECT_ID`.
 
 **GitHub Actions per PR (mulai PR 2):** install → `tsc` → lint → format → buat branch Neon sementara → migrasi → seed → unit + integrasi → build → seed ulang → E2E (dengan video) → hapus branch.
 
@@ -516,6 +529,8 @@ Target UAS: R1 + R2 (semua Must). Should dikerjakan setelah semua Must lulus (ri
 | 12 | QR | US-QR-01, US-QR-02 | 6 |
 | 13 | Dashboard | US-DASH-01 dengan peta room (KOM-34) | 10 |
 | — | **Rilis R2** | Seed lengkap Lampiran A; semua AC Must lulus; cron berjalan di produksi | |
+| 14 | Foto bukti WO | US-PHOTO-01 (Could, UAS Pemrograman Web): unggah foto di HAL-15, Vercel Blob private | 10 |
+| 15 | Ekspor Excel WO | Rekap WO per periode sesuai filter HAL-13 ke `.xlsx` (UAS Pemrograman Web) | 10 |
 
 Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC tahap Build), dibuat di plan mode dan disetujui tim sebelum kode ditulis. Rencana ikut di-commit sebagai jejak audit.
 
@@ -554,3 +569,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.15 | 1 Jan 2027 | Keputusan PR 12: paket `qrcode` 1.5.4 dan `@types/qrcode` (§2); `a/[assetTag]` menjadi `page.tsx` dengan `not-found.tsx` HAL-30, route `api/qr` menghasilkan label KOM-41 utuh, `qr-label.ts` (§3); domain QR, label SVG di server, hak akses dan header keamanan route label, `?next=` (§9). Tanpa migrasi dan tanpa perubahan data demo |
 | 0.16 | 1 Jan 2027 | Keputusan PR 13: `domain/dashboard.ts` dan `queries/dashboard.ts` (§3); dashboard membaca semua bagian bersamaan (`Promise.all`) dan memuat semua room sekaligus agar ganti room tanpa permintaan ke server; pilihan room di cookie `sirama-room`; `getLocationTreeWithDevices` dipakai bersama HAL-06 dan peta room; filter HAL-13 `?due=overdue|week` (menggantikan `?overdue=1`) dan HAL-08 `?warranty=attention`; gaya tabel bersama `components/ui/table-styles.ts`. Tanpa paket, migrasi, atau environment variable baru |
 | 0.17 | 1 Jan 2027 | Rencana 13b: bukti testing dibuat di GitHub Actions (workflow `evidence.yml`, label `evidence`, artefak `bukti-testing`) karena `pnpm test:evidence` di laptop sekitar 50 menit dan gagal karena batas waktu akibat latensi ke Neon (§12, §13). Tanpa paket, migrasi, atau environment variable baru |
+| 0.18 | 1 Jan 2027 | PR 14 foto bukti WO: T4 diperbarui, T18 penyimpanan foto (Vercel Blob private), paket `@vercel/blob` 3.0.1 (§2), tabel `work_order_photos` dan migrasi `0002_work_order_photos` (§4.2), §9.1 alur unggah dan baca foto, environment variable `BLOB_STORE_ID` dan `BLOB_READ_WRITE_TOKEN` (§13), PR 14 dan PR 15 di §15 |
