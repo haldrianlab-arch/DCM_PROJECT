@@ -123,3 +123,30 @@ export const workOrderItems = pgTable(
   },
   (t) => [index("work_order_items_work_order_id_idx").on(t.workOrderId)],
 );
+
+/**
+ * Foto bukti WO (US-PHOTO-01, PR 14). Isi berkas ada di Vercel Blob private (produksi dan
+ * preview) atau folder lokal (`server/photo-storage.ts`); tabel ini menyimpan letaknya
+ * (`pathname`) dan data untuk ditampilkan. Paling banyak 3 per WO, dijaga server action.
+ */
+export const workOrderPhotos = pgTable(
+  "work_order_photos",
+  {
+    id: id(),
+    workOrderId: uuid("work_order_id")
+      .notNull()
+      .references(() => workOrders.id, { onDelete: "cascade" }),
+    pathname: text("pathname").notNull().unique(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    uploadedBy: uuid("uploaded_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    ...timestamps,
+  },
+  (t) => [
+    index("work_order_photos_work_order_id_idx").on(t.workOrderId),
+    check("work_order_photos_size_positive", sql`${t.sizeBytes} > 0`),
+  ],
+);
