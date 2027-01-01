@@ -7,6 +7,12 @@ import { AuditCompare } from "@/components/sirama/audit-compare";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { formatDateTime } from "@/lib/format";
 import { AUDIT_ACTION_LABEL, AUDIT_ENTITY_LABEL } from "@/lib/labels";
+import {
+  stickyFirstCellClass,
+  stickyHeadCellClass,
+  tableHeadRowClass,
+  tableRowClass,
+} from "@/components/ui/table-styles";
 import { cn } from "@/lib/utils";
 import type { AuditEntryView } from "@/server/queries/audit";
 
@@ -33,9 +39,7 @@ export function AuditTable({
   const cellClass = (index: number) =>
     cn(
       "h-table-row px-3 text-body whitespace-nowrap text-ink",
-      index === 0
-        ? "sticky left-0 z-10 bg-surface group-hover:bg-canvas md:static md:bg-transparent"
-        : null,
+      index === 0 ? stickyFirstCellClass : null,
     );
 
   return (
@@ -43,7 +47,7 @@ export function AuditTable({
       <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
         <table aria-label={label} className="w-full border-collapse">
           <thead>
-            <tr className="border-b border-line">
+            <tr className={tableHeadRowClass}>
               {headers.map((header, index) => (
                 <th
                   key={header}
@@ -51,6 +55,7 @@ export function AuditTable({
                   className={cn(
                     cellClass(index),
                     "h-table-head text-left text-small font-medium text-ink-muted",
+                    index === 0 ? stickyHeadCellClass : null,
                   )}
                 >
                   {header}
@@ -87,7 +92,7 @@ export function AuditTable({
                     if ((event.target as Element).closest("a, button")) return;
                     setOpenId(entry.id);
                   }}
-                  className="group cursor-pointer border-b border-line last:border-b-0 md:hover:bg-canvas"
+                  className={cn("group cursor-pointer", tableRowClass)}
                 >
                   {cells.map((cell, index) => (
                     <td key={headers[index]} className={cellClass(index)}>
