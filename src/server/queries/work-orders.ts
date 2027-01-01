@@ -48,6 +48,7 @@ import {
   rooms,
   user,
   workOrderItems,
+  workOrderPhotos,
   workOrders,
 } from "@/server/db/schema";
 import type { ListPage } from "./catalog";
@@ -56,6 +57,7 @@ import type { DbLike } from "./locations";
 const technician = alias(user, "technician");
 const creator = alias(user, "creator");
 const doneBy = alias(user, "done_by");
+const uploader = alias(user, "uploader");
 
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "id", { numeric: true });
@@ -213,6 +215,44 @@ export type WoItemView = {
   doneByName: string | null;
 };
 
+/** Foto bukti WO (US-PHOTO-01, PR 14), urut waktu unggah. */
+export type WoPhotoView = {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  uploaderName: string;
+  createdAt: Date;
+};
+
+export async function getWoPhotos(db: DbLike, workOrderId: string): Promise<WoPhotoView[]> {
+  return db
+    .select({
+      id: workOrderPhotos.id,
+      fileName: workOrderPhotos.fileName,
+      sizeBytes: workOrderPhotos.sizeBytes,
+      uploaderName: uploader.name,
+      createdAt: workOrderPhotos.createdAt,
+    })
+    .from(workOrderPhotos)
+    .innerJoin(uploader, eq(uploader.id, workOrderPhotos.uploadedBy))
+    .where(eq(workOrderPhotos.workOrderId, workOrderId))
+    .orderBy(asc(workOrderPhotos.createdAt), asc(workOrderPhotos.id));
+}
+
+/** Satu foto untuk `/api/wo-photos/[id]`: letak dan jenis isinya, atau `null`. */
+export async function findWoPhoto(db: DbLike, id: string) {
+  const [row] = await db
+    .select({
+      id: workOrderPhotos.id,
+      pathname: workOrderPhotos.pathname,
+      contentType: workOrderPhotos.contentType,
+      fileName: workOrderPhotos.fileName,
+    })
+    .from(workOrderPhotos)
+    .where(eq(workOrderPhotos.id, id));
+  return row ?? null;
+}
+
 export type WoDetail = {
   id: string;
   number: string;
@@ -250,6 +290,7 @@ export type WoDetail = {
     intervalUnit: IntervalUnit;
   } | null;
   items: WoItemView[];
+  photos: WoPhotoView[];
   /** WO Dikerjakan lain untuk device yang sama (MOD-07: device tetap Maintenance, AC5). */
   otherInProgress: string[];
 };
@@ -309,8 +350,9 @@ export async function getWorkOrderDetail(db: DbLike, id: string): Promise<WoDeta
     .where(eq(workOrders.id, id));
   if (!row) return null;
   const { wo } = row;
-  const [items, others] = await Promise.all([
+  const [items, photos, others] = await Promise.all([
     getWoItems(db, id),
+    getWoPhotos(db, id),
     db
       .select({ number: workOrders.number })
       .from(workOrders)
@@ -351,6 +393,7 @@ export async function getWorkOrderDetail(db: DbLike, id: string): Promise<WoDeta
         : null,
     plan: wo.planId && row.plan?.id ? row.plan : null,
     items,
+    photos,
     otherInProgress: others.map((other) => other.number),
   };
 }

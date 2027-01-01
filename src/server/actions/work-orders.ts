@@ -17,6 +17,10 @@
  *   bersamaan bergiliran dan yang kedua ditolak;
  * - plan dikunci `FOR UPDATE` setelah WO saat BR-09 menghitung tenggat berikutnya.
  * Status Maintenance device tidak disimpan (T14): mulai/selesai/batal cukup mengubah WO.
+ *
+ * Foto bukti (US-PHOTO-01, PR 14) memakai kerangka pengerjaan yang sama: Admin atau Teknisi yang
+ * ditugaskan, hanya selama Dikerjakan. Isi foto disimpan di `server/photo-storage.ts`; bila
+ * transaksi batal setelah foto tersimpan, foto itu dihapus lagi.
  */
 import { asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -32,10 +36,22 @@ import {
   cancelWoSchema,
   completeWoSchema,
   createWoSchema,
+  deleteWoPhotoSchema,
   toggleWoItemSchema,
+  uploadWoPhotoSchema,
   woDeviceSchema,
   woIdSchema,
 } from "@/domain/schemas/work-orders";
+import {
+  canChangePhotos,
+  PHOTO_NOT_FOUND_MESSAGE,
+  photoFileName,
+  photoProblemMessage,
+  photoStorageKey,
+  photoUploadProblem,
+  sniffImageType,
+  type PhotoProblem,
+} from "@/domain/wo-photos";
 import {
   alreadyAssignedMessage,
   completeShortfallMessage,
@@ -60,6 +76,7 @@ import {
   nextDueAfterClose,
   startProblem,
 } from "@/domain/work-order-rules";
+import { WO_STATUS_LABEL } from "@/lib/labels";
 import { writeAudit } from "@/server/audit";
 import { authorize, type AppUser } from "@/server/authz";
 import { nextWoNumber } from "@/server/counters";
@@ -70,9 +87,11 @@ import {
   maintenancePlans,
   user,
   workOrderItems,
+  workOrderPhotos,
   workOrders,
 } from "@/server/db/schema";
 import { notifyAssigned } from "@/server/notifications";
+import { photoEnvironment, photoStorage } from "@/server/photo-storage";
 import { woSnapshot } from "@/server/work-orders";
 import { getImpactPanel } from "@/server/queries/cables";
 import { adminMutation, type RevalidateTarget } from "./mutation";
@@ -99,6 +118,7 @@ const ITEM_PAGES: readonly RevalidateTarget[] = [["/work-orders/[id]", "page"]];
 
 type WoRow = typeof workOrders.$inferSelect;
 type ItemRow = typeof workOrderItems.$inferSelect;
+type PhotoRow = typeof workOrderPhotos.$inferSelect;
 
 async function readItems(tx: Tx, workOrderId: string): Promise<ItemRow[]> {
   return tx
@@ -122,6 +142,14 @@ async function lockDevice(tx: Tx, deviceId: string) {
     .where(eq(devices.id, deviceId))
     .for("share", { of: devices });
   return row ?? null;
+}
+
+async function readPhotos(tx: Tx, workOrderId: string): Promise<PhotoRow[]> {
+  return tx
+    .select()
+    .from(workOrderPhotos)
+    .where(eq(workOrderPhotos.workOrderId, workOrderId))
+    .orderBy(asc(workOrderPhotos.createdAt), asc(workOrderPhotos.id));
 }
 
 async function readWo(tx: Tx, id: string) {
@@ -527,4 +555,139 @@ export async function getWoDeviceImpact(input: unknown): Promise<ActionResult<Im
   const parsed = woDeviceSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
   return ok(await getImpactPanel(getDb(), parsed.data.deviceId));
+}
+
+// ---------------------------------------------------------------------------
+// Foto bukti (US-PHOTO-01, PR 14)
+// ---------------------------------------------------------------------------
+
+function photoFailure(problem: PhotoProblem, wo: WoRow) {
+  const message = photoProblemMessage(problem, {
+    number: wo.number,
+    status: wo.status,
+    statusLabel: WO_STATUS_LABEL[wo.status],
+  });
+  return fail(problem === "status" ? "conflict" : "validation", message);
+}
+
+/**
+ * Audit foto: satu `update` WO dengan daftar nama foto sebelum dan sesudah, sehingga MOD-09
+ * menyorot foto yang ditambah atau dihapus (field "Foto bukti", `domain/audit-diff.ts`).
+ */
+async function auditPhotos(
+  tx: Tx,
+  wo: WoRow,
+  actorId: string,
+  before: readonly PhotoRow[],
+  after: readonly PhotoRow[],
+) {
+  const items = await readItems(tx, wo.id);
+  await writeAudit(tx, {
+    actorId,
+    action: "update",
+    entityType: "work_order",
+    entityId: wo.id,
+    entityLabel: wo.number,
+    before: { ...woSnapshot(wo, items), photos: before.map((photo) => photo.fileName) },
+    after: { ...woSnapshot(wo, items), photos: after.map((photo) => photo.fileName) },
+  });
+}
+
+/** FormData dari komponen HAL-15 menjadi objek untuk skema Zod. */
+function photoInput(input: unknown) {
+  if (input instanceof FormData) return { id: input.get("id"), photo: input.get("photo") };
+  return input;
+}
+
+/**
+ * Tambah foto bukti (AC1, AC2, AC4): WO Dikerjakan milik Teknisi ini atau Admin, paling banyak
+ * 3 foto, jenis JPEG/PNG/WebP dari isi berkas, paling besar 2 MB. Foto disimpan dulu, lalu
+ * barisnya dan audit ditulis di transaksi yang sama; bila transaksi batal, foto dihapus lagi.
+ */
+export async function uploadWoPhoto(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const storage = photoStorage();
+  const stored: { pathname: string | null } = { pathname: null };
+  const cleanUp = async () => {
+    if (stored.pathname) await storage.remove(stored.pathname).catch(() => undefined);
+  };
+  try {
+    const result = await workMutation({
+      schema: uploadWoPhotoSchema,
+      input: photoInput(input),
+      revalidate: ITEM_PAGES,
+      run: async (tx, data, actor) => {
+        const { wo, failure } = await lockWorkable(tx, data.id, actor);
+        if (failure) return failure;
+        const photos = await readPhotos(tx, wo.id);
+        const bytes = new Uint8Array(await data.photo.arrayBuffer());
+        const problem = photoUploadProblem({ status: wo.status, existing: photos.length, bytes });
+        const type = sniffImageType(bytes);
+        if (problem || !type) return photoFailure(problem ?? "type", wo);
+
+        const photoId = crypto.randomUUID();
+        const pathname = photoStorageKey({
+          environment: photoEnvironment(),
+          workOrderId: wo.id,
+          photoId,
+          type,
+        });
+        await storage.save(pathname, bytes, type);
+        stored.pathname = pathname;
+        const [row] = await tx
+          .insert(workOrderPhotos)
+          .values({
+            id: photoId,
+            workOrderId: wo.id,
+            pathname,
+            fileName: photoFileName(data.photo.name, type),
+            contentType: type,
+            sizeBytes: bytes.length,
+            uploadedBy: actor.id,
+          })
+          .returning();
+        await auditPhotos(tx, wo, actor.id, photos, [...photos, row]);
+        return ok({ id: row.id });
+      },
+    });
+    if (!result.ok) await cleanUp();
+    return result;
+  } catch (error) {
+    await cleanUp();
+    throw error;
+  }
+}
+
+/**
+ * Hapus foto bukti (AC3, AC4): hanya selama Dikerjakan, oleh Teknisi yang ditugaskan atau
+ * Admin. Baris dan audit dihapus di transaksi; isi foto dihapus setelah transaksi berhasil.
+ */
+export async function deleteWoPhoto(input: unknown): Promise<ActionResult<undefined>> {
+  const result = await workMutation({
+    schema: deleteWoPhotoSchema,
+    input,
+    revalidate: ITEM_PAGES,
+    run: async (tx, data, actor) => {
+      const { wo, failure } = await lockWorkable(tx, data.id, actor);
+      if (failure) return failure;
+      if (!canChangePhotos(wo.status)) return photoFailure("status", wo);
+      const photos = await readPhotos(tx, wo.id);
+      const photo = photos.find((row) => row.id === data.photoId);
+      if (!photo) return fail("not_found", PHOTO_NOT_FOUND_MESSAGE);
+      await tx.delete(workOrderPhotos).where(eq(workOrderPhotos.id, photo.id));
+      await auditPhotos(
+        tx,
+        wo,
+        actor.id,
+        photos,
+        photos.filter((row) => row.id !== photo.id),
+      );
+      return ok(photo.pathname);
+    },
+  });
+  if (!result.ok) return result;
+  // Bila gagal, yang tersisa hanya berkas tanpa baris (tidak pernah tampil).
+  await photoStorage()
+    .remove(result.data)
+    .catch(() => undefined);
+  return ok(undefined);
 }

@@ -12,6 +12,7 @@
 import { z } from "zod";
 
 import { isIsoDate } from "../dates";
+import { PHOTO_TYPE_MESSAGE } from "../wo-photos";
 import { PLAN_ITEM_MAX, PLAN_ITEMS_MAX } from "./plans";
 
 const id = z.uuid({ error: "Data tidak ditemukan." });
@@ -103,3 +104,15 @@ export type WoFormValues = {
   items: { text: string }[];
 };
 export type CreateWoInput = z.output<typeof createWoSchema>;
+
+/**
+ * Foto bukti (US-PHOTO-01, PR 14): satu berkas per kiriman. Jenis (dari isi berkas) dan ukuran
+ * dicek `photoUploadProblem` (`domain/wo-photos.ts`) setelah WO dibaca, agar pesannya spesifik;
+ * kiriman di atas 3 MB sudah ditolak batas body server action (`next.config.ts`).
+ */
+export const uploadWoPhotoSchema = z.object({
+  id,
+  photo: z.file({ error: PHOTO_TYPE_MESSAGE }),
+});
+
+export const deleteWoPhotoSchema = z.object({ id, photoId: id });
