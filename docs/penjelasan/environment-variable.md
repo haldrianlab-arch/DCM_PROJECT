@@ -25,7 +25,7 @@ Aturan tim (CLAUDE.md): nilai rahasia **tidak pernah** di-commit ke Git. Contoh 
 | `DATABASE_URL` | Alamat dan kredensial database yang dipakai di laptop: branch Neon `dev` | Neon console > project `neon-cinnabar-globe` > Branches > `dev` > Connect > centang Connection pooling > salin | `src/server/db/client.ts` (aplikasi), `drizzle.config.ts` (migrasi), tes, seed |
 | `DATABASE_URL_UNPOOLED` | Opsional. Koneksi langsung (tanpa pooler) untuk migrasi | Sama seperti di atas, tanpa centang Connection pooling. Boleh dikosongkan di laptop | `drizzle.config.ts` |
 | `BETTER_AUTH_SECRET` | Kunci rahasia untuk menandatangani cookie sesi login. Siapa pun yang tahu nilainya bisa memalsukan sesi | Dibuat sendiri: `openssl rand -base64 32` di Git Bash. Nilainya harus berbeda dari Vercel | `src/server/auth.ts` (dibaca otomatis oleh Better Auth) |
-| `BETTER_AUTH_URL` | Alamat aplikasi. Better Auth hanya menerima permintaan login dari alamat ini | Di laptop: `http://localhost:3000` | `src/server/auth.ts` |
+| `BETTER_AUTH_URL` | Alamat aplikasi. Better Auth hanya menerima permintaan login dari alamat ini. Sejak PR 12 juga menjadi domain di dalam QR label device (`<alamat>/a/DCM-0001`) | Di laptop: `http://localhost:3000` | `src/server/auth.ts`, `src/server/base-url.ts`, `src/app/api/qr/[assetTag]/route.ts` |
 | `CRON_SECRET` | Kunci yang wajib dikirim untuk menjalankan cron harian | Dibuat sendiri: `openssl rand -base64 32`. Agar bisa menguji cron yang sama dengan produksi, nilainya disamakan dengan Vercel | `src/app/api/cron/daily/route.ts`, `src/server/cron/auth.ts` |
 | `SEED_PASSWORD` | Password keempat akun demo (andi, rina, joko, sari `@kampus.ac.id`). Juga dipakai tes untuk login | Ditentukan tim, minimal 8 karakter | `db/seed/index.ts`, tes integrasi dan E2E |
 
@@ -70,8 +70,8 @@ Bila laptop dipinjamkan atau berkas ini mungkin bocor: reset password role datab
 
 | Nama | Untuk apa di SIRAMA |
 |---|---|
-| `VERCEL_URL`, `VERCEL_BRANCH_URL` | Alamat deployment preview; dipakai `src/server/auth.ts` bila `BETTER_AUTH_URL` kosong |
-| `VERCEL_PROJECT_PRODUCTION_URL` | Alamat produksi; dimasukkan ke daftar alamat yang dipercaya Better Auth |
+| `VERCEL_URL`, `VERCEL_BRANCH_URL` | Alamat deployment preview; dipakai `src/server/auth.ts` dan domain QR label (PR 12) bila `BETTER_AUTH_URL` kosong. Akibatnya label yang diunduh dari preview menunjuk alamat preview |
+| `VERCEL_PROJECT_PRODUCTION_URL` | Alamat produksi; dimasukkan ke daftar alamat yang dipercaya Better Auth, dan menjadi domain QR label di produksi bila `BETTER_AUTH_URL` kosong |
 
 ---
 

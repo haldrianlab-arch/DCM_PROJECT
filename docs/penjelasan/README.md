@@ -15,6 +15,7 @@ Penjelasan setiap PR dengan bahasa presentasi: tujuan, apa yang dibangun, keputu
 | [PR 9: Maintenance plan](pr-09-maintenance-plan.md) | Jadwal maintenance berulang per device: teknisi bawaan sesuai keahlian, panel dampak di form, checklist, device tetap dan tenggat terkunci saat ada WO terbuka, aktifkan kembali dengan tenggat dimajukan, hapus ditolak bila punya riwayat WO, seed 19 plan |
 | [PR 10: Work order](pr-10-work-order.md) | WO korektif dengan panel dampak, alur Terjadwal → Dikerjakan → Selesai dengan checklist, hak mengerjakan dicek di server, tugaskan dan batalkan, Terlambat dihitung saat ditampilkan, Tugas saya, label jalur cadangan sedang Maintenance, seed 16 WO |
 | [PR 11: Cron dan notifikasi](pr-11-cron-notifikasi.md) | Satu fungsi jadwal otomatis harian untuk empat pemicu (Vercel, tombol Admin, seed, tes), WO preventif H-7, pengingat dan notifikasi Admin tanpa duplikat, tanggal WIB, kegagalan tercatat di `cron_runs`, lonceng dan halaman Notifikasi, seed 6 notifikasi |
+| [PR 12: QR](pr-12-qr.md) | Label QR berisi asset tag (bukan nama), alur pindai dengan kamera HP dan kembali ke device setelah login, `?next=` aman dari open redirect, label SVG 63,5 × 33,9 mm dibuat server untuk layar dan cetak, nama device di-escape di SVG |
 | [Environment variable](environment-variable.md) | Setiap variabel `.env`, Vercel, dan GitHub: untuk apa dan didapat dari mana |
 
 Bukti testing (hasil setiap tes, PR asalnya, dan video E2E): [`docs/testing/`](../testing/README.md).
