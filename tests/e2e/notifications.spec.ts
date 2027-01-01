@@ -126,6 +126,8 @@ test.describe("US-WO-01, US-NOTIF-02 jadwal otomatis (Admin)", () => {
         "Jadwal otomatis terakhir berjalan",
       );
       await page.getByRole("searchbox", { name: /Cari nomor WO/ }).fill(title);
+      // Pencarian mengubah URL setelah jeda ketik; tunggu agar tidak menimpa navigasi berikutnya.
+      await expect(page).toHaveURL(/[?&]q=/);
       await expect(page.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
       await jeda(page);
     });

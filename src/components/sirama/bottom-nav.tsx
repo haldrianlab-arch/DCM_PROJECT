@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { bellLabel } from "@/domain/notification-messages";
 import { isActivePath, type NavItem } from "@/domain/roles";
 import { cn } from "@/lib/utils";
 import { NAV_ICON } from "./nav-icons";
@@ -31,6 +32,10 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                // Nama utuh "Notifikasi, 2 belum dibaca" (sama dengan lonceng); angka di ikon aria-hidden.
+                aria-label={
+                  item.id === "notifications" && unread > 0 ? bellLabel(unread) : undefined
+                }
                 className={cn(
                   "flex h-full flex-col items-center justify-center gap-1 text-label-xs outline-none focus-visible:shadow-ring-focus",
                   active ? "text-air" : "text-ink-muted",
@@ -41,9 +46,6 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                   {item.id === "notifications" ? <UnreadBadge count={unread} /> : null}
                 </span>
                 {item.label}
-                {item.id === "notifications" && unread > 0 ? (
-                  <span className="sr-only">, {unread} belum dibaca</span>
-                ) : null}
               </Link>
             </li>
           );

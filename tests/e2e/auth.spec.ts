@@ -162,7 +162,15 @@ test.describe("US-AUTH-03 AC2 menu sesuai peran", () => {
       test.skip(!isMobile, "Bar bawah hanya di HP.");
       await login(page, email);
       const bar = page.getByRole("navigation", { name: "Navigasi bawah" });
-      await expect(bar.getByRole("link")).toHaveText([...labels]);
+      // Nama aksesibel, bukan teks mentah: tombol Notifikasi ikut berisi angka belum dibaca
+      // (PR 11; seed memberi Andi dan Rina masing-masing 2 notifikasi).
+      const links = bar.getByRole("link");
+      await expect(links).toHaveCount(labels.length);
+      for (const [i, label] of labels.entries()) {
+        await expect(links.nth(i)).toHaveAccessibleName(
+          label === "Notifikasi" ? /^Notifikasi(, \d+ belum dibaca)?$/ : label,
+        );
+      }
     });
   }
 
