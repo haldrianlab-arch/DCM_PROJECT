@@ -16,6 +16,7 @@ import {
   inArray,
   isNull,
   lt,
+  lte,
   ne,
   or,
   sql,
@@ -33,6 +34,8 @@ import {
   type WoStatus,
   type WoType,
 } from "@/domain/enums";
+import { ATTENTION_DAYS } from "@/domain/dashboard";
+import { addDays } from "@/domain/dates";
 import type { Role, Skill } from "@/domain/roles";
 import { formatShortLocation } from "@/lib/format";
 import { clampPage, likePattern, PAGE_SIZE, type ListParams } from "@/lib/list-params";
@@ -85,12 +88,24 @@ const locationColumns = {
 /** Filter teknisi: id teknisi, atau `none` = Belum ada teknisi (design.md HAL-13). */
 export const NO_TECHNICIAN_FILTER = "none";
 
+/**
+ * Filter Tenggat (design.md HAL-13): `overdue` = hanya yang terlambat (BR-10); `week` = WO
+ * terbuka bertenggat paling lambat 7 hari lagi, termasuk yang terlambat (isi "Lihat semua" kotak
+ * Perlu perhatian di dashboard, keputusan PR 13 P1).
+ */
+export const WO_DUE_FILTERS = ["overdue", "week"] as const;
+export type WoDueFilter = (typeof WO_DUE_FILTERS)[number];
+
+export function woDueFilterOf(value: string | undefined): WoDueFilter | undefined {
+  return WO_DUE_FILTERS.find((filter) => filter === value);
+}
+
 export type WoListFilters = ListParams & {
   status?: WoStatus;
   type?: WoType;
   technician?: string;
-  overdue?: boolean;
-  /** Hari ini WIB untuk filter terlambat (BR-10). */
+  due?: WoDueFilter;
+  /** Hari ini WIB untuk filter tenggat (BR-10). */
   today: string;
 };
 
@@ -123,7 +138,10 @@ function listWhere(filters: WoListFilters): SQL | undefined {
       : filters.technician
         ? eq(workOrders.technicianId, filters.technician)
         : undefined,
-    filters.overdue ? and(isOpen, lt(workOrders.due, filters.today)) : undefined,
+    filters.due === "overdue" ? and(isOpen, lt(workOrders.due, filters.today)) : undefined,
+    filters.due === "week"
+      ? and(isOpen, lte(workOrders.due, addDays(filters.today, ATTENTION_DAYS)))
+      : undefined,
   );
 }
 

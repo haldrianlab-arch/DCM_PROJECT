@@ -15,6 +15,10 @@ test.afterEach(async ({ page }) => {
   if (page.url() !== "about:blank") await page.waitForTimeout(500);
 });
 
+// Simpan dan hapus menunggu server action ke Neon; saat banyak worker berjalan di laptop bisa
+// lebih dari 5 detik (gagal karena batas waktu di evidence PR 10, 12, dan 13).
+const SAVE = { timeout: 15_000 };
+
 const prefix = (project: string) => `tes-e2e-lok-${project}-`;
 
 // Site yang dibuat tes di worker ini saja; worker lain mungkin masih memakai site miliknya.
@@ -52,7 +56,7 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
       const dialog = page.getByRole("dialog", { name: "Tambah site" });
       await dialog.getByLabel("Nama").fill(site);
       await dialog.getByRole("button", { name: "Simpan site" }).click();
-      await expect(dialog).toHaveCount(0);
+      await expect(dialog).toHaveCount(0, SAVE);
       await expect(page.getByText("Site tersimpan", { exact: true })).toBeVisible();
       await expect(siteBlock(page, site)).toContainText("0 room");
       await expect(siteBlock(page, site)).toContainText("Belum ada room");
@@ -64,7 +68,7 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
       await expect(dialog.getByRole("combobox", { name: "Site" })).toHaveText(site);
       await dialog.getByLabel("Nama").fill(room);
       await dialog.getByRole("button", { name: "Simpan room" }).click();
-      await expect(dialog).toHaveCount(0);
+      await expect(dialog).toHaveCount(0, SAVE);
       await expect(
         roomBlock(siteBlock(page, site), room).filter({ hasText: "0 rack" }),
       ).toBeVisible();
@@ -80,7 +84,7 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
       await expect(dialog.getByLabel("Tinggi")).toHaveValue("42");
       await dialog.getByLabel("Nama").fill("RK-T01");
       await dialog.getByRole("button", { name: "Simpan rack" }).click();
-      await expect(dialog).toHaveCount(0);
+      await expect(dialog).toHaveCount(0, SAVE);
       await expect(
         roomBlock(siteBlock(page, site), room).locator('[data-rack="RK-T01"]'),
       ).toContainText("42U");
@@ -96,11 +100,12 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
       await dialog.getByRole("button", { name: "Simpan rack" }).click();
       await expect(dialog).toContainText(
         `Nama rack sudah dipakai di room ${room}. Pakai nama lain.`,
+        SAVE,
       );
       await expect(dialog.getByLabel("Nama")).toHaveAttribute("aria-invalid", "true");
       await dialog.getByLabel("Nama").fill("RK-T02");
       await dialog.getByRole("button", { name: "Simpan rack" }).click();
-      await expect(dialog).toHaveCount(0);
+      await expect(dialog).toHaveCount(0, SAVE);
       // Toast rack baru membawa tautan "Buka rack" ke HAL-07.
       await page.getByRole("link", { name: "Buka rack" }).last().click();
       await expect(page.getByRole("heading", { level: 1, name: "RK-T02" })).toBeVisible();
@@ -113,7 +118,7 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
       await expect(dialog.getByLabel("Nama")).toHaveValue(site);
       await dialog.getByLabel("Nama").fill(renamed);
       await dialog.getByRole("button", { name: "Simpan site" }).click();
-      await expect(dialog).toHaveCount(0);
+      await expect(dialog).toHaveCount(0, SAVE);
       await expect(siteBlock(page, renamed)).toBeVisible();
       await siteBlock(page, renamed).getByRole("link", { name: "RK-T01" }).click();
       await expect(page.getByTestId("rack-location")).toHaveText(`${renamed} / ${room}`);
@@ -152,7 +157,7 @@ test.describe("US-LOC-01 dan US-RAK-01 kelola lokasi (Admin)", () => {
         const dialog = page.getByRole("alertdialog", { name: `Hapus ${kind} ${name}?` });
         await expect(dialog).toContainText("Dihapus permanen.");
         await dialog.getByRole("button", { name: "Hapus" }).click();
-        await expect(dialog).toHaveCount(0);
+        await expect(dialog).toHaveCount(0, SAVE);
         await expect(page.getByText(title, { exact: true }).last()).toBeVisible();
         // Tunggu pohon diperbarui sebelum menghapus induknya (jumlah isi dibaca dari pohon).
         await expect(

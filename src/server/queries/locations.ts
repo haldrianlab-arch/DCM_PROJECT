@@ -172,6 +172,16 @@ const byName = (a: { name: string }, b: { name: string }) =>
 
 /** Pohon lokasi (KOM-35): site → room → rack, dengan ringkasan setiap rack. */
 export async function getLocationTree(db: DbLike): Promise<SiteNode[]> {
+  return (await getLocationTreeWithDevices(db)).sites;
+}
+
+/**
+ * Pohon lokasi beserta semua device yang punya penempatan, agar peta room di dashboard (KOM-34)
+ * dapat menggambar elevation mini tanpa membaca device dua kali.
+ */
+export async function getLocationTreeWithDevices(
+  db: DbLike,
+): Promise<{ sites: SiteNode[]; devices: LocatedDevice[] }> {
   const [siteRows, roomRows, rackRows, deviceRows] = await Promise.all([
     db.select().from(sites),
     db.select().from(rooms),
@@ -199,11 +209,12 @@ export async function getLocationTree(db: DbLike): Promise<SiteNode[]> {
     deviceCount: devicesByRoom.get(room.id)?.length ?? 0,
   }));
 
-  return siteRows.sort(byName).map((site) => ({
+  const siteNodes = siteRows.sort(byName).map((site) => ({
     id: site.id,
     name: site.name,
     rooms: roomNodes.filter((room) => room.siteId === site.id),
   }));
+  return { sites: siteNodes, devices: deviceRows };
 }
 
 export type RackDetail = RackSummary & {

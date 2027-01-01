@@ -53,8 +53,15 @@ export type DeviceListFilters = ListParams & {
   functionId?: string;
   roomId?: string;
   rack?: string;
-  warranty?: "soon" | "expired";
+  warranty?: DeviceWarrantyFilter;
 };
+
+/**
+ * Filter Garansi (design.md HAL-08): `soon` = habis dalam 30 hari, `expired` = sudah habis,
+ * `attention` = keduanya (isi "Lihat semua" kotak Garansi di dashboard, keputusan PR 13 P1).
+ */
+export const DEVICE_WARRANTY_FILTERS = ["soon", "expired", "attention"] as const;
+export type DeviceWarrantyFilter = (typeof DEVICE_WARRANTY_FILTERS)[number];
 
 export type DeviceListRow = {
   id: string;
@@ -97,7 +104,9 @@ function listWhere(filters: DeviceListFilters, today: string): SQL | undefined {
             gte(devices.warrantyEnd, today),
             lte(devices.warrantyEnd, addDays(today, WARRANTY_SOON_DAYS)),
           )
-        : undefined;
+        : filters.warranty === "attention"
+          ? lte(devices.warrantyEnd, addDays(today, WARRANTY_SOON_DAYS))
+          : undefined;
   return and(
     ...search,
     filters.status ? status[filters.status] : undefined,

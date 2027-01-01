@@ -30,14 +30,19 @@ import {
   getWoFilterTechnicians,
   listWorkOrders,
   NO_TECHNICIAN_FILTER,
+  woDueFilterOf,
   woStatusOf,
   woTypeOf,
+  type WoDueFilter,
 } from "@/server/queries/work-orders";
 
 export const metadata: Metadata = { title: "Work order" };
 
-/** Nilai filter "Hanya yang terlambat" di URL (`?overdue=1`). */
-const OVERDUE_ON = "1";
+/** Pilihan filter Tenggat (`?due=overdue`, `?due=week`; keputusan PR 13 P1). */
+const DUE_FILTER_LABEL: Record<WoDueFilter, string> = {
+  overdue: `Hanya yang ${OVERDUE_LABEL.toLowerCase()}`,
+  week: "7 hari ke depan",
+};
 
 function CreateWoButton() {
   return (
@@ -53,7 +58,7 @@ function CreateWoButton() {
 /**
  * HAL-13 Daftar work order (design.md §9, TPL-01; US-WO-05 AC1-AC2, US-WO-06 AC4): nomor,
  * judul, device, jenis, teknisi (atau "Belum ada teknisi" miring), tenggat, status ditambah
- * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, dan terlambat. WO
+ * Terlambat. Cari nomor, judul, atau device; filter status, jenis, teknisi, dan tenggat (terlambat atau 7 hari ke depan). WO
  * terbuka dulu dengan tenggat terdekat (keputusan PR 10, P6). Semua peran; Admin: "Buat WO
  * korektif" dan "Jalankan jadwal otomatis" beserta keterangan eksekusi terakhirnya (keputusan
  * PR 11, P2 = A; tech.md §8, risiko TR1).
@@ -78,7 +83,7 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
       technicians.some((tech) => tech.id === technicianParam)
         ? technicianParam
         : undefined,
-    overdue: paramOf(raw, "overdue") === OVERDUE_ON,
+    due: woDueFilterOf(paramOf(raw, "due")),
   };
   const result = await listWorkOrders(db, { ...params, ...filters, today });
   const href = (page: number) =>
@@ -87,11 +92,11 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
       status: filters.status,
       type: filters.type,
       technician: filters.technician,
-      overdue: filters.overdue ? OVERDUE_ON : undefined,
+      due: filters.due,
       page,
     });
   const filtered =
-    !!params.q || !!filters.status || !!filters.type || !!filters.technician || filters.overdue;
+    !!params.q || !!filters.status || !!filters.type || !!filters.technician || !!filters.due;
 
   return (
     <PageBody>
@@ -141,9 +146,12 @@ export default async function WorkOrdersPage({ searchParams }: PageProps<"/work-
               ],
             },
             {
-              key: "overdue",
+              key: "due",
               label: "Tenggat",
-              options: [{ value: OVERDUE_ON, label: `Hanya yang ${OVERDUE_LABEL.toLowerCase()}` }],
+              options: (Object.keys(DUE_FILTER_LABEL) as WoDueFilter[]).map((value) => ({
+                value,
+                label: DUE_FILTER_LABEL[value],
+              })),
             },
           ]}
         />

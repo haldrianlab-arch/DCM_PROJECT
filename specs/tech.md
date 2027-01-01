@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.15 |
+| Versi | 0.16 |
 | Tanggal | 1 Jan 2027 |
 | Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 12) |
 | Acuan | [`PRD.md`](PRD.md) v0.17 (apa yang dibangun), [`design.md`](design.md) v0.17 (bagaimana user mengalaminya) |
@@ -104,6 +104,7 @@ src/
     audit-diff.ts               terjemahan snapshot audit untuk KOM-45 (label, format, nama objek)
     plan-rules.ts               teknisi bawaan (BR-12), plan per status device (BR-16), tenggat (P2, P3), hapus (BR-14), aktivasi (P4)
     plan-messages.ts            kalimat pesan maintenance plan (keterangan pilihan, MOD-06, toast)
+    dashboard.ts                HAL-02: Perlu perhatian, urutan Garansi, room bawaan KOM-34, blok elevation mini, langkah awal
     schemas/                    skema Zod per entitas, dipakai form dan server action
   server/
     db/schema/                  skema Drizzle per kelompok: enums, auth, locations, catalog, inventory, maintenance, system
@@ -120,7 +121,8 @@ src/
                                 periksa posisi, dampak keluar layanan (bukan "use server")
     actions/                    server action per entitas; result.ts = tipe ActionResult dan helper;
                                 mutation.ts = adminMutation (pola §7 untuk action khusus Admin)
-    queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter
+    queries/                    query baca per halaman; menerima `db` (Db atau Tx) sebagai parameter;
+                                dashboard.ts = getDashboard(db, today), semua bagian HAL-02 dalam satu panggilan
     cron/auth.ts                cek header CRON_SECRET
     cron/daily.ts               runDailyCron(db, { today, trigger }): dipanggil route, tombol Admin, seed, dan tes
   lib/                          util kecil (format angka Indonesia, parameter halaman daftar, dsb.)
@@ -548,3 +550,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.13 | 30 Des 2026 | Keputusan PR 10: `work-order-messages.ts`, `notifications.ts`, `nextWoNumbers` (§3); `chainImpact` dengan device Maintenance dan label `backup_maintenance` (§5.2, P1); Mulai, Selesai, centang, kelompok Tugas saya, BR-09 saat Selesai atau Dibatalkan (§5.3, P5); action WO, kunci device → WO → plan, snapshot audit WO dengan `items`, notifikasi penugasan (§7, P3, P4); seed 20 plan dan 16 WO (§11, P2). Tanpa migrasi dan tanpa paket baru |
 | 0.14 | 31 Des 2026 | Keputusan PR 11: tetap Vercel Cron Jobs (T10, P1); `cron-rules.ts`, `notification-messages.ts`, `server/work-orders.ts`, fungsi notifikasi cron (§3); cron harian satu fungsi untuk semua pemicu, transaksi per plan dengan kunci device → plan, teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang, cakupan notifikasi P3 dan P4, `cron_runs`, tombol Admin di HAL-13 (§8, P2); action notifikasi dan lonceng (§7); seed menjalankan cron sekali (§11, P5). Tanpa migrasi dan tanpa paket baru |
 | 0.15 | 1 Jan 2027 | Keputusan PR 12: paket `qrcode` 1.5.4 dan `@types/qrcode` (§2); `a/[assetTag]` menjadi `page.tsx` dengan `not-found.tsx` HAL-30, route `api/qr` menghasilkan label KOM-41 utuh, `qr-label.ts` (§3); domain QR, label SVG di server, hak akses dan header keamanan route label, `?next=` (§9). Tanpa migrasi dan tanpa perubahan data demo |
+| 0.16 | 1 Jan 2027 | Keputusan PR 13: `domain/dashboard.ts` dan `queries/dashboard.ts` (§3); dashboard membaca semua bagian bersamaan (`Promise.all`) dan memuat semua room sekaligus agar ganti room tanpa permintaan ke server; pilihan room di cookie `sirama-room`; `getLocationTreeWithDevices` dipakai bersama HAL-06 dan peta room; filter HAL-13 `?due=overdue|week` (menggantikan `?overdue=1`) dan HAL-08 `?warranty=attention`; gaya tabel bersama `components/ui/table-styles.ts`. Tanpa paket, migrasi, atau environment variable baru |

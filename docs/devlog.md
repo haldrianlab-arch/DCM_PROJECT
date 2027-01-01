@@ -10,6 +10,27 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 ---
 
+## Sesi 28: PR 13 Dashboard, rencana dan kode (Tahap Build)
+
+**Dikerjakan**
+- SIRAMA juga dipakai untuk UAS Pemrograman Web (disetujui dosen). Keputusan tim 1 Jan 2027: PR 13 tetap Dashboard (Must terakhir), lalu PR 14 upload foto bukti saat Teknisi menyelesaikan WO (US-PHOTO-01; Cloudinary atau Vercel Blob dibandingkan di rencana PR 14) dan PR 15 ekspor Excel rekap WO per periode mengikuti filter HAL-13. Dokumen laporan Pemrograman Web dikerjakan belakangan.
+- Rencana `plans/13-dashboard.md`. Istilah "Perlu perhatian" dan "Lihat semua" dijelaskan ulang dengan sketsa wireframe sebelum tim memutuskan. Keputusan: P1 = A (filter baru HAL-13 Tenggat *"7 hari ke depan"* `?due=week`, "Hanya yang terlambat" pindah ke `?due=overdue`; HAL-08 Garansi *"Habis atau segera habis"* `?warranty=attention`), P2 = A (Perlu perhatian sama untuk semua peran), P3 = tanpa seed preview dan produksi (data demo tidak berubah; connection string preview tidak diminta). Tim menambah P4 warna tabel: B (kepala kolom `muted`, zebra `canvas`, disorot `muted`), ikut PR 13.
+- Kode di branch `feat/13-dashboard`: `domain/dashboard.ts`, `queries/dashboard.ts` (`getDashboard`, empat bagian bersamaan), `getLocationTreeWithDevices`, komponen `room-map.tsx` (KOM-34), `rack-mini.tsx`, `dashboard-sections.tsx`, cookie `sirama-room`, `formatKilowatt`, filter baru WO dan Device, gaya tabel bersama `components/ui/table-styles.ts`.
+- Tampilan diperiksa dengan tangkapan layar lokal desktop dan HP: satu U elevation mini dinaikkan dari 3 px ke 4 px (blok terlalu tipis), nomor WO di HP tidak boleh terpotong.
+- Tes baru: 19 unit, 10 integrasi, 4 skenario E2E (8 run). Dijalankan terhadap dev (ep-green-mountain): unit 1.012 lulus, `dashboard-queries` 8/8, `work-order-queries` + `device-queries` + `location-queries` 42/42, `dashboard.spec` 8/8 (lulus percobaan pertama), `auth.spec` 36/36 (percobaan pertama bersama spec lain gagal di enam tes login karena server dev masih mengompilasi; diulang tanpa perubahan kode, lulus semua).
+- Dokumen: design.md v0.19, tech.md v0.16 (PRD tidak berubah), design-system README dan deskripsi token `canvas`/`muted` di `tokens.json` (nilai tetap), `docs/penjelasan/pr-13-dashboard.md`, `DOKUMEN.md`, `specs/README.md`, README (versi spec).
+
+**Keputusan**
+- Semua room dimuat sekaligus (data kampus kecil), pilihan room di cookie agar server merender room tersimpan tanpa kedipan.
+- Daya di peta room ditulis kW satu desimal (contoh design.md KOM-34); halaman lain tetap W.
+- Garansi di dashboard untuk semua status device, sama dengan filter HAL-08.
+
+**Berikutnya**
+- Buka PR 13, CI, tinjau preview (tanpa seed). Setelah preview oke: `pnpm test:evidence`, commit `docs/testing/` terakhir, lalu merge.
+- Setelah merge: status devlog, README baris Build (R2 selesai), lalu PR 14 upload foto bukti WO.
+
+---
+
 ## Sesi 27: PR 12 QR, rencana, kode, dan merge (Tahap Build)
 
 **Dikerjakan**

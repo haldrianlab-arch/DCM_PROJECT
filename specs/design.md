@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.18 (QR: KOM-41, HAL-10 label dan Unduh label, HAL-30 asset tag) |
+| Versi | 0.19 (Dashboard: HAL-02, KOM-34; filter HAL-08 dan HAL-13; warna tabel KOM-19) |
 | Tanggal | 1 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -81,7 +81,7 @@ Gaya SIRAMA modern dan tenang, sejalan dengan shadcn/ui dan Linear: abu netral, 
 | `ink` | `#18181B` | Teks utama dan ikon utama |
 | `ink-muted` | `#6B6B73` | Teks sekunder, keterangan, kepala kolom tabel, label grup sidebar, ikon tidak aktif |
 | `surface` | `#FFFFFF` | Latar kartu, tabel, input, header, modal, popover |
-| `canvas` | `#FAFAFA` | Latar halaman di bawah kartu dan tabel; juga latar sidebar dan kepala kolom tabel |
+| `canvas` | `#FAFAFA` | Latar halaman di bawah kartu dan tabel; juga latar sidebar dan baris genap tabel (zebra; keputusan PR 13, kepala kolom tabel kini `muted`) |
 | `muted` | `#F4F4F5` | Latar disorot pada menu, opsi, dan tombol ghost; lintasan batang kemajuan dan pilihan tersegmen; kerangka memuat |
 | `line` | `#E4E4E7` | Garis tepi kartu, tabel, input, dan pemisah |
 | `line-strong` | `#D4D4D8` | Garis tepi input dan tombol sekunder saat disorot |
@@ -410,7 +410,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 | Keadaan | Tampilan |
 |---|---|
 | Normal | Tampilan dasar |
-| Disorot | Isian pekat sedikit lebih gelap; kontrol bergaris menjadi `line-strong`; item menu, opsi, dan tombol ghost berlatar `muted`; baris tabel berlatar `canvas` (desktop saja) |
+| Disorot | Isian pekat sedikit lebih gelap; kontrol bergaris menjadi `line-strong`; item menu, opsi, dan tombol ghost berlatar `muted`; baris tabel berlatar `muted` (desktop saja; keputusan PR 13, sebelumnya `canvas`) |
 | Fokus | Garis `air` 1 px + cincin `air-ring` 3 px; pada tombol pekat didahului celah putih 2 px |
 | Ditekan | Sedikit lebih gelap dari disorot |
 | Nonaktif | Pudar (opasitas sekitar 50%), kursor tidak berubah menjadi tangan, disertai keterangan alasan bila tidak jelas |
@@ -444,7 +444,7 @@ Semua komponen yang bisa diklik atau diisi punya keadaan berikut, dan tampilanny
 |---|---|---|---|
 | KOM-17 | Field form | Label + input + teks bantuan + pesan error dalam satu kesatuan | Semua form |
 | KOM-18 | Bar cari dan filter | Kolom cari, tombol filter yang membuka daftar filter, dan chip filter aktif | TPL-01 |
-| KOM-19 | Tabel data | Tabel dengan kepala kolom, baris yang bisa diklik, menu baris, kotak centang (opsional), dan pagination | TPL-01, beberapa tab detail |
+| KOM-19 | Tabel data | Tabel dengan kepala kolom, baris yang bisa diklik, menu baris, kotak centang (opsional), dan pagination. Keputusan PR 13 (P4 = B): kepala kolom berlatar `muted`, baris genap `canvas` (zebra), baris disorot `muted` (desktop); berlaku juga untuk tabel audit log dan tabel rack di pohon lokasi | TPL-01, beberapa tab detail |
 | KOM-20 | Tab | Berpindah antarbagian di satu halaman tanpa pindah URL; tab aktif bergaris bawah `ink` 2 px, jumlah isi tampil sebagai angka kecil | TPL-02 di desktop |
 | KOM-21 | Blok buka-tutup | Bagian yang bisa dibuka-tutup dengan ketukan | TPL-02 di HP, grup sidebar |
 | KOM-22 | Toast | Pesan berhasil singkat (§6.4); boleh ditambah satu kalimat keterangan di bawah judul (HAL-26) | Setelah simpan, hapus, lepas |
@@ -506,6 +506,7 @@ Ringkasan isi rack **satu room sekaligus**. Dipakai di HAL-02. Melihat semua lok
 - **Rack banyak:** di desktop kolom rack **turun ke baris berikutnya** (wrap) sehingga semua rack terlihat tanpa geser; di HP rack berada dalam **satu baris yang digeser ke samping**.
 - Di bawah rack: baris "Tanpa rack" berisi device tanpa rack di room itu sebagai label kecil dengan lencana status (misalnya ups-01, crac-01). Klik membuka HAL-10. Tidak tampil bila kosong.
 - Room tanpa rack menampilkan *"Belum ada rack di room ini."* dengan tautan ke HAL-06.
+- **Keputusan PR 13:** pilihan room disimpan di cookie browser `sirama-room` (server langsung merender room tersimpan, tanpa kedipan); ganti site memilih room dengan rack terbanyak di site itu. Semua room dimuat sekaligus sehingga ganti room seketika. Elevation mini: setiap U setinggi 4 px dan dibagi dua (kiri sisi depan, kanan sisi belakang); device full-depth mengisi keduanya; blok berisi isian pucat dan garis kiri warna device function; nama device muncul sebagai keterangan saat disorot. Estimasi daya di bawah kolom ditulis kW satu desimal (*"21% · 3,4 kW"*); halaman lain tetap W. Chip berisi nama room lengkap (*"Ruang Server Gedung A · 4 rack"*). Baris "Tanpa rack" memakai lencana status lengkap. Site tanpa room: *"Belum ada room di site ini."* dengan tautan ke HAL-06.
 
 **Bebas:** jarak antarkolom, gaya chip, posisi pemilih site terhadap chip.
 
@@ -663,6 +664,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Isi HP:** Perlu perhatian, ringkasan status, peta room (chip room dapat digeser; rack digeser ke samping), Garansi.
 - Karena peta room hanya menampilkan satu room, tinggi dashboard tidak bertambah seiring jumlah room.
 - **Database kosong:** langkah awal (§6.4) menggantikan seluruh isi.
+- **Keputusan PR 13 (P1 = A, P2 = A):** judul bagian *"Device per status"*, *"Peta room"*, *"Perlu perhatian"*, *"Garansi"*. Empat lencana status selalu tampil walau 0 (Aktif, Maintenance, Stok, Pensiun), masing-masing membuka `/devices?status=...`. Perlu perhatian sama untuk semua peran (semua WO, bukan hanya milik Teknisi): WO Terjadwal atau Dikerjakan bertenggat paling lambat 7 hari lagi, dibagi judul kecil *"Terlambat"* dan *"Tenggat 7 hari ke depan"* (tenggat hari ini belum terlambat), urut tenggat terdekat, total paling banyak 8; item berisi nomor WO, judul, lencana status (dan Terlambat), serta *"Tenggat 6 Jan 2027 · Rina"* (atau *"Belum ada teknisi"* miring); "Lihat semua" membuka HAL-13 `?due=week`. Garansi untuk semua status device: yang paling lama habis di atas, lalu yang paling dekat habis, paling banyak 8; item berisi nama device, lencana garansi, dan *"Berakhir 25 Des 2026"*; "Lihat semua" membuka HAL-08 `?warranty=attention`. Kosong: *"Tidak ada WO terlambat atau bertenggat 7 hari ke depan."* / *"Tidak ada garansi yang habis atau habis dalam 30 hari."* Database kosong = belum ada device: judul *"Selamat datang di SIRAMA"*, langkah yang sudah ada datanya dicentang, tombol langkah aktif hanya untuk Admin (Tambah site, Tambah room, Tambah rack ke HAL-06; Isi katalog ke katalog yang masih kosong; Tambah device); Teknisi dan Viewer: *"Data ruang server belum diisi. Admin mulai dari mencatat lokasi dan katalog."*
 - **Referensi:** US-DASH-01 (AC3: satu room sekaligus).
 
 ### HAL-03 Tugas saya [HP]
@@ -724,9 +726,9 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### HAL-08 Daftar device
 - **URL:** `/devices`. **Template:** TPL-01. **Peran:** semua.
 - **Kolom:** nama, asset tag, device function, model, lokasi singkat (§6.5), status, akhir garansi (lencana Garansi segera habis atau Garansi habis sesuai §4.2; kosong bila tidak diisi).
-- **Filter:** status, device function, room, rack (termasuk pilihan "Tanpa rack"), garansi (segera habis, habis).
+- **Filter:** status, device function, room, rack (termasuk pilihan "Tanpa rack"), garansi (segera habis, habis, dan sejak PR 13 habis atau segera habis `?warranty=attention` untuk "Lihat semua" di HAL-02).
 - **Aksi Admin:** "Tambah device" (HAL-09 kosong); *(Should)* centang baris lalu "Cetak label" (HAL-28); per baris di menu titik tiga: Ubah (HAL-09), Pindah ke stok, Pensiunkan, dan Hapus, dengan MOD-06 dan aturan yang sama dengan header HAL-10 (tinjauan preview PR 9, agar seragam dengan tabel lain). Setelah aksi, daftar dimuat ulang dan tetap di halaman yang sama.
-- **Teks:** kolom cari *"Cari nama, asset tag, atau serial"*; filter garansi *"Segera habis"*, *"Habis"*; ringkasan *"Menampilkan 1-25 dari 35 device"*; kosong *"Belum ada device tercatat."* [Tambah device]; cari tanpa hasil *"Tidak ada device yang cocok."*
+- **Teks:** kolom cari *"Cari nama, asset tag, atau serial"*; filter garansi *"Segera habis"*, *"Habis"*, *"Habis atau segera habis"*; ringkasan *"Menampilkan 1-25 dari 35 device"*; kosong *"Belum ada device tercatat."* [Tambah device]; cari tanpa hasil *"Tidak ada device yang cocok."*
 - **Referensi:** US-DEV-01, US-SRCH-01, US-QR-03.
 
 ### HAL-09 Form device
@@ -795,7 +797,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Filter:** status, jenis, teknisi (termasuk "Belum ada teknisi"), hanya yang terlambat.
 - **Aksi Admin:** "Buat WO korektif" (HAL-14) dan "Jalankan jadwal otomatis" (PR 11).
 - **Jadwal otomatis (keputusan PR 11, P2):** tombol sekunder *"Jalankan jadwal otomatis"* di kiri "Buat WO korektif", hanya Admin, tanpa ikon dan tanpa dialog konfirmasi (menjalankan dua kali tidak membuat WO atau notifikasi ganda). Menjalankan aturan yang sama dengan jadwal otomatis pagi (F4) saat itu juga, untuk demo, preview, dan bila jadwal pagi terlambat. Toast *"Jadwal otomatis selesai: 1 WO dibuat, 4 notifikasi"* atau *"Jadwal otomatis selesai: tidak ada WO atau notifikasi baru"*; bila sebagian gagal *"Jadwal otomatis gagal sebagian. Jalankan lagi; WO dan notifikasi tidak akan ganda."* Di bawah judul (Admin), keterangan kecil `ink-muted`: *"Jadwal otomatis terakhir berjalan 1 Jan 2027, 07.12 WIB: 1 WO dibuat, 4 notifikasi."* (atau *"... : tidak ada WO atau notifikasi baru."*, *"Jadwal otomatis sedang berjalan sejak ..."*, atau *"Jadwal otomatis belum pernah berjalan."*). Bila eksekusi terakhir gagal, keterangan diganti KOM Notice peringatan *"Jadwal otomatis terakhir gagal (1 Jan 2027, 07.12 WIB). Jalankan lagi; WO dan notifikasi tidak akan ganda."*
-- **Keputusan PR 10 (P6):** cari *"Cari nomor WO, judul, atau device"* (setiap kata harus cocok); filter Status (empat status), Jenis, Teknisi (teknisi yang pernah ditugaskan, ditambah *"Belum ada teknisi"*), dan Tenggat berisi *"Hanya yang terlambat"* (`?overdue=1`). Urutan: WO terbuka dulu (tenggat terdekat, sehingga yang terlambat paling atas), lalu WO tertutup (tenggat terbaru dulu); 25 baris per halaman. Baris dapat diklik ke HAL-15. Lencana Terlambat: KOM-12 pekat (`status-red`, teks putih, ikon `triangle-alert`, teks *"Terlambat"*) di samping lencana status, juga di HAL-15, HAL-03, HAL-10, dan HAL-18. Kosong: *"Belum ada work order."* (Admin: tombol "Buat WO korektif") / *"Tidak ada work order yang cocok."*
+- **Keputusan PR 10 (P6):** cari *"Cari nomor WO, judul, atau device"* (setiap kata harus cocok); filter Status (empat status), Jenis, Teknisi (teknisi yang pernah ditugaskan, ditambah *"Belum ada teknisi"*), dan Tenggat berisi *"Hanya yang terlambat"* (`?due=overdue`; sebelum PR 13 `?overdue=1`) dan *"7 hari ke depan"* (`?due=week`, ditambah PR 13). Urutan: WO terbuka dulu (tenggat terdekat, sehingga yang terlambat paling atas), lalu WO tertutup (tenggat terbaru dulu); 25 baris per halaman. Baris dapat diklik ke HAL-15. Lencana Terlambat: KOM-12 pekat (`status-red`, teks putih, ikon `triangle-alert`, teks *"Terlambat"*) di samping lencana status, juga di HAL-15, HAL-03, HAL-10, dan HAL-18. Kosong: *"Belum ada work order."* (Admin: tombol "Buat WO korektif") / *"Tidak ada work order yang cocok."*
 - **Referensi:** US-WO-05, US-WO-06 AC4.
 
 ### HAL-14 Form work order korektif
@@ -1128,3 +1130,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.16 | 30 Des 2026 | Mengikuti PRD v0.16 (PR 10). **Diubah:** HAL-03 (jumlah per kelompok, batas kelompok), HAL-10 tab Maintenance bagian PR 10 (WO terbuka, riwayat WO, Buat WO korektif, tugas aktif HP), HAL-13 (cari, filter, urutan, lencana Terlambat, teks kosong), HAL-14 (label opsional, validasi, toast, tujuan Batal, tanpa mode ubah), HAL-15 (jenis, teknisi kosong, tombol per peran), KOM-36 label "Jalur cadangan sedang Maintenance" dan versi ringkas "Lihat daftar", KOM-37 (teks per kondisi, centang berurutan), MOD-07 kalimat dampak, MOD-08 (teknisi saat ini tidak ditawarkan, teks kosong, toast). Keputusan PR 10 (P1, P3, P5, P6). |
 | 0.17 | 31 Des 2026 | Mengikuti PRD v0.17 (PR 11). **Diubah:** HAL-13 tombol "Jalankan jadwal otomatis" dan keterangan eksekusi terakhir (P2), HAL-05 varian kalimat pengingat, cakupan WO tanpa teknisi, waktu relatif, halaman, teks kosong, `?tugaskan=1` (P3, P4), KOM-30 angka dan dropdown, F4 |
 | 0.18 | 1 Jan 2027 | Keputusan PR 12 (P1-P3). **Diubah:** KOM-41 (SVG berukuran fisik, satu gambar untuk layar dan unduhan, pita putih, nama dua baris, font, hitam putih), HAL-10 bagian PR 12 (seksi Label QR untuk semua peran, tombol "Unduh label" Admin), HAL-30 (kode dalam huruf besar, status 404) |
+| 0.19 | 1 Jan 2027 | Keputusan PR 13 (P1, P2, P4). **Diubah:** HAL-02 bagian PR 13 (judul bagian, isi item, urutan, batas, teks kosong, langkah awal per peran), KOM-34 (cookie pilihan room, elevation mini depan/belakang, kW, site tanpa room), HAL-08 filter garansi *"Habis atau segera habis"*, HAL-13 filter Tenggat *"7 hari ke depan"* dan parameter `?due=`, KOM-19 warna tabel (kepala kolom `muted`, zebra `canvas`, disorot `muted`) |

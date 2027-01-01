@@ -18,11 +18,22 @@ import { DEVICE_STATUS_LABEL } from "@/lib/labels";
 import { listHref, listParams, pageSummary, paramOf, PAGE_SIZE } from "@/lib/list-params";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
-import { getDeviceFilterOptions, listDevices, NO_RACK } from "@/server/queries/devices";
+import {
+  DEVICE_WARRANTY_FILTERS,
+  getDeviceFilterOptions,
+  listDevices,
+  NO_RACK,
+  type DeviceWarrantyFilter,
+} from "@/server/queries/devices";
 
 export const metadata: Metadata = { title: "Device" };
 
-const WARRANTY_FILTERS = { soon: "Segera habis", expired: "Habis" } as const;
+/** Pilihan filter Garansi; "Habis atau segera habis" ditambah di PR 13 (P1) untuk dashboard. */
+const WARRANTY_FILTERS: Record<DeviceWarrantyFilter, string> = {
+  soon: "Segera habis",
+  expired: "Habis",
+  attention: "Habis atau segera habis",
+};
 
 function AddDeviceButton() {
   return (
@@ -65,7 +76,7 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
       options.rooms.map((r) => r.id),
     ),
     rack: oneOf(paramOf(raw, "rack"), [NO_RACK, ...options.racks.map((r) => r.id)]),
-    warranty: oneOf(paramOf(raw, "warranty"), ["soon", "expired"] as const),
+    warranty: oneOf(paramOf(raw, "warranty"), DEVICE_WARRANTY_FILTERS),
   };
   const today = todayWIB();
   const result = await listDevices(db, { ...params, ...filters }, today);

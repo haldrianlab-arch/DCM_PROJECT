@@ -1,4 +1,5 @@
 import type { AuditDiffRow } from "@/domain/audit-diff";
+import { tableHeadRowClass } from "@/components/ui/table-styles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,7 +17,7 @@ export function AuditCompare({ rows }: { rows: AuditDiffRow[] }) {
     <div className="overflow-x-auto rounded-card border border-line">
       <table className="w-full table-fixed border-collapse" aria-label="Perbandingan data">
         <thead>
-          <tr className="border-b border-line">
+          <tr className={tableHeadRowClass}>
             {["Field", "Sebelum", "Sesudah"].map((header) => (
               <th
                 key={header}
@@ -30,7 +31,7 @@ export function AuditCompare({ rows }: { rows: AuditDiffRow[] }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.field} data-changed={row.changed || undefined}>
+            <tr key={row.field} data-changed={row.changed || undefined} className="even:bg-canvas">
               <th scope="row" className={cn(cell, "text-left font-normal text-ink-muted")}>
                 {row.label}
               </th>

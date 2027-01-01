@@ -111,13 +111,31 @@ describe.skipIf(!canRunAuthTests)("query work order", () => {
     });
 
     it("BR-10: filter terlambat memakai tenggat sebelum hari ini WIB dan hanya WO terbuka", async () => {
-      expect(await titles({ overdue: true })).toEqual(["Cek fisik server srv-db-01"]);
+      expect(await titles({ due: "overdue" })).toEqual(["Cek fisik server srv-db-01"]);
       // Besok WO stor-01 (tenggat hari ini) ikut terlambat; WO tertutup tidak pernah.
-      const tomorrow = await list({ overdue: true, today: addDays(today, 1) });
+      const tomorrow = await list({ due: "overdue", today: addDays(today, 1) });
       expect(tomorrow.rows.map((r) => r.title)).toEqual([
         "Cek fisik server srv-db-01",
         "Disk 7 stor-01 predictive failure",
       ]);
+    });
+
+    it("P1 PR 13: filter 7 hari ke depan berisi WO terbuka bertenggat paling lambat 7 hari lagi, termasuk yang terlambat", async () => {
+      const week = await list({ due: "week" });
+      expect(week.total).toBe(7);
+      expect(week.rows[0].title).toBe("Cek fisik server srv-db-01");
+      expect(
+        week.rows.every(
+          (row) =>
+            (row.status === "scheduled" || row.status === "in_progress") &&
+            row.due <= addDays(today, 7),
+        ),
+      ).toBe(true);
+      // Sepekan sebelumnya hanya WO yang tenggatnya paling lambat hari ini yang ikut.
+      const earlier = await list({ due: "week", today: addDays(today, -7) });
+      expect(earlier.rows.every((row) => row.due <= today)).toBe(true);
+      expect(earlier.rows.map((row) => row.title)).toContain("Disk 7 stor-01 predictive failure");
+      expect(earlier.rows.map((row) => row.title)).not.toContain("Alarm kelembapan tinggi crac-02");
     });
 
     it("pilihan filter teknisi: teknisi yang pernah ditugaskan, urut nama", async () => {

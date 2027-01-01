@@ -3,6 +3,12 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 import { ClickableRow } from "./data-table-row";
+import {
+  stickyFirstCellClass,
+  stickyHeadCellClass,
+  tableHeadRowClass,
+  tableRowClass,
+} from "./table-styles";
 
 export type DataColumn = {
   key: string;
@@ -44,16 +50,14 @@ function DataTable({
       "h-table-row px-3 text-body whitespace-nowrap text-ink",
       numeric ? "text-right tabular-nums" : null,
       // Kolom pertama menempel di kiri saat tabel digeser (HP).
-      index === 0
-        ? "sticky left-0 z-10 bg-surface group-hover:bg-canvas md:static md:bg-transparent"
-        : null,
+      index === 0 ? stickyFirstCellClass : null,
     );
 
   return (
     <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
       <table aria-label={label} className="w-full border-collapse">
         <thead>
-          <tr className="border-b border-line">
+          <tr className={tableHeadRowClass}>
             {columns.map((column, index) => (
               <th
                 key={column.key}
@@ -61,6 +65,7 @@ function DataTable({
                 className={cn(
                   cellClass(index, column.numeric),
                   "h-table-head text-small font-medium text-ink-muted",
+                  index === 0 ? stickyHeadCellClass : null,
                   column.numeric ? null : "text-left",
                 )}
               >
@@ -99,7 +104,7 @@ function DataTable({
                 {withMenu ? <td className="w-12 px-1 text-right">{row.menu}</td> : null}
               </>
             );
-            const rowClass = "group border-b border-line last:border-b-0 md:hover:bg-canvas";
+            const rowClass = cn("group", tableRowClass);
             return row.href ? (
               <ClickableRow key={row.key} href={row.href} className={rowClass}>
                 {cells}

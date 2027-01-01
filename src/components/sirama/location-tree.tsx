@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { RowMenu, RowMenuItem } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
+import { tableHeadRowClass, tableRowClass } from "@/components/ui/table-styles";
 import { formatNumber, formatPercent, formatU } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { LocatedDevice, RackSummary, RoomNode, SiteNode } from "@/server/queries/locations";
 
 /** Room di site dengan lebih dari 5 room tertutup secara bawaan (design.md KOM-35). */
@@ -218,7 +220,12 @@ function RackTable({ racks, canManage }: { racks: RackSummary[]; canManage: bool
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-xl border-collapse text-body">
         <thead>
-          <tr className="h-table-head border-b border-line text-left text-label-xs whitespace-nowrap text-ink-muted">
+          <tr
+            className={cn(
+              tableHeadRowClass,
+              "h-table-head text-left text-label-xs whitespace-nowrap text-ink-muted",
+            )}
+          >
             <th scope="col" className="px-2 font-medium">
               Rack
             </th>
@@ -249,7 +256,7 @@ function RackTable({ racks, canManage }: { racks: RackSummary[]; canManage: bool
                 key={rack.id}
                 data-rack={rack.name}
                 onClick={() => router.push(`/racks/${rack.id}`)}
-                className="h-table-row cursor-pointer border-b border-line last:border-b-0 md:hover:bg-canvas"
+                className={cn("h-table-row cursor-pointer", tableRowClass)}
               >
                 <td className="px-2">
                   <Link
