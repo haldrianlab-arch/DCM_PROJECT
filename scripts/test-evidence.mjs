@@ -6,8 +6,9 @@
  * - e2e/*.webm      video setiap tes E2E, nama mudah dibaca: NN-<judul>-<desktop|hp>.webm
  *
  * Urutan: typecheck → lint → format → Vitest (unit + integrasi) → build → seed → Playwright
- * (build produksi, desktop + HP 375 px) → seed ulang. Butuh .env.local berisi DATABASE_URL
- * (branch Neon `dev`) dan SEED_PASSWORD. Tabel auth di `dev` di-reset ke akun demo.
+ * (build produksi, desktop + HP 375 px) → seed ulang. Butuh DATABASE_URL dan SEED_PASSWORD:
+ * di laptop dari .env.local (branch Neon `dev`; tabel auth di-reset ke akun demo), di GitHub
+ * Actions dari workflow Bukti testing (branch Neon sementara, .github/workflows/evidence.yml).
  */
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import {
@@ -23,6 +24,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
+const IN_ACTIONS = process.env.GITHUB_ACTIONS === "true";
 const OUT = join(ROOT, "docs", "testing");
 const VIDEO_DIR = join(OUT, "e2e");
 // Di luar test-results/: Playwright mengosongkan folder itu setiap kali mulai.
@@ -146,7 +148,9 @@ const git = (...args) => {
   }
 };
 const MAIN = git("rev-parse", "--verify", "--quiet", "origin/main") ? "origin/main" : "main";
-const branchPr = git("rev-parse", "--abbrev-ref", "HEAD").match(/^feat\/(\d+)-/)?.[1];
+// Di GitHub Actions HEAD bisa terlepas dari branch; nama branch PR ada di GITHUB_HEAD_REF.
+const BRANCH = process.env.GITHUB_HEAD_REF || git("rev-parse", "--abbrev-ref", "HEAD");
+const branchPr = BRANCH.match(/^feat\/(\d+)-/)?.[1];
 
 /**
  * Nomor PR sebuah commit. Di main, setiap PR di-squash menjadi satu commit berjudul
@@ -240,7 +244,6 @@ const integFiles = vitestFiles.filter((f) => f.file.startsWith("tests/integratio
 const statusesOf = (files) => files.flatMap((f) => f.tests.map((t) => t.status));
 
 const sha = execSync("git rev-parse --short HEAD").toString().trim();
-const branch = execSync("git rev-parse --abbrev-ref HEAD").toString().trim();
 const when = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -261,9 +264,16 @@ lines.push(
 );
 lines.push("| | |", "|---|---|");
 lines.push(`| Waktu | ${when} WIB |`);
-lines.push(`| Commit | \`${sha}\` (branch \`${branch}\`) |`);
+lines.push(`| Commit | \`${sha}\` (branch \`${BRANCH}\`) |`);
+lines.push(
+  `| Dijalankan di | ${IN_ACTIONS ? "GitHub Actions (workflow Bukti testing)" : "Laptop (`pnpm test:evidence`)"} |`,
+);
 lines.push(`| Node | ${process.version} |`);
-lines.push("| Database | Neon branch `dev` (akun demo dari `pnpm db:seed`) |");
+lines.push(
+  IN_ACTIONS
+    ? "| Database | Neon branch sementara dari produksi, dimigrasi dan diisi `pnpm db:seed`, dihapus setelah run |"
+    : "| Database | Neon branch `dev` (akun demo dari `pnpm db:seed`) |",
+);
 lines.push(
   "| E2E | Build produksi (`next start`), Chromium desktop 1280 x 720 dan HP 375 x 812 |",
   "",
@@ -357,9 +367,13 @@ lines.push("## Unit (Vitest)", "");
 testTable(unitFiles);
 
 lines.push("## Cara membuat ulang", "");
+lines.push(
+  "Cara utama: beri label `evidence` pada PR. Workflow **Bukti testing** (`.github/workflows/evidence.yml`) menjalankan perintah di bawah di GitHub Actions dan mengunggah folder ini sebagai artefak `bukti-testing`; unduh dengan `gh run download <id-run> -n bukti-testing -D docs/testing`.",
+  "",
+);
 lines.push("```", "pnpm test:evidence", "```", "");
 lines.push(
-  "Butuh `.env.local` berisi `DATABASE_URL` (branch Neon `dev`) dan `SEED_PASSWORD`. Laporan HTML Playwright lengkap ada di `playwright-report/` (tidak di-commit): buka dengan `pnpm exec playwright show-report`. Di CI, laporan yang sama tersedia sebagai artefak `playwright-report` pada setiap run GitHub Actions (disimpan 14 hari).",
+  "Cadangan di laptop: butuh `.env.local` berisi `DATABASE_URL` (branch Neon `dev`) dan `SEED_PASSWORD` (sekitar 50 menit karena latensi ke Neon). Laporan HTML Playwright lengkap ada di `playwright-report/` (tidak di-commit): buka dengan `pnpm exec playwright show-report`. Di CI, laporan yang sama tersedia sebagai artefak `playwright-report` pada setiap run GitHub Actions (disimpan 14 hari).",
   "",
 );
 
