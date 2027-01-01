@@ -1,0 +1,106 @@
+# Bukti testing (rencana 13b). Dijalankan sekali per PR setelah tim menyatakan preview oke:
+# beri label `evidence` pada PR (gh pr edit N --add-label evidence). Workflow menjalankan
+# `pnpm test:evidence` di branch Neon sementara (dekat dengan Neon, jadi jauh lebih cepat dan
+# stabil daripada di laptop), lalu mengunggah docs/testing/ sebagai artefak `bukti-testing`.
+# Claude mengunduhnya (gh run download), lalu meng-commit docs/testing/ sebagai commit terakhir.
+# Butuh GitHub Secrets yang sama dengan ci.yml: NEON_API_KEY dan NEON_PROJECT_ID.
+name: Bukti testing
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+concurrency:
+  group: evidence-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  evidence:
+    name: pnpm test:evidence
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'evidence' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # Branch PR (bukan merge commit) dengan riwayat lengkap: kolom PR di bukti testing dibaca
+      # dari judul squash merge di main dan dari nama branch.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Secret khusus job ini: dibuat acak, disamarkan di log, tidak pernah disimpan.
+      - name: Siapkan secret sementara
+        run: |
+          auth_secret=$(openssl rand -base64 32)
+          seed_password=$(openssl rand -base64 18)
+          echo "::add-mask::$auth_secret"
+          echo "::add-mask::$seed_password"
+          {
+            echo "BETTER_AUTH_SECRET=$auth_secret"
+            echo "SEED_PASSWORD=$seed_password"
+            echo "BETTER_AUTH_URL=http://localhost:3100"
+            echo "CRON_SECRET=$(openssl rand -hex 16)"
+            echo "BRANCH_EXPIRES_AT=$(date -u -d '+2 hours' +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_ENV"
+
+      # Pengaman bila langkah hapus gagal: branch kedaluwarsa sendiri setelah 2 jam.
+      - name: Buat branch Neon sementara
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          api_key: ${{ secrets.NEON_API_KEY }}
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_name: evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          expires_at: ${{ env.BRANCH_EXPIRES_AT }}
+
+      - name: Pakai branch Neon sementara
+        run: |
+          echo "DATABASE_URL=${{ steps.neon.outputs.db_url_pooled }}" >> "$GITHUB_ENV"
+          echo "DATABASE_URL_UNPOOLED=${{ steps.neon.outputs.db_url }}" >> "$GITHUB_ENV"
+
+      - name: Migrasi
+        run: pnpm db:migrate
+
+      - name: Seed
+        run: pnpm db:seed
+
+      - name: Instal browser Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Typecheck, lint, format, unit + integrasi, build, E2E dengan video, lalu README bukti.
+      - name: Bukti testing
+        run: pnpm test:evidence
+
+      # Diunggah juga bila ada tes gagal, agar hasilnya bisa diperiksa.
+      - name: Unggah bukti testing
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bukti-testing
+          path: docs/testing/
+          retention-days: 14
+
+      - name: Hapus branch Neon sementara
+        if: ${{ always() && steps.neon.outputs.branch_id != '' }}
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          api_key: ${{ secrets.NEON_API_KEY }}
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch: ${{ steps.neon.outputs.branch_id }}

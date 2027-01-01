@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.16 |
+| Versi | 0.17 |
 | Tanggal | 1 Jan 2027 |
 | Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 12) |
 | Acuan | [`PRD.md`](PRD.md) v0.17 (apa yang dibangun), [`design.md`](design.md) v0.17 (bagaimana user mengalaminya) |
@@ -452,7 +452,7 @@ export async function placeDevice(input: unknown) {
 
 Video E2E: Playwright mengisi form seketika, sehingga modal hanya tampak sekejap. Tes dengan alur modal atau form memanggil `jeda(page)` (`tests/e2e/pace.ts`) di langkah penting; jeda hanya aktif bila `E2E_JEDA=1`, yang diset `pnpm test:evidence`, sehingga CI dan `pnpm test:e2e` tetap cepat.
 
-Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-commit setiap PR): README berisi hasil setiap pemeriksaan, tabel setiap tes unit, integrasi, dan E2E beserta AC yang dicakup dan PR asalnya, serta video setiap skenario E2E (desktop dan HP). Tabel E2E menjadi bahan tabel blackbox Bab IV (PRD M5). Laporan HTML Playwright lengkap tetap tersedia sebagai artefak CI.
+Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-commit setiap PR). Sejak rencana 13b perintah itu dijalankan di GitHub Actions oleh workflow **Bukti testing** (`.github/workflows/evidence.yml`, dipicu label `evidence` pada PR), yang mengunggah `docs/testing/` sebagai artefak `bukti-testing`; di laptop perintah yang sama menjadi cadangan (sekitar 50 menit karena latensi ke Neon, di Actions sekitar 15-20 menit). Isinya: README berisi hasil setiap pemeriksaan, tabel setiap tes unit, integrasi, dan E2E beserta AC yang dicakup dan PR asalnya, serta video setiap skenario E2E (desktop dan HP). Tabel E2E menjadi bahan tabel blackbox Bab IV (PRD M5). Laporan HTML Playwright lengkap tetap tersedia sebagai artefak CI.
 
 ---
 
@@ -470,6 +470,8 @@ Bukti testing dibuat dengan `pnpm test:evidence` ke `docs/testing/` (ikut di-com
 **Environment variable:** `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (opsional, untuk migrasi), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (lokal dan produksi; preview memakai URL otomatis Vercel), `CRON_SECRET`, `SEED_PASSWORD`. Contohnya di `.env.example` tanpa nilai rahasia. CI butuh GitHub Secrets `NEON_API_KEY` dan `NEON_PROJECT_ID`.
 
 **GitHub Actions per PR (mulai PR 2):** install → `tsc` → lint → format → buat branch Neon sementara → migrasi → seed → unit + integrasi → build → seed ulang → E2E (dengan video) → hapus branch.
+
+**Workflow Bukti testing (rencana 13b):** dipicu label `evidence` pada PR setelah preview disetujui (juga bisa `workflow_dispatch`). Checkout branch PR dengan riwayat lengkap (kolom PR asal setiap tes) → branch Neon sementara `evidence-...` → migrasi → seed → `pnpm test:evidence` → unggah artefak `bukti-testing` (14 hari) → hapus branch. Hasilnya diunduh (`gh run download`) dan di-commit sebagai commit terakhir PR, sehingga CI biasa tetap berjalan untuk commit itu.
 
 **Alur kerja:** branch `feat/<epic>-<ringkas>` → PR dengan ringkasan dan daftar AC → CI hijau → tim meninjau preview → merge (squash) → produksi otomatis.
 
@@ -551,3 +553,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.14 | 31 Des 2026 | Keputusan PR 11: tetap Vercel Cron Jobs (T10, P1); `cron-rules.ts`, `notification-messages.ts`, `server/work-orders.ts`, fungsi notifikasi cron (§3); cron harian satu fungsi untuk semua pemicu, transaksi per plan dengan kunci device → plan, teknisi bawaan yang tidak memenuhi BR-12 tidak dipasang, cakupan notifikasi P3 dan P4, `cron_runs`, tombol Admin di HAL-13 (§8, P2); action notifikasi dan lonceng (§7); seed menjalankan cron sekali (§11, P5). Tanpa migrasi dan tanpa paket baru |
 | 0.15 | 1 Jan 2027 | Keputusan PR 12: paket `qrcode` 1.5.4 dan `@types/qrcode` (§2); `a/[assetTag]` menjadi `page.tsx` dengan `not-found.tsx` HAL-30, route `api/qr` menghasilkan label KOM-41 utuh, `qr-label.ts` (§3); domain QR, label SVG di server, hak akses dan header keamanan route label, `?next=` (§9). Tanpa migrasi dan tanpa perubahan data demo |
 | 0.16 | 1 Jan 2027 | Keputusan PR 13: `domain/dashboard.ts` dan `queries/dashboard.ts` (§3); dashboard membaca semua bagian bersamaan (`Promise.all`) dan memuat semua room sekaligus agar ganti room tanpa permintaan ke server; pilihan room di cookie `sirama-room`; `getLocationTreeWithDevices` dipakai bersama HAL-06 dan peta room; filter HAL-13 `?due=overdue|week` (menggantikan `?overdue=1`) dan HAL-08 `?warranty=attention`; gaya tabel bersama `components/ui/table-styles.ts`. Tanpa paket, migrasi, atau environment variable baru |
+| 0.17 | 1 Jan 2027 | Rencana 13b: bukti testing dibuat di GitHub Actions (workflow `evidence.yml`, label `evidence`, artefak `bukti-testing`) karena `pnpm test:evidence` di laptop sekitar 50 menit dan gagal karena batas waktu akibat latensi ke Neon (§12, §13). Tanpa paket, migrasi, atau environment variable baru |

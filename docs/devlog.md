@@ -6,7 +6,25 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 12 di-merge ke `main` (PR 12 QR, PR #25, 1 Jan 2027; tanpa migrasi dan tanpa perubahan data demo, produksi tidak di-seed ulang). Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi, satu `cron_runs` pemicu seed; audit kosong). Cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) kini menjalankan jadwal otomatis di produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, Notifikasi (lonceng dan HAL-05), dan QR (label di detail device, Unduh label, pindai `/a/[asset-tag]`) berjalan. Berikutnya PR 13 (Dashboard), PR terakhir sebelum rilis R2.
+**Status saat ini:** Tahap Build. PR 1 sampai PR 13 di-merge ke `main` (PR 13 Dashboard, PR #27, 1 Jan 2027; tanpa migrasi dan tanpa perubahan data demo, produksi tidak di-seed ulang). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, Notifikasi, dan QR berjalan. Bukti testing kini dibuat di GitHub Actions lewat label `evidence` (rencana 13b, branch `chore/evidence-ci`). Berikutnya PR 14 (upload foto bukti WO, US-PHOTO-01) dan PR 15 (ekspor Excel rekap WO) untuk UAS Pemrograman Web.
+
+---
+
+## Sesi 29: merge PR 13 dan bukti testing di GitHub Actions (Tahap Build)
+
+**Dikerjakan**
+- Tim menyetujui preview PR 13. `pnpm test:evidence` di laptop (dev, ep-green-mountain) dua kali gagal di E2E karena batas tunggu 5 detik habis, tanpa satu pun nilai yang salah. Run pertama: 3 gagal (termasuk `dashboard.spec` desktop di kedua percobaannya, menunggu URL setelah klik tautan), 8 lulus setelah diulang. Batas tunggu navigasi `dashboard.spec` dinaikkan ke 15 detik. Run kedua: keempat skenario dashboard lulus; 1 gagal (`locations.spec` desktop, menunggu modal tertutup setelah Simpan site, yang juga gagal di PR 10 dan PR 12), 8 lulus setelah diulang. Batas tunggu simpan dan hapus `locations.spec` dinaikkan ke 15 detik. Judul tes tidak berubah. Hasil yang gagal tidak di-commit.
+- Penyebabnya latensi laptop ke Neon us-east-2 (sekitar 240 ms per query): tes integrasi saja 36 menit untuk 1.415 tes, dan evidence total sekitar 50 menit. E2E di evidence sudah memakai build produksi (`CI=1`), jadi bukan karena server dev. Dashboard membaca semua bagian sekaligus (`Promise.all`), jadi tidak ikut memperlambat spec lain. CI di GitHub hijau untuk setiap commit (sekitar 11 menit).
+- Run ketiga dihentikan. Data demo dev di-seed ulang karena run berhenti di tengah tes integrasi. PR #27 di-merge tanpa bukti testing; deskripsi PR mencatat bahwa bukti testing menyusul.
+- Rencana `plans/13b-evidence-ci.md` dan branch `chore/evidence-ci`: workflow baru `.github/workflows/evidence.yml` (label `evidence` pada PR → branch Neon sementara → `pnpm test:evidence` → artefak `bukti-testing`), `scripts/test-evidence.mjs` membaca nama branch dari `GITHUB_HEAD_REF` dan mencatat tempat run, CLAUDE.md langkah 7, tech.md v0.17. PR ini sekaligus pembaruan setelah merge PR 13 (status, README baris Build, DOKUMEN.md) dan bukti testing PR 13.
+
+**Keputusan**
+- Tim ingin cara yang paling cepat dan menyerahkan pilihannya ke rekomendasi: bukti testing dibuat di GitHub Actions; hasilnya diunduh lalu di-commit oleh Claude (commit dari workflow tidak memicu CI biasa, sehingga commit terakhir tidak punya centang hijau); PR ini menggantikan PR `docs/status-pr-13`. Evidence di laptop tetap ada sebagai cadangan.
+- PR 13 tanpa seed produksi (data demo tidak berubah).
+
+**Berikutnya**
+- Buka PR rencana 13b, beri label `evidence`, unduh artefak, cocokkan "Tes per PR" (PR 13 = 19 unit, 10 integrasi, 4 skenario E2E), commit `docs/testing/` terakhir, lalu merge.
+- PR 14 upload foto bukti WO (US-PHOTO-01; Cloudinary atau Vercel Blob dibandingkan di rencana).
 
 ---
 
