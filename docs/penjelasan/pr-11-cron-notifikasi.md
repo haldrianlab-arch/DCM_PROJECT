@@ -154,6 +154,8 @@ Cron termasuk **area rawan** (PRD §11 R2: duplikasi, zona waktu WIB, gagal diam
 
 Video E2E skenario baru (`us-wo-01-...`, `us-notif-01-...`, `prd-5-viewer-...`, desktop dan HP) ada di [`docs/testing/e2e/`](../testing/e2e/). Bukti lengkap: [`docs/testing/README.md`](../testing/README.md).
 
+**Catatan jumlah unit di bukti testing.** Tabel "Tes per PR" di `docs/testing/README.md` menulis **49** unit untuk PR 11, bukan 57. Selisih 8 adalah satu `it.each` waktu relatif ("selisih ... ms: baru saja", "... 3 jam lalu", dan seterusnya) di `tests/unit/format.test.ts`, yang ditulis di PR 11 tetapi berlabel PR 4. Penyebabnya cara `scripts/test-evidence.mjs` mencari PR asal: judul tes dicari di riwayat git, sedangkan judul `it.each` baru berisi angka saat tes berjalan sehingga tidak ada di kode; untuk tes seperti itu skrip memakai PR yang membuat berkasnya (`format.test.ts` dibuat di PR 4). Tesnya benar dan lulus, hanya label PR-nya yang keliru. Keputusan tim (1 Jan 2027): skrip dibiarkan, selisihnya dicatat di sini dan di devlog.
+
 ---
 
 ## 7. Di mana kodenya

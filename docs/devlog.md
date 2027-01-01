@@ -6,7 +6,26 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 10 di-merge ke `main` (PR 10 work order, PR #21, 31 Des 2026). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 10 pada 31 Des 2026 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order; audit dan notifikasi kosong). Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, dan Tugas saya berjalan. Berikutnya PR 11 (cron dan notifikasi).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 11 di-merge ke `main` (PR 11 cron dan notifikasi, PR #23, 1 Jan 2027). Produksi https://dcmproject.vercel.app di-seed ulang dengan data demo PR 11 pada 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi, satu `cron_runs` pemicu seed; audit kosong). Cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) kini menjalankan jadwal otomatis di produksi. Halaman Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order, Tugas saya, dan Notifikasi (lonceng dan HAL-05) berjalan. Berikutnya PR 12 (QR).
+
+---
+
+## Sesi 26: PR 11 di-merge, seed produksi, bukti testing setelah merge (Tahap Build)
+
+**Dikerjakan**
+- CI PR 11 gagal sekali setelah push pertama (dua tes E2E HP): nama tombol Notifikasi di bar bawah terbaca "Notifikasi , 2 belum dibaca" dan tes lama mengharapkan teks "Notifikasi" saja (diperbaiki dengan `aria-label` dari `bellLabel`, tes memeriksa nama aksesibel); tes notifikasi HP menekan Notifikasi sebelum pencarian (jeda 300 ms) selesai mengganti alamat (tes menunggu `q=` di URL). CI ulang hijau. Dicatat di `docs/penjelasan/pr-11-cron-notifikasi.md` bagian 5.
+- Preview di-seed 31 Des 2026 (host ep-delicate-tooth; isi sebelum seed sama dengan produksi sesi 24). Tim meninjau preview dan menyatakan oke.
+- PR #23 ter-merge 1 Jan 2027 sebelum `pnpm test:evidence` (tidak sengaja), sehingga bukti testing dibuat di branch `docs/status-pr-11` (pola PR 7 dan PR 8).
+- Seed ulang produksi 1 Jan 2027 (disetujui di rencana PR 11, P6). Host `.env.production.local` diperiksa: ep-steep-hall (bukan ep-green-mountain). Sebelum (baca saja, cocok dengan sesi 24): 4 akun, 1 site, 2 room, 4 rack, 6 manufacturer, 8 device function, 11 model, 221 port template, 35 device, 664 port, 61 cable, 20 plan (19 aktif), 16 WO; audit, notifikasi, dan `cron_runs` kosong; migrasi 2 dari 2 (PR 11 tanpa migrasi baru); cron produksi belum berjalan dengan kode baru. Sesudah: sama ditambah 6 notifikasi (Andi: WO-0010 terlambat, WO-0012 belum punya teknisi; Joko: pengingat WO-0011 dan WO-0016; Rina: pengingat WO-0010 dan WO-0015) dan satu `cron_runs` (ok, pemicu seed, 1 Jan 2027). Sesi login produksi ikut terhapus.
+- `pnpm test:evidence` di `docs/status-pr-11` terhadap dev (ep-green-mountain): semua pemeriksaan lulus; 1.337 tes Vitest lulus (integrasi sekitar 35 menit karena latensi Neon); E2E 167 lulus, 11 dilewati, 2 lulus setelah diulang (spec lama `catalog.spec.ts` desktop dan `devices.spec.ts` HP; skenario PR 11 lulus pada percobaan pertama). Tabel "Tes per PR": PR 11 = 49 unit, 36 integrasi, 3 skenario E2E.
+- Dokumen: status devlog, README baris Build, `DOKUMEN.md`, indeks `docs/penjelasan/README.md` (penjelasan PR 11 belum tercantum), catatan jumlah unit di penjelasan PR 11.
+
+**Keputusan**
+- Jumlah unit PR 11 di tabel bukti testing (49) lebih kecil dari hitungan diff (57). Selisih 8 adalah `it.each` waktu relatif di `tests/unit/format.test.ts` yang berlabel PR 4: `scripts/test-evidence.mjs` tidak menemukan judul `it.each` yang berisi nilai di riwayat git, lalu memakai PR pembuat berkas. Tim memilih (1 Jan 2027) membiarkan skrip dan mencatat selisihnya; perbaikan skrip masuk "Perlu dicek" `DOKUMEN.md` no. 9.
+
+**Berikutnya**
+- Pantau eksekusi cron produksi pertama (2 Jan 2027 sekitar 07.00 WIB) lewat keterangan "Eksekusi terakhir" di HAL-13.
+- PR 12 QR (US-QR-01, US-QR-02; tech.md §15).
 
 ---
 
