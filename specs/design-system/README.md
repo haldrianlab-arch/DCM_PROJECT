@@ -32,6 +32,7 @@ SIRAMA (Sistem Informasi Rak, Aset & Maintenance) adalah aplikasi web untuk peng
 - Teks utama `ink`; teks sekunder, keterangan, kepala kolom, dan label grup `ink-muted`.
 - Latar halaman `canvas`; kartu, tabel, input, header, modal, dan popover `surface`; sidebar `sidebar` (sedikit lebih gelap dari `surface`).
 - Latar disorot pada menu, opsi, tombol ghost, dan item sidebar `muted`.
+- Tabel (keputusan PR 13): kepala kolom `muted`, baris genap `canvas` (zebra) agar mata mudah mengikuti satu baris, baris disorot `muted` (desktop saja).
 - Garis tepi dan pemisah `line`; garis saat disorot `line-strong`. Kartu biasa memakai garis `line`, bukan bayangan.
 
 ### Aksen `air`
@@ -158,7 +159,7 @@ Nama ikon Lucide dapat berubah antarversi; set ini diambil dari lucide-static 0.
 | Keadaan | Tampilan |
 |---|---|
 | Normal | Tampilan dasar |
-| Disorot | Isian pekat sedikit lebih gelap; kontrol bergaris menjadi `line-strong` atau berlatar `canvas`; item menu, opsi, dan ghost berlatar `muted`; baris tabel berlatar `canvas` (desktop saja) |
+| Disorot | Isian pekat sedikit lebih gelap; kontrol bergaris menjadi `line-strong` atau berlatar `canvas`; item menu, opsi, dan ghost berlatar `muted`; baris tabel berlatar `muted` (desktop saja; keputusan PR 13, sebelumnya `canvas`) |
 | Fokus | Garis `air` 1 px + cincin `air-ring` 3 px (`ring-focus`). Pada tombol utama dan bahaya didahului celah `surface` 2 px |
 | Ditekan | Sedikit lebih gelap dari disorot |
 | Nonaktif | Opasitas `opacity-disabled`, bayangan hilang, kursor tidak berubah menjadi tangan, keterangan alasan bila tidak jelas |
