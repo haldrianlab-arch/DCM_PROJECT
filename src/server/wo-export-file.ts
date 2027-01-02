@@ -12,7 +12,8 @@ function tokenColor(name: string): string {
 
 const INK = tokenColor("ink");
 const MUTED = tokenColor("muted");
-const BORDER = tokenColor("line-strong");
+// Garis tepi lebih gelap dari garis bantu Excel (abu-abu muda) agar tabel jelas terlihat.
+const BORDER = tokenColor("ink-muted");
 
 /** Tinggi satu baris teks Excel (poin) dengan huruf bawaan 11, ditambah sedikit ruang. */
 const LINE_HEIGHT = 16;
@@ -76,7 +77,8 @@ function toCell(cell: ExportCell, fallback?: ExportCellStyle, spanWidth = 0): Ce
 /**
  * Ubah sheet dari `domain/wo-export.ts` menjadi berkas `.xlsx` (US-WO-08, PR 15) dengan paket
  * `write-excel-file`. Sheet berbentuk satu tabel (`headerRow`) mendapat judul kolom berlatar
- * abu-abu yang tetap di atas dan diberi filter Excel, dan semua selnya bergaris tepi.
+ * abu-abu yang tetap di atas dan diberi filter Excel, dan semua selnya bergaris tepi. Garis bantu
+ * Excel disembunyikan agar garis tepi tabel terlihat jelas.
  */
 export async function buildXlsx(sheets: ExportSheet[]): Promise<Buffer> {
   const data: Sheet<Buffer>[] = sheets.map((sheet) => ({
@@ -94,6 +96,8 @@ export async function buildXlsx(sheets: ExportSheet[]): Promise<Buffer> {
           }),
     ),
     columns: sheet.widths.map((width) => ({ width })),
+    // Garis bantu Excel disembunyikan: yang terlihat hanya garis tepi tabel.
+    showGridLines: false,
     ...(sheet.headerRow
       ? {
           stickyRowsCount: 1,

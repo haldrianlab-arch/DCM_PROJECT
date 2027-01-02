@@ -270,18 +270,18 @@ export const EXPORT_COLUMNS = [
   { header: "Judul", width: 36 },
   { header: "Jenis", width: 11 },
   { header: "Status", width: 12 },
-  { header: "Terlambat", width: 10 },
+  { header: "Terlambat", width: 13 },
   { header: "Device", width: 18 },
-  { header: "Asset tag", width: 11 },
+  { header: "Asset tag", width: 13 },
   { header: "Lokasi", width: 34 },
   { header: "Teknisi", width: 16 },
   { header: "Tenggat", width: 11 },
   { header: "Dimulai", width: 16 },
   { header: "Selesai", width: 16 },
-  { header: "Checklist", width: 11 },
-  { header: "Foto bukti", width: 10 },
+  { header: "Checklist", width: 13 },
+  { header: "Foto bukti", width: 13 },
   { header: "Catatan hasil / alasan batal", width: 40 },
-  { header: "Dibuat oleh", width: 14 },
+  { header: "Dibuat oleh", width: 15 },
 ] as const;
 
 const date = (value: IsoDate): ExportCell => ({ value: excelDate(value), format: DATE_FORMAT });
