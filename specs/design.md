@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.21 (ekspor Excel rekap work order di HAL-13, PR 15; MOD-11 Won't) |
+| Versi | 0.22 (HAL-19 Kalender, HAL-28 Cetak label, HAL-31 Akun saya dibangun di PR 16) |
 | Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -871,6 +871,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### HAL-19 Kalender (Should)
 - **URL:** `/calendar`. **Template:** khusus. **Peran:** semua.
 - **Isi:** KOM-46 (WO dan tenggat maintenance plan yang belum menjadi WO), dengan filter teknisi dan jenis.
+- **Keputusan PR 16 (P2, P3):** URL `?month=2027-01` (tanpa parameter = bulan ini, WIB); judul bulan *"Januari 2027"* di kiri, tombol ikon "Bulan sebelumnya", "Hari ini", "Bulan berikutnya" di kanan. Filter Teknisi (termasuk *"Belum ada teknisi"*, untuk plan memakai teknisi bawaan) dan Jenis, nilai sama dengan HAL-13; Jenis Korektif menyembunyikan tenggat plan. Grid Senin-Minggu dengan hari bulan sebelah berlatar `canvas`; hari ini berupa angka dalam lingkaran `ink`. Label WO berisi nomor (mono) dan judul terpotong, warna lencana status; label plan dua baris (judul plan, *"terjadwal otomatis"*). Lebih dari 3 label: *"+n lainnya"* membuka modal berjudul *"Senin, 4 Januari 2027"* berisi semua label tanggal itu. **HP:** grid diganti agenda per tanggal di bulan itu (hanya tanggal berlabel, judul *"Sabtu, 2 Januari 2027 (hari ini)"*), label selebar layar; kosong: *"Tidak ada work order atau jadwal maintenance di bulan ini."* Keterangan: *"Work order, warna sesuai status"* dan *"Tenggat maintenance plan, terjadwal otomatis"*.
 - **Referensi:** US-CAL-01.
 
 ### HAL-20 Daftar manufacturer
@@ -948,6 +949,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Pintu masuk:** HAL-08 (device yang dicentang), HAL-07 (semua device di rack).
 - **Isi:** pratinjau lembar A4 berisi KOM-41 dalam grid 3 kolom × 8 baris (24 label per lembar, ukuran umum kertas label A4 isi 24). Lebih dari 24 device menambah lembar.
 - **Aksi:** "Cetak" membuka dialog cetak browser. Tampilan cetak menyembunyikan sidebar, header, dan tombol.
+- **Keputusan PR 16 (P6):** HAL-08 (Admin) mendapat kolom kotak centang paling kiri dengan kotak *"Pilih semua di halaman ini"* di kepala kolom, dan tombol sekunder *"Cetak label (n)"* (ikon `printer`) di atas tabel, nonaktif bila belum ada yang dipilih; pilihan berlaku untuk halaman yang tampil. HAL-07 (Admin): tombol sekunder *"Cetak label semua device"* di header bila rack berisi device. Halaman cetak: judul *"Cetak label"*, keterangan *"12 label, 1 lembar A4"* (dari rack: *"Semua device di rack RK-A01 · 12 label, 1 lembar A4"*), tombol "Kembali" dan "Cetak". Margin kertas label A4 isi 24: atas 12,9 mm, kiri 7,2 mm, jarak kolom 2,5 mm. Urutan label: asset tag (dari HAL-08) atau posisi dari atas (dari rack). Paling banyak 240 label. Tanpa device: *"Pilih device yang akan dicetak labelnya."* atau *"Rack ini belum berisi device."* dengan tombol "Buka daftar device". Peran lain: HAL-29.
 - **Referensi:** US-QR-03.
 
 ### HAL-31 Akun saya (Should)
@@ -955,6 +957,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 - **Pintu masuk:** menu user di header (desktop) atau MOD-10 (HP).
 - **Isi:** nama, email, peran, dan keahlian (Teknisi) sebagai teks yang hanya dibaca; lalu seksi **Ganti password** berisi password lama, password baru, dan ulangi password baru, dengan tombol "Simpan password".
 - **Pesan error:** di kolom terkait, misalnya *"Password lama salah."* atau *"Password baru tidak sama."*
+- **Keputusan PR 16 (P4, P5):** seksi *"Data akun"* (daftar istilah-nilai) dengan keterangan *"Nama, email, dan peran diubah oleh Admin di halaman User."*; seksi *"Ganti password"* selebar form (`form-max`). Pesan kolom: *"Isi password lama."*, *"Password lama salah."*, *"Password minimal 8 karakter."*, *"Password baru harus berbeda dari password saat ini."*, *"Ulangi password baru."*, *"Password baru tidak sama."* Setelah berhasil form dikosongkan dan toast *"Password diganti"* dengan keterangan *"Sesi di perangkat lain sudah diakhiri."* Menu user desktop: "Akun saya" (ikon `user-round`) di atas "Keluar"; MOD-10: tautan "Akun saya" di atas tombol "Keluar".
 - **Referensi:** US-AUTH-04.
 
 ### HAL-29 Akses ditolak
@@ -1150,3 +1153,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.19 | 1 Jan 2027 | Keputusan PR 13 (P1, P2, P4). **Diubah:** HAL-02 bagian PR 13 (judul bagian, isi item, urutan, batas, teks kosong, langkah awal per peran), KOM-34 (cookie pilihan room, elevation mini depan/belakang, kW, site tanpa room), HAL-08 filter garansi *"Habis atau segera habis"*, HAL-13 filter Tenggat *"7 hari ke depan"* dan parameter `?due=`, KOM-19 warna tabel (kepala kolom `muted`, zebra `canvas`, disorot `muted`) |
 | 0.20 | 1 Jan 2027 | Keputusan PR 14 (P2-P4). **Baru:** HAL-15 bagian Foto bukti (US-PHOTO-01): letak di antara checklist dan catatan hasil, grid foto, tombol "Tambah foto", hapus dengan MOD-06, teks bantu, toast, dan pesan galat |
 | 0.21 | 2 Jan 2027 | Keputusan PR 15 (P1-P5). **Baru:** HAL-13 filter "Periode tenggat" dan tombol "Ekspor Excel" untuk semua peran, isi berkas (sheet Ringkasan dan Work order, nama berkas, gaya tabel; tabel rincian yang disaring tidak ditampilkan). **Diubah:** MOD-11 Port menjadi Won't (PRD keputusan 57) |
+| 0.22 | 2 Jan 2027 | Keputusan PR 16 (P1-P6). **Baru:** detail HAL-19 Kalender (navigasi bulan, filter, label plan dua baris, modal "+n lainnya", agenda di HP), HAL-28 Cetak label (kolom centang HAL-08, tombol di HAL-07, margin kertas, teks), HAL-31 Akun saya (teks, pesan, toast); "Akun saya" di menu user dan MOD-10 |

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.19 |
+| Versi | 0.20 |
 | Tanggal | 2 Jan 2027 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 15) |
-| Acuan | [`PRD.md`](PRD.md) v0.19 (apa yang dibangun), [`design.md`](design.md) v0.21 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 16) |
+| Acuan | [`PRD.md`](PRD.md) v0.20 (apa yang dibangun), [`design.md`](design.md) v0.22 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -161,7 +161,7 @@ Nama tabel dan kolom bahasa Inggris, `snake_case`. Semua tabel punya `id` (`uuid
 | `wo_type` | `preventive`, `corrective` |
 | `wo_status` | `scheduled`, `in_progress`, `done`, `cancelled` |
 | `notification_type` | `assigned`, `due_reminder`, `unassigned`, `overdue` |
-| `audit_action` | `create`, `update`, `delete`, `wo_start`, `wo_complete`, `wo_cancel`, `user_deactivate`, `user_activate`, `password_reset` (aksi baru ditambah lewat migrasi) |
+| `audit_action` | `create`, `update`, `delete`, `wo_start`, `wo_complete`, `wo_cancel`, `user_deactivate`, `user_activate`, `password_reset`, `password_change` (PR 16, migrasi `0003_password_change_audit`; aksi baru ditambah lewat migrasi) |
 | `audit_entity` | `site`, `room`, `rack`, `manufacturer`, `device_function`, `model`, `device`, `cable`, `maintenance_plan`, `work_order`, `user` (US-AUD-01 AC1) |
 
 Daftar nilai enum ditulis sekali di `src/domain/enums.ts` (peran dan keahlian di `domain/roles.ts`) dan dipakai skema, validasi, dan label. Label tampilan bahasa Indonesia (Stok, Aktif, Terjadwal, ...) ada di satu berkas pemetaan di `lib/labels.ts`, bukan di database.
@@ -380,7 +380,7 @@ export async function placeDevice(input: unknown) {
 - **Kunci model:** `updateModel` mengunci baris model (`FOR UPDATE`) sebelum menghitung device pemakainya (US-CAT-02 AC6). Pembuatan device di PR 6 membaca model dengan `FOR SHARE`, agar tidak lolos bersamaan dengan perubahan tinggi.
 - **Kunci device (PR 6):** `createDevice` membaca model `FOR SHARE` dan mengunci rack tujuan `FOR UPDATE` sebelum `checkPlacement`; `updateDevice` mengunci baris device lalu rack lama dan baru. Asset tag tidak ada di skema ubah, jadi tidak bisa diubah lewat action mana pun (US-DEV-01 AC4); model juga tidak ada di skema ubah.
 - **Kunci cable (PR 7):** `createCable` mengunci device kedua ujung `FOR SHARE` (pindah status device ke Stok/Pensiun, yang melepas cable-nya, menunggu), lalu kedua port `FOR UPDATE` berurutan id (dua Admin yang menyambung port yang sama bergiliran; yang kedua melihat port sudah terpakai). `updateCable` dan `deleteCable` mengunci device lama dan baru lebih dulu, baru baris cable, sama dengan urutan hapus device (device → cable) agar tidak deadlock. Aturan sambung dari `checkCableEnds`, yang juga dipakai form dan seed; port dianggap terpakai bila muncul di `port_a_id` **atau** `port_b_id` cable lain. Constraint unik `label`, `port_a_id`, dan `port_b_id` tetap pengaman terakhir. Audit menyimpan kedua ujung dalam bentuk terbaca (`device · port`).
-- **User (PR 8):** snapshot audit user hanya `name`, `email`, `role`, `skill`, `banned`; atur ulang password menulis aksi `password_reset` dengan snapshot yang sama sebelum dan sesudah (hash tidak pernah tercatat). Nonaktifkan atau aktifkan user yang statusnya sudah sama tidak menulis audit.
+- **User (PR 8):** snapshot audit user hanya `name`, `email`, `role`, `skill`, `banned`; atur ulang password menulis aksi `password_reset` dengan snapshot yang sama sebelum dan sesudah (hash tidak pernah tercatat). Ganti password sendiri (HAL-31, PR 16) menulis aksi `password_change` dengan pelaku = user itu sendiri dan snapshot `name`, `email`, `role`; sesi lain user itu dihapus di transaksi yang sama, sesi yang sedang dipakai tetap. Nonaktifkan atau aktifkan user yang statusnya sudah sama tidak menulis audit.
 - **Pencarian (PR 8):** `searchDevices(db, q, limit)` di `server/queries/search.ts` dipakai HAL-04 (50) dan action baca `searchDevicesQuick` untuk KOM-31 (8, semua peran, wajib login). Setiap kata harus cocok (`ILIKE`, `%` dan `_` di-escape) pada nama, asset tag, atau serial; urut diawali kata kunci lalu nama.
 - **Audit log (PR 8):** `listAuditLogs` dan `getDeviceHistory` di `server/queries/audit.ts`. Rentang tanggal WIB memakai `wibDayRange` (`domain/dates.ts`): batas bawah 00.00 WIB tanggal Dari, batas atas 00.00 WIB hari setelah Sampai (eksklusif). Nama objek terkait di snapshot (`rackId`, `modelId`, ...) dicari sekali per jenis untuk satu halaman, lalu `auditDiff` menyusun baris KOM-45.
 - **Maintenance plan (PR 9):** `createPlan` dan `activatePlan` mengunci device `FOR SHARE` lalu plan `FOR UPDATE`, urutan sama dengan `leaveService` (device → plan), sehingga plan tidak lolos dibuat atau diaktifkan bersamaan dengan device yang dipindah ke Stok/Pensiun. `updatePlan` mengunci device `FOR SHARE` lalu plan, dan memeriksa WO terbuka di transaksi yang sama; device tidak ada di skema ubah. `deletePlan` mengunci plan lalu menghitung WO-nya (FK RESTRICT `work_orders.plan_id` tetap pengaman terakhir, 23503 → pesan yang sama). Checklist disimpan ganti-semua (pola port template), hanya bila isinya berubah; aman karena checklist WO adalah salinan tanpa FK ke item plan. Snapshot audit = kolom plan + `items` (daftar teks berurutan); nonaktif/aktif tercatat sebagai `update` field `active`, sehingga tanpa nilai enum baru. Nonaktifkan atau aktifkan plan yang statusnya sudah sama tidak menulis audit. Panel dampak HAL-17 diambil lewat action baca `getPlanDeviceImpact` (Admin) yang memakai `getImpactPanel` HAL-10.
@@ -541,6 +541,7 @@ Target UAS: R1 + R2 (semua Must). Should dikerjakan setelah semua Must lulus (ri
 | — | **Rilis R2** | Seed lengkap Lampiran A; semua AC Must lulus; cron berjalan di produksi | |
 | 14 | Foto bukti WO | US-PHOTO-01 (Could, UAS Pemrograman Web): unggah foto di HAL-15, Vercel Blob private | 10 |
 | 15 | Ekspor Excel WO | US-WO-08 (Could, UAS Pemrograman Web): rekap WO per periode tenggat sesuai filter HAL-13 ke `.xlsx` | 10 |
+| 16 | Kalender, Akun saya, cetak label massal | Sisa Should digabung (PRD keputusan 59): US-CAL-01 HAL-19 (`domain/calendar.ts`, `server/queries/calendar.ts`), US-AUTH-04 HAL-31 (`server/actions/account.ts`, aksi audit `password_change`), US-QR-03 HAL-28 (`domain/label-sheet.ts`, `server/queries/labels.ts`, SVG label KOM-41 disisipkan langsung) | 10, 12 |
 
 Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC tahap Build), dibuat di plan mode dan disetujui tim sebelum kode ditulis. Rencana ikut di-commit sebagai jejak audit.
 
@@ -581,3 +582,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.17 | 1 Jan 2027 | Rencana 13b: bukti testing dibuat di GitHub Actions (workflow `evidence.yml`, label `evidence`, artefak `bukti-testing`) karena `pnpm test:evidence` di laptop sekitar 50 menit dan gagal karena batas waktu akibat latensi ke Neon (§12, §13). Tanpa paket, migrasi, atau environment variable baru |
 | 0.18 | 1 Jan 2027 | PR 14 foto bukti WO: T4 diperbarui, T18 penyimpanan foto (Vercel Blob private), paket `@vercel/blob` 3.0.1 (§2), tabel `work_order_photos` dan migrasi `0002_work_order_photos` (§4.2), §9.1 alur unggah dan baca foto, environment variable `BLOB_STORE_ID` dan `BLOB_READ_WRITE_TOKEN` (§13), PR 14 dan PR 15 di §15 |
 | 0.19 | 2 Jan 2027 | PR 15 ekspor Excel rekap WO: T4 (route ekspor), paket `write-excel-file` dan dev `read-excel-file` (§2), §9.2 alur ekspor, §15 baris PR 15. Tanpa migrasi dan environment variable baru |
+| 0.20 | 2 Jan 2027 | PR 16 Kalender, Akun saya, cetak label massal: aksi audit `password_change` dan migrasi `0003_password_change_audit` (§4.1), catatan audit ganti password (§7), §15 baris PR 16. Tanpa paket dan environment variable baru |
