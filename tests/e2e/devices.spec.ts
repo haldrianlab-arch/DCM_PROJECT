@@ -366,7 +366,10 @@ test.describe("HAL-08 menu baris (Admin, tinjauan preview PR 9)", () => {
     const device = await createTestDevice(prefix, { roomId: rack.roomId }, { label: "baris" });
     await login(page, ANDI);
     await page.goto(`/devices?q=${device.name}`);
-    const row = page.getByRole("row", { name: new RegExp(`^${device.name}`) });
+    // Nama baris Admin diawali kotak centang "Pilih <nama> untuk cetak label" (PR 16).
+    const row = page.getByRole("row", {
+      name: new RegExp(`Pilih ${device.name} untuk cetak label`),
+    });
     await expect(row).toContainText("Aktif");
     const rowMenu = async (item: string) => {
       await row.getByRole("button", { name: `Aksi untuk ${device.name}` }).click();
