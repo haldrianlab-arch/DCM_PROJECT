@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { resetDemoData } from "../../db/seed/reset";
+import { planHistoryDues } from "../../db/seed/work-orders";
 import { addDays, todayWIB } from "@/domain/dates";
 import { taskGroup } from "@/domain/work-order-rules";
 import { getDb } from "@/server/db/client";
@@ -26,6 +27,13 @@ import { canRunAuthTests, SEED_PASSWORD } from "./helpers";
  */
 const db = getDb();
 const today = todayWIB();
+/**
+ * Tenggat WO-0010 (srv-db-01, Terlambat): sasarannya hari ini - 3, tetapi bila tanggal itu tidak
+ * bisa dicapai dari kelipatan 3 bulan (misalnya 31 Des dari 30 Sep), seed memajukannya ke tanggal
+ * terdekat sebelumnya (`planHistoryDues`, shift `early`). Tes memakai fungsi yang sama agar tidak
+ * gagal di tanggal seperti itu (bukti testing PR 16, 3 Jan 2027).
+ */
+const WO10_DUE = planHistoryDues(addDays(today, -3), 1, 3, "month", "early").next;
 const all: WoListFilters = { q: "", page: 1, today };
 
 async function list(filters: Partial<WoListFilters>) {
@@ -151,7 +159,7 @@ describe.skipIf(!canRunAuthTests)("query work order", () => {
         number: row.number,
         type: "preventive",
         status: "in_progress",
-        due: addDays(today, -3),
+        due: WO10_DUE,
         creatorName: null,
         problem: null,
         device: {
@@ -235,7 +243,7 @@ describe.skipIf(!canRunAuthTests)("query work order", () => {
     it("Rina: hanya WO terbuka miliknya, tenggat terdekat dulu, mengisi keempat kelompok di data demo", async () => {
       const tasks = await getMyTasks(db, await userId("rina@kampus.ac.id"));
       expect(tasks.map((t) => [t.title, t.due])).toEqual([
-        ["Cek fisik server srv-db-01", addDays(today, -3)],
+        ["Cek fisik server srv-db-01", WO10_DUE],
         ["Disk 7 stor-01 predictive failure", today],
         ["PSU2 srv-backup-01 belum tersambung", addDays(today, 4)],
         ["Update firmware sw-tor-01", addDays(today, 5)],

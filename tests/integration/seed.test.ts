@@ -8,6 +8,7 @@ import { DEMO_DEVICES } from "../../db/seed/devices";
 import { DEMO_PLANS } from "../../db/seed/plans";
 import { APP_TABLES, resetDemoData } from "../../db/seed/reset";
 import { DEMO_USERS } from "../../db/seed/users";
+import { planHistoryDues } from "../../db/seed/work-orders";
 import { addDays, addInterval, todayWIB, warrantyState } from "@/domain/dates";
 import { canAssignTechnician } from "@/domain/plan-rules";
 import { isOverdue } from "@/domain/work-order-rules";
@@ -534,6 +535,8 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     expect(summary.workOrders).toBe(16);
     expect(summary.notifications).toBe(6);
     const today = todayWIB();
+    // WO-0010 bertenggat hari ini - 3, atau sedikit lebih awal di akhir bulan (`planHistoryDues`).
+    const wo10Due = planHistoryDues(addDays(today, -3), 1, 3, "month", "early").next;
     const rows = await db
       .select({
         email: user.email,
@@ -549,12 +552,12 @@ describe.skipIf(!canRunAuthTests)("seed data demo (NFR-08)", () => {
     expect(rows.map((r) => [r.email, r.type, r.due])).toEqual([
       // Andi: WO-0012 crac-01 tanpa teknisi (+3) dan WO-0010 srv-db-01 terlambat (-3).
       ["andi@kampus.ac.id", "unassigned", addDays(today, 3)],
-      ["andi@kampus.ac.id", "overdue", addDays(today, -3)],
+      ["andi@kampus.ac.id", "overdue", wo10Due],
       // Joko: pengingat WO-0016 (+1) dan WO-0011 (+2).
       ["joko@kampus.ac.id", "due_reminder", addDays(today, 1)],
       ["joko@kampus.ac.id", "due_reminder", addDays(today, 2)],
       // Rina: pengingat WO-0010 (sudah lewat, P4 = A) dan WO-0015 (hari ini).
-      ["rina@kampus.ac.id", "due_reminder", addDays(today, -3)],
+      ["rina@kampus.ac.id", "due_reminder", wo10Due],
       ["rina@kampus.ac.id", "due_reminder", today],
     ]);
     const runs = await db.select().from(cronRuns);
