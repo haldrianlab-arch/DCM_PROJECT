@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, UserRound, X } from "lucide-react";
+import Link from "next/link";
 import { Dialog } from "radix-ui";
 import * as React from "react";
 
@@ -11,7 +12,7 @@ import { NavList } from "./nav-list";
 
 /**
  * MOD-10 Menu navigasi HP (design.md §10): panel yang meluncur dari kiri, berisi menu yang
- * sama dengan sidebar, nama dan peran user, dan tombol "Keluar".
+ * sama dengan sidebar, nama dan peran user, tautan "Akun saya" (HAL-31, PR 16), dan "Keluar".
  */
 export function MobileMenu({
   nav,
@@ -56,6 +57,14 @@ export function MobileMenu({
               <p className="text-body-strong text-ink">{name}</p>
               <p className="text-small text-ink-muted">{roleLabel}</p>
             </div>
+            <Link
+              href="/account"
+              onClick={() => setOpen(false)}
+              className="flex h-touch-target items-center gap-2 rounded-control px-2 text-body text-ink outline-none hover:bg-muted focus-visible:shadow-ring-focus"
+            >
+              <UserRound className="size-icon-inline" aria-hidden />
+              Akun saya
+            </Link>
             <form action={signOut}>
               <button
                 type="submit"

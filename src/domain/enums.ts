@@ -75,6 +75,8 @@ export const AUDIT_ACTIONS = [
   "user_deactivate",
   "user_activate",
   "password_reset",
+  // PR 16 (US-AUTH-04): user mengganti password sendiri di HAL-31.
+  "password_change",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

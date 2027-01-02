@@ -1,13 +1,14 @@
 "use client";
 
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 
 import { signOut } from "@/server/actions/auth";
 
 /**
- * Menu user di header desktop (design.md §5.3): nama dan peran, lalu "Keluar".
- * "Akun saya" (HAL-31, Should) ditambahkan saat halamannya dibuat.
+ * Menu user di header desktop (design.md §5.3): nama dan peran, "Akun saya" (HAL-31, PR 16),
+ * lalu "Keluar".
  */
 export function UserMenu({ name, roleLabel }: { name: string; roleLabel: string }) {
   return (
@@ -28,6 +29,15 @@ export function UserMenu({ name, roleLabel }: { name: string; roleLabel: string 
           sideOffset={4}
           className="z-50 min-w-48 rounded-card border border-line bg-surface p-1 shadow-float"
         >
+          <DropdownMenu.Item asChild>
+            <Link
+              href="/account"
+              className="flex h-control-height w-full cursor-pointer items-center gap-2 rounded-control px-2 text-body text-ink outline-none data-[highlighted]:bg-muted"
+            >
+              <UserRound className="size-icon-inline" aria-hidden />
+              Akun saya
+            </Link>
+          </DropdownMenu.Item>
           {/* Server action dipanggil langsung saat item dipilih: menu tertutup (dan isinya
               dilepas dari halaman) begitu item dipilih, jadi form di dalamnya tidak sempat terkirim. */}
           <DropdownMenu.Item
