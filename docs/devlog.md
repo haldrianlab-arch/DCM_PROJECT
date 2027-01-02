@@ -6,7 +6,29 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 15 di-merge ke `main` (PR 15 Ekspor Excel rekap WO, PR #30, 2 Jan 2027; tanpa migrasi dan seed). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order (dengan foto bukti di Vercel Blob `sirama-foto` dan ekspor Excel), Tugas saya, Notifikasi, dan QR berjalan. Bukti testing dibuat di GitHub Actions lewat label `evidence`. Sedang dikerjakan: PR 16 Kalender, Akun saya, dan cetak label massal (branch `feat/16-kalender-akun-label`), sisa Should terakhir; US-DEV-06 Won't (keputusan 57).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 16 di-merge ke `main` (PR 16 Kalender, Akun saya, dan cetak label massal, PR #31, 3 Jan 2027; migrasi `0003_password_change_audit` berjalan otomatis di build produksi, tanpa seed ulang). R1 dan R2 lengkap (semua Must), dan semua Should selesai (US-DEV-06 Won't, keputusan 57). Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard, Lokasi, Detail rack (dengan cetak label semua device), Katalog, Device (dengan cetak label massal), Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order (foto bukti di Vercel Blob `sirama-foto`, ekspor Excel), Kalender, Tugas saya, Notifikasi, Akun saya (ganti password), dan QR berjalan. Bukti testing dibuat di GitHub Actions lewat label `evidence`. Sedang dikerjakan: PR 17 mode gelap (US-AUTH-05, Could; branch `feat/17-mode-gelap`).
+
+---
+
+## Sesi 33: merge PR 16, PR 17 mode gelap (Tahap Build)
+
+**Dikerjakan**
+- Bukti testing PR 16 diulang setelah tes WO-0010 diperbaiki (run 53335433622): unit 1.091, integrasi 427, E2E 207 lulus + 11 dilewati; "Tes per PR" PR 16 = 17 unit, 6 integrasi, 6 skenario, cocok. CI sempat gagal 422 di "Buat branch Neon sementara" karena berjalan bersamaan dengan bukti testing (kuota branch penuh); run berikutnya lulus. Disarankan menghapus branch preview Neon PR lama (kecuali `main`, `dev`, dan branch PR terbuka). PR #31 di-merge 3 Jan 2027; deploy produksi berhasil (migrasi `0003_password_change_audit` di build).
+- Saat meninjau PR 16, tim meminta tema bisa diganti. Pilihan A untuk semua pertanyaan: PR 17 sendiri, Terang (bawaan), Gelap, Ikuti sistem, tombol di menu user, menu HP, dan Akun saya, disimpan di cookie per browser (PRD keputusan 60, US-AUTH-05 Could).
+- Rencana `plans/17-mode-gelap.md`. Kode di branch `feat/17-mode-gelap` (dibuat di atas PR 16, lalu di-rebase ke `main` setelah merge):
+  - `tokens.json` v6: tema `dark` dan kolom `dark` di 48 token warna; warna cable tetap; token baru `paper` (selalu putih); `ring-focus` memakai `var(--color-air)`.
+  - `globals.css`: token ditulis `light-dark(terang, gelap)`, `color-scheme` dari `html[data-theme]` (`system` = `light dark`), cetak dipaksa terang.
+  - `domain/theme.ts` (daftar tema, bawaan, cookie `sirama-theme`), `lib/use-theme.ts` (ganti atribut dan cookie di browser tanpa server action), `theme-switcher.tsx`, root layout membaca cookie.
+- Temuan: Chrome menghitung `light-dark()` di variabel CSS pada `:root`, sehingga `scheme-light` di satu elemen tidak berpengaruh; lembar label HAL-28 memakai token `paper`. Label "Ikuti sistem" terpotong di menu HP 240 px, diganti "Sistem" di menu HP.
+- Tes baru: 93 unit (tema dari cookie; kontras WCAG 44 pasangan di kedua tema), 3 skenario E2E (6 run). Dijalankan terhadap dev: unit 1.188 lulus, `theme.spec` dan `account.spec` 8/8.
+- Dokumen: PRD v0.21, design.md v0.23 (§4.9), tech.md v0.21 (T5, §10, §15), design-system README (tema gelap), `docs/penjelasan/pr-17-mode-gelap.md`, `DOKUMEN.md`, README.
+
+**Keputusan**
+- Tema adalah preferensi tampilan per browser: tidak disimpan di akun dan tidak diaudit. Bawaan tetap Terang agar tangkapan layar laporan dan demo sama.
+
+**Berikutnya**
+- Tim meninjau preview PR 17 (ganti tema di desktop dan HP, Ikuti sistem, cetak label dengan tema Gelap). Setelah oke: label `evidence`, cocokkan "Tes per PR" (PR 17 = 93 unit, 0 integrasi, 3 skenario), commit `docs/testing/` terakhir.
+- Salin tema gelap dan token `paper` ke design system di Claude Design bila mockup dibuat ulang (DOKUMEN.md "Perlu dicek" no. 6).
 
 ---
 
