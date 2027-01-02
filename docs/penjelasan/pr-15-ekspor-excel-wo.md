@@ -88,6 +88,7 @@ Tim menyerahkan pilihan ke rekomendasi (P1-P5 = A):
 | Berkas gagal dibuat: *"Column count unknown"* | Tes integrasi | Filter Excel otomatis di `write-excel-file` hanya untuk data berbentuk objek; rentang sel ditulis sendiri (baris 1 sampai baris terakhir, semua kolom) |
 | Lokasi device 1U ditulis *"U38"*, bukan rentang | Tes integrasi | Tes disesuaikan; format lokasi mengikuti aturan yang sudah ada di aplikasi |
 | Tabel Jenis tetap muncul saat disaring Jenis: Preventif (baris lain pasti 0), dan berkas tanpa garis tepi | Tinjauan preview oleh tim | Tabel rincian yang sedang disaring tidak ditampilkan. Gaya sel ditulis sebagai peran (judul, kepala kolom, isi, jumlah) lalu diterjemahkan ke warna token dan garis tepi. Diperiksa dengan membuka berkas contoh di Excel |
+| Garis tepi tetap tidak terlihat di layar Excel | Tinjauan preview kedua | Garis abu-abu muda hampir sama dengan garis bantu Excel. Garis bantu disembunyikan dan garis tepi memakai abu-abu yang lebih gelap (token `ink-muted`); diperiksa dengan gambar tampilan layar Excel, bukan PDF (PDF tidak mencetak garis bantu sehingga menyesatkan) |
 | Teks filter panjang di sel gabungan terpotong | Pemeriksaan di Excel | Excel tidak menambah tinggi baris sel gabungan otomatis; tinggi baris diperkirakan dari jumlah kata yang muat per baris |
 
 ---
