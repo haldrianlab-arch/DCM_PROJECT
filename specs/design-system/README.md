@@ -75,6 +75,18 @@ Khusus elevation rack dan peta room. Blok device memakai **isian pucat** `fn-*-f
 
 Ditambahkan di repo pada PR 7 (tokens.json v5, design.md §4.8); belum ada di artifact Claude Design. Delapan token `cable-blue`, `cable-yellow`, `cable-green`, `cable-red`, `cable-orange`, `cable-black`, `cable-gray`, `cable-white`, hanya untuk isian lingkaran 10 px bergaris tepi `line-strong` di samping nama warna (daftar dan form cable). Bukan warna status dan tidak dipakai untuk teks.
 
+### Tema gelap
+
+Ditambahkan di repo pada PR 17 (tokens.json v6, tema `dark` "Gelap"); belum ada di artifact Claude Design. Setiap token warna yang berbeda di tema gelap punya kolom `dark`; `value` tetap nilai terang (dipakai juga untuk Excel dan cetak). Aturannya:
+
+- Netral zinc gelap: `canvas` #101012, `surface` #18181b, `muted` #27272a, `line` #2e2e33, `line-strong` #3f3f46, `ink` #f4f4f5, `ink-muted` #a1a1aa.
+- Aksen `air` lebih terang (#5cb9d6) dan `air-soft` teal gelap (#12323d). Isian pekat (`air`, `ink`, `status-red`) menjadi terang, sehingga `on-fill` menjadi gelap (#09090b).
+- Lencana status: `status-*-soft` berlatar gelap, `status-*-text` terang, `status-*` cukup terang untuk ikon di atas `surface`.
+- Device function: isian gelap dengan garis tepi terang.
+- Tetap sama di kedua tema: warna cable (warna fisik kabel) dan `paper` (#ffffff, kertas lembar label HAL-28).
+
+Kontras tema gelap diperiksa otomatis bersama tema terang (`tests/unit/theme-contrast.test.ts`): teks minimal 4,5:1, ikon dan garis device function 3:1. Contoh: `ink` di atas `surface` 16,1; `ink-muted` di atas `muted` 5,8; `air` di atas `surface` 7,9; `on-fill` di atas `air` 8,9.
+
 ### Warna turunan
 
 Disorot/ditekan pada isian pekat = warna dasar dicampur hitam 10%/20% (`color-mix()`); cincin error = `status-red` 20%. Latar pucat lain yang disebut spesifikasi (panel dampak, perbandingan audit) memakai token `status-*-soft` dan garis `status-*-line` 1 px.
