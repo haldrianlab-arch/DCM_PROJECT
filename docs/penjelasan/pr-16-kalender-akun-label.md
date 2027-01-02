@@ -102,6 +102,7 @@ Tim meminta ketiga PR digabung dan langsung dikerjakan. Pilihan lain memakai rek
 | Judul plan di label kalender hilang di desktop; hanya "terjadwal otomatis" yang terlihat | Tangkapan layar | Label plan dibuat dua baris: judul di atas, keterangan di bawah |
 | Pesan "Password baru tidak sama" muncul bersamaan dengan "Ulangi password baru" saat kolom kosong | Tes unit | Pemeriksaan "sama" dilewati bila kolom ulangi masih kosong |
 | Tes lama daftar device mencari baris yang namanya diawali nama device | E2E | Nama baris Admin sekarang diawali kotak centang "Pilih ... untuk cetak label"; tes disesuaikan |
+| Tiga tes lama gagal saat bukti testing berjalan tanggal 3 Jan: WO-0010 bertenggat 30 Des, bukan 31 Des (hari ini - 3) | Bukti testing di GitHub Actions | Seed memang memajukan tenggat bila tanggal sasaran tidak bisa dicapai dari kelipatan 3 bulan (31 Des dari 30 Sep). Tes diubah memakai fungsi seed yang sama (`planHistoryDues`), bukan mengasumsikan tepat 3 hari |
 
 ---
 

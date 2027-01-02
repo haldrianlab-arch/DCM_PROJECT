@@ -22,6 +22,7 @@ diambil beserta alasannya, dan langkah berikutnya.
   - Cetak label HAL-28: `domain/label-sheet.ts` (A4 isi 24, 63,5 × 33,9 mm, paling banyak 240), kolom centang Admin di HAL-08 (`DataTable` opsi `selection`), tombol "Cetak label semua device" di HAL-07, `/labels/print` dengan SVG KOM-41 dan CSS cetak (`@page label-sheet`, sidebar dan header `print:hidden`).
 - Tes baru: 17 unit, 6 integrasi, 6 skenario E2E (12 run). Dijalankan terhadap dev: unit 1.090 lulus (selain indeks dokumen sebelum DOKUMEN.md diperbarui), integrasi baru 6/6 dan audit/skema 37/37, E2E baru 12/12; `devices.spec` disesuaikan karena nama baris Admin sekarang diawali kotak centang.
 - Temuan: di desktop label plan satu baris hanya menampilkan "terjadwal otomatis" (judul terpotong), diperbaiki menjadi dua baris. `auth.spec` US-AUTH-01 AC1 gagal lokal karena batas tunggu 5 detik ke Neon dari laptop; tidak terkait PR ini (cek di CI).
+- Bukti testing pertama (run 53330742944, mulai 00.17 WIB 3 Jan) gagal di 3 tes integrasi lama (`seed.test` notifikasi, `work-order-queries` detail WO-0010 dan Tugas saya Rina): tes mengharapkan WO-0010 tepat hari ini - 3, padahal seed sengaja memajukannya bila tanggal itu tidak tercapai dari kelipatan 3 bulan (31 Des dari 30 Sep menjadi 30 Des, `planHistoryDues` shift `early`). Tes kini memakai fungsi seed yang sama; tidak ada perubahan perilaku aplikasi.
 - Dokumen: PRD v0.20, design.md v0.22, tech.md v0.20, `docs/penjelasan/pr-16-kalender-akun-label.md`, `DOKUMEN.md`, README.
 
 **Keputusan**
