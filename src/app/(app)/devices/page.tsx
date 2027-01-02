@@ -4,6 +4,12 @@ import Link from "next/link";
 
 import { DeviceRowMenu } from "@/components/sirama/device-actions";
 import { DeviceStatusBadge } from "@/components/sirama/device-status-badge";
+import {
+  LABEL_FIELD,
+  LABEL_FORM_ID,
+  LabelPrintButton,
+  SelectAllLabels,
+} from "@/components/sirama/label-print-controls";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { WarrantyBadge } from "@/components/sirama/warranty-badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -55,8 +61,9 @@ function oneOf<T extends string>(value: string | undefined, allowed: readonly T[
  * HAL-08 Daftar device (design.md §9, TPL-01; US-DEV-01, US-DEV-04 AC2): nama, asset tag,
  * device function, model, lokasi singkat, status, dan akhir garansi dengan penandanya.
  * Cari pada nama, asset tag, dan serial; filter status (termasuk Maintenance), device
- * function, room, rack ("Tanpa rack"), dan garansi. Admin: "Tambah device" (HAL-09) dan menu
- * baris Ubah, Pindah ke stok, Pensiunkan, Hapus (tinjauan preview PR 9).
+ * function, room, rack ("Tanpa rack"), dan garansi. Admin: "Tambah device" (HAL-09), menu
+ * baris Ubah, Pindah ke stok, Pensiunkan, Hapus (tinjauan preview PR 9), dan kotak centang
+ * baris lalu "Cetak label" ke HAL-28 (US-QR-03, PR 16; pilihan berlaku di halaman yang tampil).
  */
 export default async function DevicesPage({ searchParams }: PageProps<"/devices">) {
   const user = await requireUser();
@@ -146,9 +153,19 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
           />
         ) : (
           <>
+            {canManage ? (
+              <div className="flex justify-end">
+                <LabelPrintButton />
+              </div>
+            ) : null}
             <DataTable
               label="Daftar device"
               withMenu={canManage}
+              selection={
+                canManage
+                  ? { formId: LABEL_FORM_ID, name: LABEL_FIELD, header: <SelectAllLabels /> }
+                  : undefined
+              }
               columns={[
                 { key: "name", header: "Nama" },
                 { key: "tag", header: "Asset tag" },
@@ -161,6 +178,7 @@ export default async function DevicesPage({ searchParams }: PageProps<"/devices"
               rows={result.rows.map((row) => ({
                 key: row.id,
                 href: `/devices/${row.id}`,
+                selectLabel: `Pilih ${row.name} untuk cetak label`,
                 cells: [
                   <CellLink key="name" href={`/devices/${row.id}`}>
                     <span className="sr-id">{row.name}</span>

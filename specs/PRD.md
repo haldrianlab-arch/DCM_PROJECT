@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.19 (ekspor Excel rekap work order US-WO-08; US-DEV-06 menjadi Won't) |
+| Versi | 0.20 (Kalender, Akun saya, dan cetak label massal dikerjakan di PR 16: semua Should selesai) |
 | Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -169,7 +169,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC1:** Given login sebagai Teknisi, When mengirim permintaan hapus device langsung ke server (tanpa lewat tombol), Then permintaan ditolak.
 - **AC2:** Given login sebagai Teknisi atau Viewer, Then menu Administrasi serta tombol tambah, ubah, dan hapus data tidak ditampilkan.
 
-**US-AUTH-04 (Should)** Sebagai user, saya ingin mengganti password saya sendiri.
+**US-AUTH-04 (Should, dikerjakan PR 16)** Sebagai user, saya ingin mengganti password saya sendiri.
 - **AC1:** Given login, When mengisi password lama yang benar dan password baru dua kali, Then password berganti.
 - **AC2:** Given password lama salah atau dua isian password baru berbeda, Then ditolak.
 
@@ -356,7 +356,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC3:** Setiap user hanya melihat notifikasinya sendiri.
 - **Catatan (PR 11):** US-NOTIF-01 AC2 juga berlaku untuk WO yang tenggatnya sudah lewat, misalnya teknisi baru ditugaskan setelah tenggat atau cron sempat tidak berjalan; kalimatnya *"sudah lewat"* (P4). US-NOTIF-02 AC1 berlaku untuk setiap WO preventif Terjadwal yang belum punya teknisi, bukan hanya yang baru dibuat cron, sekali per WO per Admin (P3). Setiap jenis notifikasi dikirim paling banyak sekali per WO per penerima (NFR-06), kecuali penugasan yang dikirim setiap kali ditugaskan.
 
-**US-CAL-01 (Should)** Sebagai user, saya ingin melihat jadwal maintenance dalam kalender bulanan.
+**US-CAL-01 (Should, dikerjakan PR 16)** Sebagai user, saya ingin melihat jadwal maintenance dalam kalender bulanan.
 - **AC1:** Setiap WO tampil pada tanggal tenggatnya dengan warna statusnya.
 - **AC2:** Tenggat maintenance plan aktif yang belum menjadi WO juga tampil, dibedakan sebagai "terjadwal otomatis", sampai 6 bulan ke depan (berdasarkan interval).
 
@@ -408,7 +408,7 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 - **AC3:** Given nama device sudah diubah, When memindai QR lama, Then tetap membuka device yang benar.
 - **AC4:** Halaman ini nyaman dipakai di layar HP (lebar 375px) tanpa perlu menggeser ke samping.
 
-**US-QR-03 (Should)** Sebagai Admin, saya ingin mencetak banyak label sekaligus.
+**US-QR-03 (Should, dikerjakan PR 16)** Sebagai Admin, saya ingin mencetak banyak label sekaligus.
 - **AC1:** When memilih beberapa device (atau semua device dalam satu rack) lalu memilih "Cetak label", Then tampil halaman siap cetak berisi label tersusun dalam grid di kertas A4.
 
 ### E9. Dashboard dan pencarian
@@ -684,6 +684,7 @@ Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eks
 | 56 | Foto bukti WO (PR 14, UAS Pemrograman Web) | US-PHOTO-01 dikerjakan dengan Vercel Blob private (bukan Cloudinary): tanpa akun dan secret tambahan, foto tanpa URL publik dan dibuka lewat server yang mengecek login. Foto opsional, paling banyak 3 per WO, dikecilkan di browser, hanya selama Dikerjakan; semua peran yang membuka WO dapat melihat (P1-P4 = A) |
 | 57 | Port per device (US-DEV-06) | Dipindah dari Should ke Won't (keputusan tim 2 Jan 2027): perangkat dengan konfigurasi khusus (misalnya server ditambah kartu jaringan) biasanya dibeli beberapa unit dengan spesifikasi sama, sehingga dicatat sebagai model baru dengan port template sendiri |
 | 58 | Ekspor Excel rekap WO (PR 15, UAS Pemrograman Web) | US-WO-08: periode dihitung dari tenggat, dipilih sebagai filter di daftar Work order sehingga yang diekspor sama dengan yang tampil, semua peran boleh, dua sheet (Ringkasan dan Work order), paket `write-excel-file` (P1-P5 = A) |
+| 59 | Sisa Should digabung di PR 16 (keputusan tim 2 Jan 2027) | Kalender (US-CAL-01), Akun saya (US-AUTH-04), dan cetak label massal (US-QR-03) dikerjakan dalam satu PR. Kalender di HP tampil sebagai agenda per tanggal; "+n lainnya" membuka dialog; tenggat plan dihitung kelipatan interval dari tenggat pertama yang belum menjadi WO. Ganti password mengakhiri sesi lain (sesi yang dipakai tetap) dan dicatat di audit log sebagai aksi *Ganti password* tanpa password. Cetak label: centang per halaman di daftar device atau semua device satu rack, paling banyak 240 label (10 lembar A4) |
 
 ---
 
@@ -858,3 +859,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.17 | 31 Des 2026 | **Catatan US-WO-01, US-NOTIF-03:** cakupan notifikasi jadwal otomatis (WO tanpa teknisi, pengingat yang sudah lewat, sekali per WO), teknisi bawaan yang tidak memenuhi BR-12, tombol "Jalankan jadwal otomatis". **Lampiran A:** 6 notifikasi demo dari seed. Keputusan 54-55 (PR 11, P2-P5). |
 | 0.18 | 1 Jan 2027 | **US-PHOTO-01 AC1-AC5** (Could, dikerjakan PR 14 untuk UAS Pemrograman Web): foto bukti WO disimpan di Vercel Blob private, bukan Cloudinary. **Lampiran C Work order:** field Foto bukti. Keputusan 56 (P1-P4). |
 | 0.19 | 2 Jan 2027 | **US-WO-08 AC1-AC5** (Could, dikerjakan PR 15 untuk UAS Pemrograman Web): ekspor Excel rekap WO per periode tenggat. **US-DEV-06** dipindah ke Won't (MoSCoW, Lampiran C Port). Keputusan 57-58. |
+| 0.20 | 2 Jan 2027 | US-CAL-01, US-AUTH-04, dan US-QR-03 dikerjakan PR 16 (keputusan 59). Tidak ada AC yang berubah |

@@ -8,6 +8,15 @@ export const USER_NOT_FOUND_MESSAGE = "User tidak ditemukan. Muat ulang halaman.
 /** MOD-12: password baru sama dengan password yang sedang berlaku (keputusan PR 8). */
 export const SAME_PASSWORD_MESSAGE = "Password baru harus berbeda dari password saat ini.";
 /** Toast HAL-26 setelah Admin mengganti email akunnya sendiri; sesinya tetap berjalan. */
+/** HAL-31 Ganti password (US-AUTH-04 AC2, design.md HAL-31). */
+export const WRONG_CURRENT_PASSWORD_MESSAGE = "Password lama salah.";
+export const PASSWORD_MISMATCH_MESSAGE = "Password baru tidak sama.";
+export const CURRENT_PASSWORD_REQUIRED_MESSAGE = "Isi password lama.";
+export const CONFIRM_PASSWORD_REQUIRED_MESSAGE = "Ulangi password baru.";
+/** Toast HAL-31 setelah berhasil; sesi di perangkat lain diakhiri (keputusan PR 16, P4). */
+export const PASSWORD_CHANGED_TITLE = "Password diganti";
+export const PASSWORD_CHANGED_HINT = "Sesi di perangkat lain sudah diakhiri.";
+/** Toast HAL-26 setelah Admin mengganti email akunnya sendiri; sesinya tetap berjalan. */
 export const OWN_EMAIL_CHANGED_HINT = "Gunakan email baru saat login berikutnya.";
 
 /** MOD-06 Nonaktifkan user: judul. */

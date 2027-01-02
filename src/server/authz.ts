@@ -59,6 +59,15 @@ export async function requireRole(...roles: Role[]): Promise<AppUser> {
   return user;
 }
 
+/**
+ * Id sesi yang sedang dipakai, atau null. Dipakai saat ganti password sendiri (HAL-31) agar
+ * sesi ini tetap berjalan sementara sesi di perangkat lain diakhiri.
+ */
+export async function currentSessionId(): Promise<string | null> {
+  const result = await getAuth().api.getSession({ headers: await headers() });
+  return result?.session.id ?? null;
+}
+
 export type AuthorizeResult =
   | { ok: true; user: AppUser }
   | { ok: false; code: "unauthenticated" | "forbidden"; message: string };

@@ -30,12 +30,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   const shell = (
     <div className="flex min-h-dvh">
-      <Sidebar nav={nav} />
+      {/* Saat mencetak (HAL-28 Cetak label) hanya isi halaman yang ikut: shell disembunyikan. */}
+      <div className="contents print:hidden">
+        <Sidebar nav={nav} />
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* KOM-27 Header desktop: pencarian global (KOM-31, PR 8), lonceng notifikasi
             (KOM-30, PR 11; Admin dan Teknisi), dan menu user. */}
-        <header className="sticky top-0 z-20 hidden h-header-height shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 md:flex">
+        <header className="sticky top-0 z-20 hidden h-header-height shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-6 md:flex print:hidden">
           <GlobalSearch />
           <div className="flex items-center gap-2">
             <NotificationBell />
@@ -44,17 +47,19 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </header>
 
         {/* Header ringkas HP (design.md §5.4). */}
-        <header className="sticky top-0 z-20 flex h-header-height-mobile shrink-0 items-center gap-1 border-b border-line bg-surface pr-4 pl-1 md:hidden">
+        <header className="sticky top-0 z-20 flex h-header-height-mobile shrink-0 items-center gap-1 border-b border-line bg-surface pr-4 pl-1 md:hidden print:hidden">
           <MobileMenu nav={nav} name={user.name} roleLabel={roleLabel} />
           <Logo />
         </header>
 
-        <div className="flex flex-1 flex-col pb-[calc(var(--spacing-bottom-nav-height)+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="flex flex-1 flex-col pb-[calc(var(--spacing-bottom-nav-height)+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
           {children}
         </div>
       </div>
 
-      <BottomNav items={bottomNavFor(user.role)} />
+      <div className="contents print:hidden">
+        <BottomNav items={bottomNavFor(user.role)} />
+      </div>
     </div>
   );
 

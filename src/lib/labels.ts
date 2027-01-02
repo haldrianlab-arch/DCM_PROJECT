@@ -110,6 +110,7 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   user_deactivate: "Nonaktifkan user",
   user_activate: "Aktifkan user",
   password_reset: "Atur ulang password",
+  password_change: "Ganti password",
 };
 
 /** Jenis objek di audit log; nama entitas tetap bahasa Inggris (PRD §2.1). */

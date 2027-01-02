@@ -28,7 +28,7 @@ export function ClickableRow({
         // Event dari dialog menu baris (portal) ikut naik lewat pohon React walau elemennya
         // tidak berada di dalam baris; klik di sana tidak boleh membuka detail.
         if (!event.currentTarget.contains(target)) return;
-        if (target.closest("a, button, [role='menu'], [role='menuitem']")) return;
+        if (target.closest("a, button, input, label, [role='menu'], [role='menuitem']")) return;
         router.push(href);
       }}
     >

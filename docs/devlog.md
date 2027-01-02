@@ -6,7 +6,30 @@ diambil beserta alasannya, dan langkah berikutnya.
 
 **Alur AI-Native SDLC:** Plan → Design → Build → Test → Deploy → Maintain (berulang).
 
-**Status saat ini:** Tahap Build. PR 1 sampai PR 14 di-merge ke `main` (PR 14 Foto bukti WO, PR #29, 2 Jan 2027; migrasi `0002_work_order_photos` berjalan otomatis di build produksi, tanpa seed ulang). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order (dengan foto bukti di Vercel Blob `sirama-foto`), Tugas saya, Notifikasi, dan QR berjalan. Bukti testing dibuat di GitHub Actions lewat label `evidence`. Sedang dikerjakan: PR 15 ekspor Excel rekap WO (branch `feat/15-ekspor-excel-wo`). Sisa Should yang akan dikerjakan: Kalender, Akun saya (ganti password sendiri), cetak label QR massal; US-DEV-06 port per device menjadi Won't (keputusan 57).
+**Status saat ini:** Tahap Build. PR 1 sampai PR 15 di-merge ke `main` (PR 15 Ekspor Excel rekap WO, PR #30, 2 Jan 2027; tanpa migrasi dan seed). R1 dan R2 lengkap: semua kebutuhan Must sudah berjalan. Produksi https://dcmproject.vercel.app berisi data demo PR 11 yang di-seed 1 Jan 2027 (35 device, 664 port, 61 cable dengan kelistrikan jalur A/B, 20 maintenance plan, 16 work order, 6 notifikasi); cron harian Vercel (`0 0 * * *`, sekitar 07.00 WIB) menjalankan jadwal otomatis. Halaman Dashboard (ringkasan status, peta room, Perlu perhatian, Garansi), Lokasi, Detail rack, Katalog, Device, Cable, User, Pencarian (Ctrl K), Audit log, Maintenance plan, Work order (dengan foto bukti di Vercel Blob `sirama-foto` dan ekspor Excel), Tugas saya, Notifikasi, dan QR berjalan. Bukti testing dibuat di GitHub Actions lewat label `evidence`. Sedang dikerjakan: PR 16 Kalender, Akun saya, dan cetak label massal (branch `feat/16-kalender-akun-label`), sisa Should terakhir; US-DEV-06 Won't (keputusan 57).
+
+---
+
+## Sesi 32: merge PR 15, PR 16 Kalender, Akun saya, dan cetak label massal (Tahap Build)
+
+**Dikerjakan**
+- Tinjauan preview PR 15 selesai (tabel rincian disembunyikan saat filternya aktif, garis tepi `ink-muted`, garis bantu Excel tetap ada). Bukti testing di GitHub Actions (run 53286292720): unit 1.060, integrasi 421, E2E 195 lulus + 11 dilewati; "Tes per PR" PR 15 = 19 unit, 7 integrasi, 2 skenario, cocok. PR #30 di-merge 2 Jan 2027 (tanpa migrasi dan seed).
+- Tim bertanya sisa PR: Kalender, Akun saya, cetak label massal. Tim meminta ketiganya digabung menjadi satu PR dan langsung diselesaikan.
+- Rencana `plans/16-kalender-akun-label.md` (US-CAL-01, US-AUTH-04, US-QR-03), P1-P6 = rekomendasi (PRD keputusan 59).
+- Kode di branch `feat/16-kalender-akun-label`:
+  - Kalender HAL-19: `domain/calendar.ts` (bulan dari URL, grid Senin-Minggu, tenggat plan sebagai kelipatan interval sampai 6 bulan, dimulai satu interval setelah WO terbuka), `server/queries/calendar.ts`, label WO berwarna status dan label plan bergaris putus-putus dua baris, dialog "+n lainnya", agenda per tanggal di HP.
+  - Akun saya HAL-31: `changeOwnPassword` (cek password lama, hash baru, hapus sesi lain kecuali sesi sekarang, audit `password_change` di transaksi yang sama), migrasi `0003_password_change_audit` (dijalankan di dev, ep-green-mountain; produksi otomatis di build Vercel), "Akun saya" di menu user dan menu HP.
+  - Cetak label HAL-28: `domain/label-sheet.ts` (A4 isi 24, 63,5 × 33,9 mm, paling banyak 240), kolom centang Admin di HAL-08 (`DataTable` opsi `selection`), tombol "Cetak label semua device" di HAL-07, `/labels/print` dengan SVG KOM-41 dan CSS cetak (`@page label-sheet`, sidebar dan header `print:hidden`).
+- Tes baru: 17 unit, 6 integrasi, 6 skenario E2E (12 run). Dijalankan terhadap dev: unit 1.090 lulus (selain indeks dokumen sebelum DOKUMEN.md diperbarui), integrasi baru 6/6 dan audit/skema 37/37, E2E baru 12/12; `devices.spec` disesuaikan karena nama baris Admin sekarang diawali kotak centang.
+- Temuan: di desktop label plan satu baris hanya menampilkan "terjadwal otomatis" (judul terpotong), diperbaiki menjadi dua baris. `auth.spec` US-AUTH-01 AC1 gagal lokal karena batas tunggu 5 detik ke Neon dari laptop; tidak terkait PR ini (cek di CI).
+- Bukti testing pertama (run 53330742944, mulai 00.17 WIB 3 Jan) gagal di 3 tes integrasi lama (`seed.test` notifikasi, `work-order-queries` detail WO-0010 dan Tugas saya Rina): tes mengharapkan WO-0010 tepat hari ini - 3, padahal seed sengaja memajukannya bila tanggal itu tidak tercapai dari kelipatan 3 bulan (31 Des dari 30 Sep menjadi 30 Des, `planHistoryDues` shift `early`). Tes kini memakai fungsi seed yang sama; tidak ada perubahan perilaku aplikasi.
+- Dokumen: PRD v0.20, design.md v0.22, tech.md v0.20, `docs/penjelasan/pr-16-kalender-akun-label.md`, `DOKUMEN.md`, README.
+
+**Keputusan**
+- Tiga PR Should digabung menjadi PR 16 (keputusan tim 2 Jan 2027). Kalender di HP berupa agenda; ganti password mengakhiri sesi lain; aksi audit baru `password_change`; cetak label lewat centang per halaman atau satu rack.
+
+**Berikutnya**
+- Tim meninjau preview PR 16 (kalender desktop dan HP, ganti password dengan akun uji, cetak label lalu "Simpan sebagai PDF"). Setelah oke: label `evidence`, cocokkan "Tes per PR" (PR 16 = 17 unit, 6 integrasi, 6 skenario), commit `docs/testing/` terakhir.
 
 ---
 

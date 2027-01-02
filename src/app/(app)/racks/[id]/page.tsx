@@ -1,3 +1,4 @@
+import { Printer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +11,8 @@ import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { RackElevation } from "@/components/sirama/rack-elevation";
 import { RackSummaryLine } from "@/components/sirama/rack-summary";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { RACK_LABEL_BUTTON, rackLabelHref } from "@/domain/label-sheet";
 import { requireUser } from "@/server/authz";
 import { getDb } from "@/server/db/client";
 import { getRackDetail, getRoomOptions } from "@/server/queries/locations";
@@ -51,17 +54,27 @@ export default async function RackDetailPage({ params }: PageProps<"/racks/[id]"
             title={rack.name}
             actions={
               canManage ? (
-                <RackActions
-                  rack={{
-                    id: rack.id,
-                    name: rack.name,
-                    roomId: rack.roomId,
-                    heightU: rack.heightU,
-                    powerCapacityW: rack.powerCapacityW,
-                    deviceCount: rack.deviceCount,
-                    highestU: rack.highestU,
-                  }}
-                />
+                <>
+                  {rack.deviceCount > 0 ? (
+                    <Button variant="secondary" asChild>
+                      <Link href={rackLabelHref(rack.id)}>
+                        <Printer aria-hidden />
+                        {RACK_LABEL_BUTTON}
+                      </Link>
+                    </Button>
+                  ) : null}
+                  <RackActions
+                    rack={{
+                      id: rack.id,
+                      name: rack.name,
+                      roomId: rack.roomId,
+                      heightU: rack.heightU,
+                      powerCapacityW: rack.powerCapacityW,
+                      deviceCount: rack.deviceCount,
+                      highestU: rack.highestU,
+                    }}
+                  />
+                </>
               ) : null
             }
           >
