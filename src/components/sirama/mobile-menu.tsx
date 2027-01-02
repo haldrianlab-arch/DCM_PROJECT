@@ -9,10 +9,12 @@ import type { SidebarNav } from "@/domain/roles";
 import { signOut } from "@/server/actions/auth";
 import { Logo } from "./logo";
 import { NavList } from "./nav-list";
+import { ThemeSwitcher } from "./theme-switcher";
 
 /**
  * MOD-10 Menu navigasi HP (design.md §10): panel yang meluncur dari kiri, berisi menu yang
- * sama dengan sidebar, nama dan peran user, tautan "Akun saya" (HAL-31, PR 16), dan "Keluar".
+ * sama dengan sidebar, nama dan peran user, tautan "Akun saya" (HAL-31, PR 16), pilihan tema
+ * (PR 17), dan "Keluar".
  */
 export function MobileMenu({
   nav,
@@ -65,6 +67,7 @@ export function MobileMenu({
               <UserRound className="size-icon-inline" aria-hidden />
               Akun saya
             </Link>
+            <ThemeSwitcher compact />
             <form action={signOut}>
               <button
                 type="submit"

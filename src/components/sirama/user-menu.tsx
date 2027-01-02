@@ -5,10 +5,11 @@ import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 
 import { signOut } from "@/server/actions/auth";
+import { ThemeMenuItems } from "./theme-switcher";
 
 /**
  * Menu user di header desktop (design.md §5.3): nama dan peran, "Akun saya" (HAL-31, PR 16),
- * lalu "Keluar".
+ * grup "Tema" (PR 17), lalu "Keluar".
  */
 export function UserMenu({ name, roleLabel }: { name: string; roleLabel: string }) {
   return (
@@ -38,6 +39,9 @@ export function UserMenu({ name, roleLabel }: { name: string; roleLabel: string 
               Akun saya
             </Link>
           </DropdownMenu.Item>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <ThemeMenuItems />
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
           {/* Server action dipanggil langsung saat item dipilih: menu tertutup (dan isinya
               dilepas dari halaman) begitu item dipilih, jadi form di dalamnya tidak sempat terkirim. */}
           <DropdownMenu.Item

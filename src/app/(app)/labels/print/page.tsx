@@ -45,6 +45,7 @@ async function baseUrl(): Promise<string> {
  * Pratinjau lembar A4 berisi label KOM-41 dalam grid 3 × 8 (24 per lembar), ukuran dan margin
  * kertas label A4 isi 24. Tampilan cetak hanya berisi lembar label: sidebar, header, bar bawah,
  * dan tombol disembunyikan (`print:hidden`), dan `@page label-sheet` tanpa margin (globals.css).
+ * Lembar label selalu putih (token `paper`) walau tema gelap dipilih (PR 17).
  */
 export default async function LabelPrintPage({ searchParams }: PageProps<"/labels/print">) {
   await requireRole("admin");
@@ -116,7 +117,7 @@ export default async function LabelPrintPage({ searchParams }: PageProps<"/label
               <section
                 key={index}
                 aria-label={`Lembar ${index + 1} dari ${sheets.length}`}
-                className="label-sheet shrink-0 border border-line bg-surface shadow-float print:border-0 print:shadow-none"
+                className="label-sheet shrink-0 border border-line bg-paper shadow-float print:border-0 print:shadow-none"
                 style={{
                   width: mm(SHEET_MM.width),
                   height: mm(SHEET_MM.height),
