@@ -14,6 +14,9 @@ import {
   periodText,
   summarize,
   summarySheet,
+  type ExportCell,
+  type ExportSheet,
+  type WoExportFilters,
   type WoExportRow,
 } from "@/domain/wo-export";
 
@@ -50,6 +53,11 @@ function wo(overrides: Partial<WoExportRow> = {}): WoExportRow {
 const JAN1_20WIB = new Date("2027-01-01T13:00:00Z");
 /** 2 Jan 2027 pukul 01.00 WIB = 1 Jan 18.00 UTC: tanggal WIB sudah berganti. */
 const JAN2_01WIB = new Date("2027-01-01T18:00:00Z");
+
+const plain = (cell: ExportCell) =>
+  cell !== null && typeof cell === "object" && !(cell instanceof Date) ? cell.value : cell;
+const byLabelOf = (sheet: ExportSheet) =>
+  new Map(sheet.rows.map((row) => [plain(row[0] ?? null), plain(row[1] ?? null)]));
 
 describe("tanggal untuk sel Excel", () => {
   it("tanggal bisnis menjadi tengah malam UTC di hari yang sama", () => {
@@ -114,12 +122,37 @@ describe("US-WO-08 AC2: ringkasan", () => {
       requester: "Sari (Viewer)",
     });
     expect(sheet.name).toBe(EXPORT_SHEET_SUMMARY);
-    const byLabel = new Map(sheet.rows.map((row) => [row[0], row[1]]));
+    const byLabel = byLabelOf(sheet);
     expect(byLabel.get("Periode tenggat")).toBe("1 Des 2026 - 31 Jan 2027");
     expect(byLabel.get("Filter lain")).toBe("Jenis: Preventif");
     expect(byLabel.get("Diunduh")).toBe("1 Jan 2027, 20.00 WIB oleh Sari (Viewer)");
     expect(byLabel.get("Selesai")).toBe(2);
-    expect(byLabel.get("Selesai tepat waktu")).toEqual({ value: 0.5, format: "0%" });
+    expect(byLabel.get("Selesai tepat waktu")).toBe(0.5);
+    const onTime = sheet.rows.find((row) => plain(row[0] ?? null) === "Selesai tepat waktu");
+    expect(onTime?.[1]).toEqual({ value: 0.5, format: "0%", style: "cell" });
+  });
+
+  it("tabel rincian untuk hal yang sedang disaring tidak ditampilkan; tabel lain bergaya", () => {
+    const sheetWith = (filters: WoExportFilters) =>
+      summarySheet({ rows, filters, today: TODAY, now: JAN1_20WIB, requester: "Sari (Viewer)" });
+    const byType = byLabelOf(sheetWith({ type: "preventive" }));
+    expect(byType.has("Jenis")).toBe(false);
+    expect(byType.has("Korektif")).toBe(false);
+    expect(byType.get("Dikerjakan")).toBe(1);
+    expect(byType.has("Teknisi")).toBe(true);
+
+    const byStatus = byLabelOf(sheetWith({ status: "done", technicianLabel: "Rina" }));
+    expect(byStatus.has("Status")).toBe(false);
+    expect(byStatus.has("Teknisi")).toBe(false);
+    expect(byStatus.get("Preventif")).toBeDefined();
+
+    const sheet = sheetWith({});
+    const jenis = sheet.rows.findIndex((row) => plain(row[0] ?? null) === "Jenis");
+    expect(sheet.rows[jenis]).toEqual([
+      { value: "Jenis", style: "header" },
+      { value: "Jumlah", style: "header-number" },
+    ]);
+    expect(sheet.rows[jenis + 1][0]).toEqual({ value: "Preventif", style: "cell" });
   });
 
   it("AC5: tanpa WO, ringkasan tetap dibuat dengan angka nol dan tepat waktu '-'", () => {
@@ -130,7 +163,7 @@ describe("US-WO-08 AC2: ringkasan", () => {
       now: JAN1_20WIB,
       requester: "Andi (Admin)",
     });
-    const byLabel = new Map(sheet.rows.map((row) => [row[0], row[1]]));
+    const byLabel = byLabelOf(sheet);
     expect(byLabel.get("Terjadwal")).toBe(0);
     expect(byLabel.get("Selesai tepat waktu")).toBe("-");
     expect(byLabel.get("Periode tenggat")).toBe("Semua tenggat");

@@ -114,7 +114,10 @@ describe.skipIf(!canRunAuthTests)("ekspor Excel rekap work order (US-WO-08)", ()
     expect(sheets["Work order"].slice(1).map((row) => row[0])).toEqual(numbers);
     const summary = new Map(sheets.Ringkasan.map((row) => [row[0], row[1]]));
     expect(summary.get("Filter lain")).toBe("Jenis: Preventif");
-    expect(summary.get("Korektif")).toBe(0);
+    // Tabel Jenis tidak ditampilkan saat filter Jenis aktif (isinya sama dengan jumlah total).
+    expect(summary.has("Jenis")).toBe(false);
+    expect(summary.has("Korektif")).toBe(false);
+    expect(summary.get("Jumlah work order")).toBe(numbers.length);
   });
 
   it("AC1: lebih dari 25 WO (satu halaman daftar) semuanya ikut terekspor", async () => {
