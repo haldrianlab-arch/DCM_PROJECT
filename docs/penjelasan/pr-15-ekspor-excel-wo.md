@@ -33,8 +33,9 @@ Aplikasi DCIM lain, misalnya NetBox, juga menyediakan ekspor di setiap daftar.
 |---|---|---|
 | **Filter "Periode tenggat"** | Dua pemilih tanggal *Dari* dan *Sampai* di bar filter daftar Work order; chip *"Periode tenggat: 1 Des 2026 - 31 Des 2026"* | US-WO-08 AC1 |
 | **Tombol "Ekspor Excel"** | Di header daftar Work order, untuk semua peran. Mengunduh semua WO yang cocok dengan filter (bukan hanya 25 baris di layar) | AC1, AC4 |
-| **Sheet Ringkasan** | Periode, filter, waktu unduh dan pengunduh, jumlah per status, terlambat, persen selesai tepat waktu, per jenis, per teknisi | AC2 |
+| **Sheet Ringkasan** | Periode, filter, waktu unduh dan pengunduh, jumlah total, terlambat, persen selesai tepat waktu, lalu tabel per status, per jenis, dan per teknisi. Tabel untuk hal yang sedang disaring tidak ditampilkan: saat filter Jenis: Preventif, tabel Jenis hanya akan berisi Preventif = total dan Korektif = 0 | AC2 |
 | **Sheet Work order** | Satu baris per WO: nomor, judul, jenis, status, terlambat, device, asset tag, lokasi, teknisi, tenggat, dimulai, selesai, checklist, jumlah foto, catatan hasil, pembuat. Judul kolom tetap terlihat saat digulir dan sudah diberi filter Excel | AC2 |
+| **Tampilan berkas** | Setiap tabel bergaris tepi, judul kolom tebal berlatar abu-abu (warna dari token desain yang sama dengan aplikasi), kolom angka rata kanan | AC2 |
 | **Periode salah** | Tanggal akhir sebelum tanggal awal: pesan tampil, tombol ekspor nonaktif | AC3 |
 | **Tidak ada hasil** | Berkas tetap terunduh dengan angka 0 dan judul kolom saja | AC5 |
 | **Keputusan lain** | US-DEV-06 (ubah port per device) dipindah ke Won't | Keputusan 57 |
@@ -86,6 +87,8 @@ Tim menyerahkan pilihan ke rekomendasi (P1-P5 = A):
 |---|---|---|
 | Berkas gagal dibuat: *"Column count unknown"* | Tes integrasi | Filter Excel otomatis di `write-excel-file` hanya untuk data berbentuk objek; rentang sel ditulis sendiri (baris 1 sampai baris terakhir, semua kolom) |
 | Lokasi device 1U ditulis *"U38"*, bukan rentang | Tes integrasi | Tes disesuaikan; format lokasi mengikuti aturan yang sudah ada di aplikasi |
+| Tabel Jenis tetap muncul saat disaring Jenis: Preventif (baris lain pasti 0), dan berkas tanpa garis tepi | Tinjauan preview oleh tim | Tabel rincian yang sedang disaring tidak ditampilkan. Gaya sel ditulis sebagai peran (judul, kepala kolom, isi, jumlah) lalu diterjemahkan ke warna token dan garis tepi. Diperiksa dengan membuka berkas contoh di Excel |
+| Teks filter panjang di sel gabungan terpotong | Pemeriksaan di Excel | Excel tidak menambah tinggi baris sel gabungan otomatis; tinggi baris diperkirakan dari jumlah kata yang muat per baris |
 
 ---
 
@@ -93,7 +96,7 @@ Tim menyerahkan pilihan ke rekomendasi (P1-P5 = A):
 
 | Jenis | Alat | Jumlah baru di PR 15 | Yang dibuktikan |
 |---|---|---|---|
-| Unit | Vitest | 18 tes | Tanggal Excel dan jam WIB; tepat waktu dihitung dari tanggal WIB; jumlah per status, jenis, teknisi, terlambat (BR-10), persen tepat waktu; isi sheet Ringkasan; kolom sheet Work order (tanpa teknisi, tanpa checklist, dibuat Sistem, alasan batal); sheet kosong; teks filter; nama berkas |
+| Unit | Vitest | 19 tes | Tanggal Excel dan jam WIB; tepat waktu dihitung dari tanggal WIB; jumlah per status, jenis, teknisi, terlambat (BR-10), persen tepat waktu; isi sheet Ringkasan; tabel rincian yang disaring tidak ditampilkan dan gaya sel tabel; kolom sheet Work order (tanpa teknisi, tanpa checklist, dibuat Sistem, alasan batal); sheet kosong; teks filter; nama berkas |
 | Integrasi | Vitest + database Neon | 7 tes | Tanpa login 401; Viewer mengunduh dua sheet dengan urutan sama dengan daftar; tanggal terbaca sebagai tanggal Excel; periode dan filter sama dengan daftar; lebih dari 25 WO ikut semua; periode terbalik 400; tanpa hasil |
 | E2E | Playwright (desktop + HP 375 px) | 2 skenario (4 run) | Sari mengisi periode, daftar tersaring, berkas terunduh dengan nama dan isi yang sama dengan daftar; periode terbalik menampilkan pesan dan tombol nonaktif |
 
@@ -121,7 +124,7 @@ Berkas hasil unduhan dibaca ulang dengan paket `read-excel-file` (hanya untuk te
 3. Tekan **Ekspor Excel**. Buka berkasnya di Excel:
    - Sheet Ringkasan: periode, *"Diunduh ... oleh Sari (Viewer)"*, jumlah per status, persen tepat waktu, tabel per teknisi.
    - Sheet Work order: baris sama dengan daftar; coba urutkan kolom Tenggat dan saring kolom Status.
-4. Tambah filter Jenis: Preventif, ekspor lagi: Ringkasan menulis *"Filter lain: Jenis: Preventif"*.
+4. Tambah filter Jenis: Preventif, ekspor lagi: Ringkasan menulis *"Filter lain: Jenis: Preventif"* dan tabel Jenis tidak ditampilkan.
 5. Isi tanggal Sampai sebelum Dari: pesan muncul dan tombol Ekspor Excel nonaktif.
 
 ---
