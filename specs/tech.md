@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.18 |
-| Tanggal | 1 Jan 2027 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 14) |
-| Acuan | [`PRD.md`](PRD.md) v0.18 (apa yang dibangun), [`design.md`](design.md) v0.20 (bagaimana user mengalaminya) |
+| Versi | 0.19 |
+| Tanggal | 2 Jan 2027 |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 15) |
+| Acuan | [`PRD.md`](PRD.md) v0.19 (apa yang dibangun), [`design.md`](design.md) v0.21 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -20,7 +20,7 @@ Diputuskan pada sesi 12 (10 Nov 2026) dengan pilihan ganda; alasan lengkap di §
 | T1 | Framework | Next.js 16 (App Router), TypeScript strict |
 | T2 | Autentikasi | Better Auth (email + password, plugin admin), session di database |
 | T3 | Database | PostgreSQL di Neon, diakses lewat Drizzle ORM dengan driver `neon-serverless` (WebSocket `Pool`) agar transaksi interaktif tersedia |
-| T4 | Mutasi data | Server Actions (termasuk unggah foto bukti WO, PR 14); Route Handler hanya untuk cron, gambar QR, membaca foto bukti, dan simulator (Could) |
+| T4 | Mutasi data | Server Actions (termasuk unggah foto bukti WO, PR 14); Route Handler hanya untuk cron, gambar QR, membaca foto bukti, ekspor Excel WO (PR 15), dan simulator (Could) |
 | T5 | UI | shadcn/ui + Tailwind CSS v4, token SIRAMA dipetakan ke variabel CSS |
 | T6 | Impact analysis | Daya dan data berantai dengan satu fungsi murni TypeScript (`chainImpact`); arah data dari port uplink |
 | T7 | Audit log | Ditulis di kode aplikasi, dalam transaksi yang sama dengan perubahan data |
@@ -53,6 +53,7 @@ Versi dikunci di `package.json` saat inisialisasi (versi stabil terbaru pada har
 | Tanggal | `date-fns` + `@date-fns/tz` (dipasang PR 6: `todayWIB`, `addInterval`, garansi) |
 | QR | `qrcode` 1.5.4 (matriks QR di server; SVG label dibuat sendiri) + `@types/qrcode` |
 | Penyimpanan berkas | `@vercel/blob` 3.0.1 (PR 14: foto bukti WO, store private, kredensial OIDC otomatis di Vercel) |
+| Ekspor Excel | `write-excel-file` 4.1.24 (PR 15: berkas `.xlsx` rekap WO di server); dev: `read-excel-file` 9.3.35 (tes membaca ulang berkas) |
 | Tes | `vitest`, `@playwright/test` |
 | Mutu kode | ESLint, Prettier, `tsc --noEmit` di CI |
 | Package manager | pnpm |
@@ -425,6 +426,15 @@ export async function placeDevice(input: unknown) {
 - **Membaca foto: `GET /api/wo-photos/[id]`** (route handler, di luar matcher proxy): sesi dari `userFromHeaders` (tanpa sesi 401), semua peran boleh (P4 = A), id tidak dikenal 404. Isi di-stream dengan `Content-Type` dari database, `X-Content-Type-Options: nosniff`, CSP `default-src 'none'`, dan `Cache-Control: private, max-age=86400, immutable` (foto tidak pernah diubah, hanya dihapus). `next/image` tidak dipakai karena pengoptimalnya tidak membawa cookie sesi.
 - **Pemilihan penyimpanan** (`server/photo-storage.ts`): Vercel Blob bila `BLOB_STORE_ID` (otomatis dari store yang terhubung, kredensial OIDC) atau `BLOB_READ_WRITE_TOKEN` ada; selain itu folder `.data/photos/` (lokal, CI, workflow Bukti testing), dengan penjaga path traversal.
 
+
+### 9.2 Ekspor Excel rekap work order (PR 15)
+
+- **Route handler `GET /api/work-orders/export`**, bukan server action, karena hasilnya berkas unduhan (pola sama dengan label QR). Tombol "Ekspor Excel" di HAL-13 adalah tautan `<a download>` ke route ini dengan parameter filter yang sedang aktif.
+- **Filter sama dengan daftar:** halaman HAL-13 dan route memakai `woListFiltersOf` (`server/queries/work-orders.ts`) dan `listWhere` yang sama, ditambah periode tenggat `?from=`/`?to=` (inklusif). Urutan baris memakai `defaultOrder` daftar. Periode terbalik: daftar mengabaikannya, route menjawab 400.
+- **Isi berkas disusun fungsi murni** `domain/wo-export.ts` (sheet Ringkasan dan Work order sebagai data biasa), lalu `server/wo-export-file.ts` menulisnya dengan `write-excel-file` (judul kolom tetap di atas, filter Excel). Gaya sel ditulis sebagai peran (`title`, `label`, `header`, `header-number`, `cell`, `total`) di domain; `server/wo-export-file.ts` menerjemahkannya ke warna dari `tokens.json` (`ink`, `muted`, garis tepi `ink-muted`), garis bantu Excel tetap tampil, serta memperkirakan tinggi baris sel gabungan karena Excel tidak menambahnya otomatis. Aturan isi diuji tanpa database dan tanpa membuat berkas.
+- **Tanggal di Excel:** Excel tidak menyimpan zona waktu, jadi tenggat ditulis sebagai tengah malam UTC dan waktu mulai/selesai digeser ke jam dinding WIB (`excelDate`, `excelDateTimeWIB`). "Selesai tepat waktu" membandingkan tanggal selesai WIB dengan tenggat.
+- **Query `listWorkOrdersForExport`:** tanpa paginasi, dengan subquery jumlah checklist dan foto per WO. `countWorkOrders` dicek lebih dulu: lebih dari 5.000 WO ditolak 400 dengan saran mempersempit periode.
+- **Hak akses:** sesi dari `userFromHeaders` (tanpa sesi 401), semua peran boleh (P3 = A). Tidak dicatat di audit log karena hanya membaca. Jawaban `Cache-Control: private, no-store`.
 ---
 
 ## 10. Antarmuka
@@ -530,7 +540,7 @@ Target UAS: R1 + R2 (semua Must). Should dikerjakan setelah semua Must lulus (ri
 | 13 | Dashboard | US-DASH-01 dengan peta room (KOM-34) | 10 |
 | — | **Rilis R2** | Seed lengkap Lampiran A; semua AC Must lulus; cron berjalan di produksi | |
 | 14 | Foto bukti WO | US-PHOTO-01 (Could, UAS Pemrograman Web): unggah foto di HAL-15, Vercel Blob private | 10 |
-| 15 | Ekspor Excel WO | Rekap WO per periode sesuai filter HAL-13 ke `.xlsx` (UAS Pemrograman Web) | 10 |
+| 15 | Ekspor Excel WO | US-WO-08 (Could, UAS Pemrograman Web): rekap WO per periode tenggat sesuai filter HAL-13 ke `.xlsx` | 10 |
 
 Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC tahap Build), dibuat di plan mode dan disetujui tim sebelum kode ditulis. Rencana ikut di-commit sebagai jejak audit.
 
@@ -570,3 +580,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.16 | 1 Jan 2027 | Keputusan PR 13: `domain/dashboard.ts` dan `queries/dashboard.ts` (§3); dashboard membaca semua bagian bersamaan (`Promise.all`) dan memuat semua room sekaligus agar ganti room tanpa permintaan ke server; pilihan room di cookie `sirama-room`; `getLocationTreeWithDevices` dipakai bersama HAL-06 dan peta room; filter HAL-13 `?due=overdue|week` (menggantikan `?overdue=1`) dan HAL-08 `?warranty=attention`; gaya tabel bersama `components/ui/table-styles.ts`. Tanpa paket, migrasi, atau environment variable baru |
 | 0.17 | 1 Jan 2027 | Rencana 13b: bukti testing dibuat di GitHub Actions (workflow `evidence.yml`, label `evidence`, artefak `bukti-testing`) karena `pnpm test:evidence` di laptop sekitar 50 menit dan gagal karena batas waktu akibat latensi ke Neon (§12, §13). Tanpa paket, migrasi, atau environment variable baru |
 | 0.18 | 1 Jan 2027 | PR 14 foto bukti WO: T4 diperbarui, T18 penyimpanan foto (Vercel Blob private), paket `@vercel/blob` 3.0.1 (§2), tabel `work_order_photos` dan migrasi `0002_work_order_photos` (§4.2), §9.1 alur unggah dan baca foto, environment variable `BLOB_STORE_ID` dan `BLOB_READ_WRITE_TOKEN` (§13), PR 14 dan PR 15 di §15 |
+| 0.19 | 2 Jan 2027 | PR 15 ekspor Excel rekap WO: T4 (route ekspor), paket `write-excel-file` dan dev `read-excel-file` (§2), §9.2 alur ekspor, §15 baris PR 15. Tanpa migrasi dan environment variable baru |

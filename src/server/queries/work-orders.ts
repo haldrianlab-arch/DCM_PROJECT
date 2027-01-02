@@ -12,6 +12,7 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
   isNull,
@@ -35,10 +36,20 @@ import {
   type WoType,
 } from "@/domain/enums";
 import { ATTENTION_DAYS } from "@/domain/dashboard";
-import { addDays } from "@/domain/dates";
+import { addDays, isIsoDate, type IsoDate } from "@/domain/dates";
+import type { WoExportRow } from "@/domain/wo-export";
+import { OVERDUE_LABEL } from "@/domain/work-order-messages";
 import type { Role, Skill } from "@/domain/roles";
 import { formatShortLocation } from "@/lib/format";
-import { clampPage, likePattern, PAGE_SIZE, type ListParams } from "@/lib/list-params";
+import {
+  clampPage,
+  likePattern,
+  listParams,
+  PAGE_SIZE,
+  paramOf,
+  type ListParams,
+  type SearchParams,
+} from "@/lib/list-params";
 import {
   deviceFunctions,
   devices,
@@ -98,6 +109,12 @@ export const NO_TECHNICIAN_FILTER = "none";
 export const WO_DUE_FILTERS = ["overdue", "week"] as const;
 export type WoDueFilter = (typeof WO_DUE_FILTERS)[number];
 
+/** Label pilihan filter Tenggat, dipakai HAL-13 dan Ringkasan ekspor. */
+export const WO_DUE_FILTER_LABEL: Record<WoDueFilter, string> = {
+  overdue: `Hanya yang ${OVERDUE_LABEL.toLowerCase()}`,
+  week: "7 hari ke depan",
+};
+
 export function woDueFilterOf(value: string | undefined): WoDueFilter | undefined {
   return WO_DUE_FILTERS.find((filter) => filter === value);
 }
@@ -107,9 +124,44 @@ export type WoListFilters = ListParams & {
   type?: WoType;
   technician?: string;
   due?: WoDueFilter;
+  /** Periode tenggat inklusif (`?from=`, `?to=`; US-WO-08, PR 15). */
+  from?: IsoDate;
+  to?: IsoDate;
   /** Hari ini WIB untuk filter tenggat (BR-10). */
   today: string;
 };
+
+/**
+ * Filter HAL-13 dari URL, dipakai halaman daftar dan route ekspor agar yang diekspor sama
+ * dengan yang tampil. Nilai yang tidak dikenali diabaikan; teknisi harus salah satu pilihan
+ * filter. Tanggal akhir sebelum tanggal awal: periode diabaikan dan `invalidPeriod` bernilai
+ * `true` (pola yang sama dengan Audit log HAL-27).
+ */
+export function woListFiltersOf(raw: SearchParams, technicianIds: readonly string[]) {
+  const technician = paramOf(raw, "technician");
+  const fromParam = paramOf(raw, "from");
+  const toParam = paramOf(raw, "to");
+  let from = fromParam && isIsoDate(fromParam) ? fromParam : undefined;
+  let to = toParam && isIsoDate(toParam) ? toParam : undefined;
+  const invalidPeriod = !!from && !!to && to < from;
+  if (invalidPeriod) {
+    from = undefined;
+    to = undefined;
+  }
+  return {
+    ...listParams(raw),
+    status: woStatusOf(paramOf(raw, "status")),
+    type: woTypeOf(paramOf(raw, "type")),
+    technician:
+      technician === NO_TECHNICIAN_FILTER || (technician && technicianIds.includes(technician))
+        ? technician
+        : undefined,
+    due: woDueFilterOf(paramOf(raw, "due")),
+    from,
+    to,
+    invalidPeriod,
+  };
+}
 
 export type WoListRow = {
   id: string;
@@ -144,6 +196,8 @@ function listWhere(filters: WoListFilters): SQL | undefined {
     filters.due === "week"
       ? and(isOpen, lte(workOrders.due, addDays(filters.today, ATTENTION_DAYS)))
       : undefined,
+    filters.from ? gte(workOrders.due, filters.from) : undefined,
+    filters.to ? lte(workOrders.due, filters.to) : undefined,
   );
 }
 
@@ -183,6 +237,79 @@ export async function listWorkOrders(
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
   return { total, page, rows };
+}
+
+/** Jumlah WO yang cocok dengan filter HAL-13 (dicek route ekspor sebelum membaca baris). */
+export async function countWorkOrders(db: DbLike, filters: WoListFilters): Promise<number> {
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(workOrders)
+    .innerJoin(devices, eq(devices.id, workOrders.deviceId))
+    .where(listWhere(filters));
+  return n;
+}
+
+/**
+ * US-WO-08 (PR 15): semua WO yang cocok dengan filter HAL-13, tanpa paginasi dan dengan urutan
+ * yang sama, beserta kolom tambahan untuk sheet Work order (lokasi, waktu mulai dan selesai,
+ * jumlah checklist dan foto, pembuat). Dibatasi `limit` baris.
+ */
+export async function listWorkOrdersForExport(
+  db: DbLike,
+  filters: WoListFilters,
+  limit: number,
+): Promise<WoExportRow[]> {
+  const itemsTotal =
+    sql<number>`(select count(*) from ${workOrderItems} where ${workOrderItems.workOrderId} = ${workOrders.id})`.mapWith(
+      Number,
+    );
+  const itemsDone =
+    sql<number>`(select count(*) from ${workOrderItems} where ${workOrderItems.workOrderId} = ${workOrders.id} and ${workOrderItems.done})`.mapWith(
+      Number,
+    );
+  const photoCount =
+    sql<number>`(select count(*) from ${workOrderPhotos} where ${workOrderPhotos.workOrderId} = ${workOrders.id})`.mapWith(
+      Number,
+    );
+  const rows = await db
+    .select({
+      number: workOrders.number,
+      title: workOrders.title,
+      type: workOrders.type,
+      status: workOrders.status,
+      due: workOrders.due,
+      deviceName: devices.name,
+      assetTag: devices.assetTag,
+      ...locationColumns,
+      technicianName: technician.name,
+      startedAt: workOrders.startedAt,
+      completedAt: workOrders.completedAt,
+      itemsDone,
+      itemsTotal,
+      photoCount,
+      resultNote: workOrders.resultNote,
+      cancelReason: workOrders.cancelReason,
+      creatorName: creator.name,
+    })
+    .from(workOrders)
+    .innerJoin(devices, eq(devices.id, workOrders.deviceId))
+    .innerJoin(models, eq(models.id, devices.modelId))
+    .leftJoin(rooms, eq(rooms.id, devices.roomId))
+    .leftJoin(racks, eq(racks.id, devices.rackId))
+    .leftJoin(technician, eq(technician.id, workOrders.technicianId))
+    .leftJoin(creator, eq(creator.id, workOrders.createdBy))
+    .where(listWhere(filters))
+    .orderBy(...defaultOrder)
+    .limit(limit);
+  return rows.map(({ positionU, heightU, rackName, roomName, ...row }) => {
+    const short = formatShortLocation({ positionU, heightU, rackName, roomName });
+    return {
+      ...row,
+      // Sheet dibaca tanpa aplikasi, jadi nama room selalu ditulis: "Ruang Server Gedung A ·
+      // RK-A01 · U10-U11"; device tanpa room (Stok/Pensiun) dikosongkan.
+      location: !roomName ? null : rackName ? `${roomName} · ${short}` : short,
+    };
+  });
 }
 
 /** Nilai filter dari URL yang dikenali (selain itu diabaikan). */
