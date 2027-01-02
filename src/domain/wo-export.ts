@@ -21,18 +21,35 @@ export const EXPORT_INVALID_PERIOD_MESSAGE = "Tanggal akhir tidak boleh sebelum 
 export const EXPORT_SHEET_SUMMARY = "Ringkasan";
 export const EXPORT_SHEET_LIST = "Work order";
 
-/** Satu sel: nilai biasa, atau objek dengan gaya (bentuknya sama dengan `write-excel-file`). */
+/**
+ * Gaya sel, berupa peran (bukan warna): `server/wo-export-file.ts` yang menerjemahkannya ke
+ * warna token dan garis tepi. `title` judul berkas, `label` kepala baris keterangan, `header`
+ * judul kolom tabel (`header-number` untuk kolom angka, rata kanan), `cell` isi tabel, `total`
+ * baris jumlah.
+ */
+export type ExportCellStyle = "title" | "label" | "header" | "header-number" | "cell" | "total";
+
+/** Satu sel: nilai biasa, atau objek dengan format angka/tanggal dan gaya. */
 export type ExportCell =
   | string
   | number
   | Date
   | null
-  | { value: string | number | Date; fontWeight?: "bold"; format?: string };
+  | {
+      value: string | number | Date | null;
+      format?: string;
+      style?: ExportCellStyle;
+      /** Gabungkan sel ini dengan sel di kanannya; sel yang tergabung ditulis `null`. */
+      columnSpan?: number;
+    };
 export type ExportSheet = {
   name: string;
   rows: ExportCell[][];
   widths: number[];
-  /** Baris judul kolom yang tetap terlihat saat digulir dan diberi filter Excel. */
+  /**
+   * Sheet berbentuk satu tabel: baris pertama judul kolom (tetap terlihat saat digulir, diberi
+   * filter Excel), baris lain isi tabel. Gayanya diberikan `server/wo-export-file.ts`.
+   */
   headerRow?: boolean;
 };
 
@@ -172,9 +189,38 @@ export function summarize(rows: WoExportRow[], today: IsoDate): WoExportSummary 
   };
 }
 
-const bold = (value: string | number): ExportCell => ({ value, fontWeight: "bold" });
+const styled =
+  (style: ExportCellStyle) =>
+  (value: ExportCell): ExportCell =>
+    value !== null && typeof value === "object" && !(value instanceof Date)
+      ? { ...value, style }
+      : { value, style };
+const header = styled("header");
+const headerNumber = styled("header-number");
+const cell = styled("cell");
+const total = styled("total");
+const label = styled("label");
+/** Isi baris keterangan memakai tiga kolom angka sekaligus agar kolom angka tetap sempit. */
+const info = (text: string): ExportCell[] => [
+  { value: text, style: "cell", columnSpan: 3 },
+  null,
+  null,
+];
 
-/** Sheet Ringkasan: keterangan unduhan, lalu tabel kecil per status, jenis, dan teknisi. */
+/** Satu tabel kecil di sheet Ringkasan: baris kosong pemisah, judul kolom, lalu isinya. */
+function table(headers: string[], body: ExportCell[][]): ExportCell[][] {
+  return [
+    [],
+    headers.map((text, i) => (i === 0 ? header(text) : headerNumber(text))),
+    ...body.map((row) => row.map(cell)),
+  ];
+}
+
+/**
+ * Sheet Ringkasan: keterangan unduhan, angka utama, lalu tabel rincian per status, jenis, dan
+ * teknisi. Tabel rincian untuk hal yang sedang disaring tidak ditampilkan (misalnya tabel Jenis
+ * saat filter Jenis: Preventif), karena isinya hanya satu baris yang sama dengan jumlah total.
+ */
 export function summarySheet(input: {
   rows: WoExportRow[];
   filters: WoExportFilters;
@@ -182,29 +228,41 @@ export function summarySheet(input: {
   now: Date;
   requester: string;
 }): ExportSheet {
+  const { filters } = input;
   const summary = summarize(input.rows, input.today);
+  const onTime: ExportCell =
+    summary.onTimeRatio === null ? "-" : { value: summary.onTimeRatio, format: "0%" };
   const rows: ExportCell[][] = [
-    [bold("Rekap work order SIRAMA")],
+    [{ value: "Rekap work order SIRAMA", style: "title" }],
     [],
-    ["Periode tenggat", periodText(input.filters.from, input.filters.to)],
-    ["Filter lain", filterText(input.filters)],
-    ["Diunduh", `${formatDateTime(input.now, true)} oleh ${input.requester}`],
+    [label("Periode tenggat"), ...info(periodText(filters.from, filters.to))],
+    [label("Filter lain"), ...info(filterText(filters))],
+    [label("Diunduh"), ...info(`${formatDateTime(input.now, true)} oleh ${input.requester}`)],
     [],
-    [bold("Jumlah work order"), bold(summary.total)],
-    ...WO_STATUSES.map((s) => [WO_STATUS_LABEL[s], summary.byStatus[s]]),
-    ["Terlambat (masih terbuka)", summary.overdue],
-    [
-      "Selesai tepat waktu",
-      summary.onTimeRatio === null ? "-" : { value: summary.onTimeRatio, format: "0%" },
-    ],
-    [],
-    [bold("Jenis"), bold("Jumlah")],
-    ...WO_TYPES.map((t) => [WO_TYPE_LABEL[t], summary.byType[t]]),
-    [],
-    [bold("Teknisi"), bold("Jumlah"), bold("Selesai"), bold("Terlambat")],
-    ...summary.byTechnician.map((t) => [t.name, t.total, t.done, t.overdue]),
+    [header("Ringkasan"), headerNumber("Jumlah")],
+    [total("Jumlah work order"), total(summary.total)],
+    [cell("Terlambat (masih terbuka)"), cell(summary.overdue)],
+    [cell("Selesai tepat waktu"), cell(onTime)],
+    ...(filters.status
+      ? []
+      : table(
+          ["Status", "Jumlah"],
+          WO_STATUSES.map((s) => [WO_STATUS_LABEL[s], summary.byStatus[s]]),
+        )),
+    ...(filters.type
+      ? []
+      : table(
+          ["Jenis", "Jumlah"],
+          WO_TYPES.map((t) => [WO_TYPE_LABEL[t], summary.byType[t]]),
+        )),
+    ...(filters.technicianLabel
+      ? []
+      : table(
+          ["Teknisi", "Jumlah", "Selesai", "Terlambat"],
+          summary.byTechnician.map((t) => [t.name, t.total, t.done, t.overdue]),
+        )),
   ];
-  return { name: EXPORT_SHEET_SUMMARY, rows, widths: [28, 44, 10, 10] };
+  return { name: EXPORT_SHEET_SUMMARY, rows, widths: [30, 12, 12, 12] };
 }
 
 export const EXPORT_COLUMNS = [
@@ -255,7 +313,7 @@ export function exportRow(row: WoExportRow, today: IsoDate): ExportCell[] {
 export function listSheet(rows: WoExportRow[], today: IsoDate): ExportSheet {
   return {
     name: EXPORT_SHEET_LIST,
-    rows: [EXPORT_COLUMNS.map((c) => bold(c.header)), ...rows.map((r) => exportRow(r, today))],
+    rows: [EXPORT_COLUMNS.map((c) => c.header), ...rows.map((r) => exportRow(r, today))],
     widths: EXPORT_COLUMNS.map((c) => c.width),
     headerRow: true,
   };
