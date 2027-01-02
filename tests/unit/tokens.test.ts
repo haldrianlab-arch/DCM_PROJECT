@@ -29,14 +29,20 @@ function expectVar(name: string, value: string) {
 const resolveAlias = (value: string) => value.replace(/^\{([\w-]+)\}$/, "var(--color-$1)");
 
 describe("token design system di globals.css", () => {
-  it.each(tokens.color.tokens.map((t) => [t.name, t.value]))("warna %s", (name, value) => {
-    expectVar(`--color-${name}`, resolveAlias(value));
+  // Token dengan nilai tema gelap ditulis light-dark(terang, gelap) (PR 17).
+  it.each(
+    tokens.color.tokens.map((t) => [
+      t.name,
+      "dark" in t ? `light-dark(${t.value}, ${t.dark})` : resolveAlias(t.value),
+    ]),
+  )("warna %s", (name, value) => {
+    expectVar(`--color-${name}`, value);
   });
 
   it("tidak ada warna literal di globals.css yang bukan token", () => {
     const names = new Set(tokens.color.tokens.map((t) => `--color-${t.name}`));
     const literal = [...declared].filter(
-      ([k, v]) => k.startsWith("--color-") && /^(#|rgb)/.test(v.trim()),
+      ([k, v]) => k.startsWith("--color-") && /^(#|rgb|light-dark)/.test(v.trim()),
     );
     for (const [k] of literal) expect(names.has(k), `${k} bukan token`).toBe(true);
   });

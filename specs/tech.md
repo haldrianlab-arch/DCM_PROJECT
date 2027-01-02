@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versi | 0.20 |
+| Versi | 0.21 |
 | Tanggal | 2 Jan 2027 |
-| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 16) |
-| Acuan | [`PRD.md`](PRD.md) v0.20 (apa yang dibangun), [`design.md`](design.md) v0.22 (bagaimana user mengalaminya) |
+| Tahap | Build (diperbarui dari keputusan PR 2 s.d. PR 17) |
+| Acuan | [`PRD.md`](PRD.md) v0.21 (apa yang dibangun), [`design.md`](design.md) v0.23 (bagaimana user mengalaminya) |
 
 Dokumen ini menjelaskan **bagaimana SIRAMA dibangun**: stack, struktur kode, skema database, logika inti, keamanan, pengujian, dan urutan pengerjaan. Field entitas tetap mengacu ke PRD Lampiran C; halaman dan URL mengacu ke design.md §5.1. Bila dokumen ini bertentangan dengan PRD tentang perilaku, PRD yang benar dan dokumen ini diperbaiki.
 
@@ -21,7 +21,7 @@ Diputuskan pada sesi 12 (10 Nov 2026) dengan pilihan ganda; alasan lengkap di §
 | T2 | Autentikasi | Better Auth (email + password, plugin admin), session di database |
 | T3 | Database | PostgreSQL di Neon, diakses lewat Drizzle ORM dengan driver `neon-serverless` (WebSocket `Pool`) agar transaksi interaktif tersedia |
 | T4 | Mutasi data | Server Actions (termasuk unggah foto bukti WO, PR 14); Route Handler hanya untuk cron, gambar QR, membaca foto bukti, ekspor Excel WO (PR 15), dan simulator (Could) |
-| T5 | UI | shadcn/ui + Tailwind CSS v4, token SIRAMA dipetakan ke variabel CSS |
+| T5 | UI | shadcn/ui + Tailwind CSS v4, token SIRAMA dipetakan ke variabel CSS; tema gelap (PR 17) lewat `light-dark()` di token dan `color-scheme` dari atribut `data-theme` yang ditulis root layout dari cookie `sirama-theme` |
 | T6 | Impact analysis | Daya dan data berantai dengan satu fungsi murni TypeScript (`chainImpact`); arah data dari port uplink |
 | T7 | Audit log | Ditulis di kode aplikasi, dalam transaksi yang sama dengan perubahan data |
 | T8 | Cable | Kolom `port_a_id` dan `port_b_id`; untuk cable daya, A selalu power outlet dan B selalu power inlet |
@@ -440,6 +440,7 @@ export async function placeDevice(input: unknown) {
 ## 10. Antarmuka
 
 - Token design system (`specs/design-system/tokens.json`) dipetakan ke variabel CSS di `globals.css` dan ke tema Tailwind v4 (`@theme`). Komponen shadcn diubah agar memakai token itu; tidak ada warna atau ukuran di luar token.
+- **Tema (PR 17):** token warna yang punya nilai gelap ditulis `light-dark(value, dark)`. `<html data-theme>` (`light`, `dark`, `system`) menentukan `color-scheme` (`system` = `light dark`, mengikuti `prefers-color-scheme`); saat cetak dipaksa `light`. Chrome menghitung `light-dark()` di variabel CSS pada elemen tempat variabel dideklarasikan (`:root`), jadi tema berlaku per halaman, bukan per elemen: bagian yang harus selalu putih memakai token `paper`. Root layout membaca cookie (`domain/theme.ts`), sehingga semua halaman dirender per permintaan; pilihan di browser (`lib/use-theme.ts`) mengganti atribut dan menulis cookie tanpa server action (bukan data bisnis, tidak diaudit). Kontras kedua tema diuji di `tests/unit/theme-contrast.test.ts`.
 - Komponen khusus KOM-32 s.d. KOM-46 (elevation rack, panel dampak, dan lainnya) dibuat di `components/sirama/` dengan Storybook-lite: satu halaman `/dev/components` yang hanya aktif di development untuk meninjau setiap komponen dengan data contoh.
 - Data halaman dibaca di Server Component; interaksi (form, filter, modal) di Client Component.
 - **Halaman daftar (TPL-01)** membaca cari, filter, dan halaman dari parameter URL (`?q=&page=&manufacturer=`); query memfilter dan memotong 25 baris di database (`lib/list-params.ts`). URL bisa dibagikan dan tombol kembali browser bekerja.
@@ -542,6 +543,7 @@ Target UAS: R1 + R2 (semua Must). Should dikerjakan setelah semua Must lulus (ri
 | 14 | Foto bukti WO | US-PHOTO-01 (Could, UAS Pemrograman Web): unggah foto di HAL-15, Vercel Blob private | 10 |
 | 15 | Ekspor Excel WO | US-WO-08 (Could, UAS Pemrograman Web): rekap WO per periode tenggat sesuai filter HAL-13 ke `.xlsx` | 10 |
 | 16 | Kalender, Akun saya, cetak label massal | Sisa Should digabung (PRD keputusan 59): US-CAL-01 HAL-19 (`domain/calendar.ts`, `server/queries/calendar.ts`), US-AUTH-04 HAL-31 (`server/actions/account.ts`, aksi audit `password_change`), US-QR-03 HAL-28 (`domain/label-sheet.ts`, `server/queries/labels.ts`, SVG label KOM-41 disisipkan langsung) | 10, 12 |
+| 17 | Mode gelap | US-AUTH-05 (Could, PRD keputusan 60): pilihan Terang, Gelap, Ikuti sistem; tokens.json v6 kolom `dark` dan token `paper` | 16 |
 
 Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC tahap Build), dibuat di plan mode dan disetujui tim sebelum kode ditulis. Rencana ikut di-commit sebagai jejak audit.
 
@@ -583,3 +585,4 @@ Setiap PR dimulai dengan rencana singkat di `plans/NN-nama.md` (AI-Native SDLC t
 | 0.18 | 1 Jan 2027 | PR 14 foto bukti WO: T4 diperbarui, T18 penyimpanan foto (Vercel Blob private), paket `@vercel/blob` 3.0.1 (§2), tabel `work_order_photos` dan migrasi `0002_work_order_photos` (§4.2), §9.1 alur unggah dan baca foto, environment variable `BLOB_STORE_ID` dan `BLOB_READ_WRITE_TOKEN` (§13), PR 14 dan PR 15 di §15 |
 | 0.19 | 2 Jan 2027 | PR 15 ekspor Excel rekap WO: T4 (route ekspor), paket `write-excel-file` dan dev `read-excel-file` (§2), §9.2 alur ekspor, §15 baris PR 15. Tanpa migrasi dan environment variable baru |
 | 0.20 | 2 Jan 2027 | PR 16 Kalender, Akun saya, cetak label massal: aksi audit `password_change` dan migrasi `0003_password_change_audit` (§4.1), catatan audit ganti password (§7), §15 baris PR 16. Tanpa paket dan environment variable baru |
+| 0.21 | 3 Jan 2027 | PR 17 mode gelap: T5, catatan tema di §10 Antarmuka, §15 baris PR 17. Tanpa paket, migrasi, dan environment variable baru |

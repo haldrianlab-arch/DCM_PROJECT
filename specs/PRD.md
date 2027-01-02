@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi | 0.20 (Kalender, Akun saya, dan cetak label massal dikerjakan di PR 16: semua Should selesai) |
+| Versi | 0.21 (US-AUTH-05 pilihan tema terang atau gelap, Could, PR 17) |
 | Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md) |
 | Tahap SDLC | Design |
@@ -138,7 +138,7 @@ Memantau kondisi tanpa mengubah data, sering dari HP. Peran yang sama juga cocok
 |---|---|
 | **Must** | Login + peran; manajemen user; Site → Room → Rack; elevation rack; katalog Manufacturer/Model/Device function; device dengan validasi posisi; device tanpa rack (berdiri di lantai room); port otomatis dari model; cable data dan daya; estimasi daya per rack; maintenance plan berulang; WO preventif otomatis (cron) dan korektif manual; nomor WO otomatis; checklist; penugasan berdasarkan keahlian; notifikasi in-app untuk Teknisi dan Admin; Admin mengatur ulang password user; impact analysis berantai untuk daya dan data (US-IMP-04, US-IMP-05); indikator jalur daya cadangan; QR per device; pencarian; dashboard; audit log; seed data; semua halaman tidak rusak di HP |
 | **Should** | Cetak label QR massal (satu lembar A4); kalender WO (termasuk tenggat maintenance plan yang belum menjadi WO); kapasitas daya rack dengan peringatan; pola rentang port template dan duplikat model; user mengganti password sendiri |
-| **Could** | Kolom IP management per device; WO untuk rack atau room; daya per device yang berbeda dari modelnya; foto dampak saat pekerjaan dimulai; WO korektif lanjutan dari WO lain; foto bukti maintenance (dikerjakan PR 14 untuk UAS Pemrograman Web, US-PHOTO-01, Vercel Blob); trace cable menembus patch panel; visual graf topologi; persetujuan WO; vendor sebagai data terpisah (bukan teks); import CSV; notifikasi email; pindahkan device ke device function lain saat menghapus device function; optimasi tampilan HP untuk semua halaman; simulasi pembacaan data device; mode gelap; pemindai QR di dalam aplikasi |
+| **Could** | Pilihan tema terang atau gelap (dikerjakan PR 17, US-AUTH-05); kolom IP management per device; WO untuk rack atau room; daya per device yang berbeda dari modelnya; foto dampak saat pekerjaan dimulai; WO korektif lanjutan dari WO lain; foto bukti maintenance (dikerjakan PR 14 untuk UAS Pemrograman Web, US-PHOTO-01, Vercel Blob); trace cable menembus patch panel; visual graf topologi; persetujuan WO; vendor sebagai data terpisah (bukan teks); import CSV; notifikasi email; pindahkan device ke device function lain saat menghapus device function; optimasi tampilan HP untuk semua halaman; simulasi pembacaan data device; mode gelap; pemindai QR di dalam aplikasi |
 | **Won't** | Tambah/ubah/hapus port per device (US-DEV-06, keputusan 57: dibuat sebagai model baru); IPAM penuh (prefix, VLAN, alokasi IP); virtualisasi; VPN; wireless; circuits; pembacaan data dari device fisik sungguhan (SNMP/IPMI/LLDP); pengadaan barang (status "Dipesan") |
 
 ---
@@ -172,6 +172,12 @@ Setiap acceptance criteria (AC) menjadi minimal satu test case blackbox di Bab I
 **US-AUTH-04 (Should, dikerjakan PR 16)** Sebagai user, saya ingin mengganti password saya sendiri.
 - **AC1:** Given login, When mengisi password lama yang benar dan password baru dua kali, Then password berganti.
 - **AC2:** Given password lama salah atau dua isian password baru berbeda, Then ditolak.
+
+**US-AUTH-05 (Could, dikerjakan PR 17)** Sebagai user, saya ingin memilih tema terang atau gelap agar nyaman dibaca, misalnya di ruang server yang redup.
+- **AC1:** Given login, When memilih tema Gelap di menu user, menu HP, atau Akun saya, Then seluruh aplikasi langsung tampil gelap tanpa memuat ulang, dan tetap gelap setelah halaman dimuat ulang atau dibuka lagi di browser yang sama.
+- **AC2:** Given tema Ikuti sistem, When sistem operasi memakai mode gelap, Then aplikasi tampil gelap (dan terang bila sistem terang).
+- **AC3:** Given belum pernah memilih tema, Then tampilan Terang.
+- **AC4:** Given tema apa pun, When mencetak (misalnya lembar label HAL-28), Then hasil cetak tetap terang.
 
 ### E2. Lokasi dan rack
 
@@ -685,6 +691,7 @@ Sari (Viewer) tidak menerima notifikasi. Riwayat jadwal otomatis berisi satu eks
 | 57 | Port per device (US-DEV-06) | Dipindah dari Should ke Won't (keputusan tim 2 Jan 2027): perangkat dengan konfigurasi khusus (misalnya server ditambah kartu jaringan) biasanya dibeli beberapa unit dengan spesifikasi sama, sehingga dicatat sebagai model baru dengan port template sendiri |
 | 58 | Ekspor Excel rekap WO (PR 15, UAS Pemrograman Web) | US-WO-08: periode dihitung dari tenggat, dipilih sebagai filter di daftar Work order sehingga yang diekspor sama dengan yang tampil, semua peran boleh, dua sheet (Ringkasan dan Work order), paket `write-excel-file` (P1-P5 = A) |
 | 59 | Sisa Should digabung di PR 16 (keputusan tim 2 Jan 2027) | Kalender (US-CAL-01), Akun saya (US-AUTH-04), dan cetak label massal (US-QR-03) dikerjakan dalam satu PR. Kalender di HP tampil sebagai agenda per tanggal; "+n lainnya" membuka dialog; tenggat plan dihitung kelipatan interval dari tenggat pertama yang belum menjadi WO. Ganti password mengakhiri sesi lain (sesi yang dipakai tetap) dan dicatat di audit log sebagai aksi *Ganti password* tanpa password. Cetak label: centang per halaman di daftar device atau semua device satu rack, paling banyak 240 label (10 lembar A4) |
+| 60 | Pilihan tema (PR 17, keputusan tim 3 Jan 2027) | US-AUTH-05 (Could): Terang (bawaan), Gelap, Ikuti sistem; disimpan per browser di cookie, bukan di akun; pilihan di menu user, menu HP, dan Akun saya; hasil cetak dan lembar label selalu terang. Dikerjakan sebagai PR tersendiri agar PR 16 yang sudah disetujui langsung di-merge |
 
 ---
 
@@ -860,3 +867,4 @@ Satu-satunya acuan field. Design Spec merujuk lampiran ini untuk isi form dan mo
 | 0.18 | 1 Jan 2027 | **US-PHOTO-01 AC1-AC5** (Could, dikerjakan PR 14 untuk UAS Pemrograman Web): foto bukti WO disimpan di Vercel Blob private, bukan Cloudinary. **Lampiran C Work order:** field Foto bukti. Keputusan 56 (P1-P4). |
 | 0.19 | 2 Jan 2027 | **US-WO-08 AC1-AC5** (Could, dikerjakan PR 15 untuk UAS Pemrograman Web): ekspor Excel rekap WO per periode tenggat. **US-DEV-06** dipindah ke Won't (MoSCoW, Lampiran C Port). Keputusan 57-58. |
 | 0.20 | 2 Jan 2027 | US-CAL-01, US-AUTH-04, dan US-QR-03 dikerjakan PR 16 (keputusan 59). Tidak ada AC yang berubah |
+| 0.21 | 3 Jan 2027 | **Baru:** US-AUTH-05 AC1-AC4 pilihan tema (Could, PR 17), keputusan 60, Could di §6 |

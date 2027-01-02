@@ -20,6 +20,7 @@ Penjelasan setiap PR dengan bahasa presentasi: tujuan, apa yang dibangun, keputu
 | [PR 14: Foto bukti work order](pr-14-foto-bukti-wo.md) | Teknisi menambah sampai 3 foto bukti di WO yang Dikerjakan: disimpan di Vercel Blob private, dikecilkan di browser, jenis dicek dari isi berkas, hanya dapat dibuka user yang login |
 | [PR 15: Ekspor Excel rekap work order](pr-15-ekspor-excel-wo.md) | Unduh rekap WO per periode tenggat sebagai `.xlsx` (sheet Ringkasan dan Work order) dengan filter yang sama dengan daftar; nilai bisnis untuk laporan, audit, dan analisis |
 | [PR 16: Kalender, Akun saya, dan cetak label massal](pr-16-kalender-akun-label.md) | Sisa Should dalam satu PR: kalender bulanan WO dan jadwal otomatis 6 bulan (agenda di HP), ganti password sendiri yang mengakhiri sesi lain, cetak label QR A4 isi 24 dari daftar device atau satu rack |
+| [PR 17: Mode gelap](pr-17-mode-gelap.md) | Pilihan tema Terang, Gelap, Ikuti sistem: token warna dengan dua nilai (`light-dark()`), cookie per browser tanpa kedipan, cetak dan lembar label selalu terang, uji kontras otomatis kedua tema |
 | [Environment variable](environment-variable.md) | Setiap variabel `.env`, Vercel, dan GitHub: untuk apa dan didapat dari mana |
 
 Bukti testing (hasil setiap tes, PR asalnya, dan video E2E): [`docs/testing/`](../testing/README.md).

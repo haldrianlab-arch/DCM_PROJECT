@@ -5,67 +5,69 @@
  * Token SIRAMA.
  * Sumber kebenaran: specs/design-system/tokens.json (mengalahkan angka di design.md §4).
  * `static`: semua token selalu tersedia sebagai variabel CSS (juga untuk SVG dan style inline).
+ * Warna bertema ditulis light-dark(value, dark) dari tokens.json (PR 17).
  * Setiap nilai di sini dicek tests/unit/tokens.test.ts. Bila token berubah, ubah tokens.json
  * dulu, lalu samakan berkas ini sampai tes lulus.
  */
 
 @theme static {
   /* Netral (zinc) */
-  --color-ink: #18181b;
-  --color-ink-muted: #6b6b73;
-  --color-surface: #ffffff;
-  --color-canvas: #fafafa;
+  --color-ink: light-dark(#18181b, #f4f4f5);
+  --color-ink-muted: light-dark(#6b6b73, #a1a1aa);
+  --color-surface: light-dark(#ffffff, #18181b);
+  --color-canvas: light-dark(#fafafa, #101012);
   --color-sidebar: var(--color-canvas);
-  --color-muted: #f4f4f5;
-  --color-line: #e4e4e7;
-  --color-line-strong: #d4d4d8;
+  --color-muted: light-dark(#f4f4f5, #27272a);
+  --color-line: light-dark(#e4e4e7, #2e2e33);
+  --color-line-strong: light-dark(#d4d4d8, #3f3f46);
+  --color-paper: #ffffff;
 
   /* Aksen tunggal */
-  --color-air: #0a6c8c;
-  --color-air-soft: #e1f1f6;
-  --color-air-ring: rgba(10, 108, 140, 0.2);
-  --color-on-fill: #ffffff;
-  --color-overlay: rgba(0, 0, 0, 0.4);
+  --color-air: light-dark(#0a6c8c, #5cb9d6);
+  --color-air-soft: light-dark(#e1f1f6, #12323d);
+  --color-air-ring: light-dark(rgba(10, 108, 140, 0.2), rgba(92, 185, 214, 0.3));
+  --color-on-fill: light-dark(#ffffff, #09090b);
+  --color-overlay: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
 
   /* Status: lencana lembut */
-  --color-status-green: #1a7f50;
-  --color-status-green-soft: #edf5f1;
-  --color-status-green-text: #166c44;
-  --color-status-green-line: #bfdbce;
-  --color-status-amber: #9a5b00;
-  --color-status-amber-soft: #f7f2eb;
-  --color-status-amber-text: #834d00;
-  --color-status-amber-line: #e3d1b8;
-  --color-status-indigo: #5b4fc4;
-  --color-status-indigo-soft: #f2f1fa;
-  --color-status-indigo-text: #4d43a7;
-  --color-status-indigo-line: #d1ceee;
-  --color-status-gray: #52525b;
-  --color-status-gray-soft: #f4f4f5;
-  --color-status-gray-text: #52525b;
-  --color-status-gray-line: #e4e4e7;
-  --color-status-gray-dark: #3f3f46;
-  --color-status-gray-dark-soft: #e4e4e7;
-  --color-status-gray-dark-text: #27272a;
-  --color-status-gray-dark-line: #d4d4d8;
-  --color-status-red: #c2382f;
-  --color-status-red-soft: #faefee;
-  --color-status-red-text: #a53028;
-  --color-status-red-line: #eec7c5;
+  --color-status-green: light-dark(#1a7f50, #4fbf85);
+  --color-status-green-soft: light-dark(#edf5f1, #13261c);
+  --color-status-green-text: light-dark(#166c44, #7fd3a7);
+  --color-status-green-line: light-dark(#bfdbce, #22503a);
+  --color-status-amber: light-dark(#9a5b00, #e0a040);
+  --color-status-amber-soft: light-dark(#f7f2eb, #2a2113);
+  --color-status-amber-text: light-dark(#834d00, #efbf70);
+  --color-status-amber-line: light-dark(#e3d1b8, #5c4420);
+  --color-status-indigo: light-dark(#5b4fc4, #9d95f2);
+  --color-status-indigo-soft: light-dark(#f2f1fa, #1f1d38);
+  --color-status-indigo-text: light-dark(#4d43a7, #bbb5f6);
+  --color-status-indigo-line: light-dark(#d1ceee, #3e3874);
+  --color-status-gray: light-dark(#52525b, #a1a1aa);
+  --color-status-gray-soft: light-dark(#f4f4f5, #27272a);
+  --color-status-gray-text: light-dark(#52525b, #c4c4cc);
+  --color-status-gray-line: light-dark(#e4e4e7, #3f3f46);
+  --color-status-gray-dark: light-dark(#3f3f46, #d4d4d8);
+  --color-status-gray-dark-soft: light-dark(#e4e4e7, #3f3f46);
+  --color-status-gray-dark-text: light-dark(#27272a, #ececef);
+  --color-status-gray-dark-line: light-dark(#d4d4d8, #5a5a63);
+  --color-status-red: light-dark(#c2382f, #f0736a);
+  --color-status-red-soft: light-dark(#faefee, #2e1715);
+  --color-status-red-text: light-dark(#a53028, #f59c94);
+  --color-status-red-line: light-dark(#eec7c5, #5e2b27);
 
   /* Device function (khusus elevation rack dan peta room) */
-  --color-fn-server-fill: #e4eef7;
-  --color-fn-server-edge: #3b6e9e;
-  --color-fn-network-fill: #f4ecdd;
-  --color-fn-network-edge: #9a6a1f;
-  --color-fn-storage-fill: #e6f2ec;
-  --color-fn-storage-edge: #2f7a57;
-  --color-fn-patch-fill: #eeeef0;
-  --color-fn-patch-edge: #6e6e78;
-  --color-fn-power-fill: #f7e6e3;
-  --color-fn-power-edge: #a4483c;
-  --color-fn-other-fill: #f4f4f5;
-  --color-fn-other-edge: #71717a;
+  --color-fn-server-fill: light-dark(#e4eef7, #172739);
+  --color-fn-server-edge: light-dark(#3b6e9e, #6ea4d8);
+  --color-fn-network-fill: light-dark(#f4ecdd, #2b2416);
+  --color-fn-network-edge: light-dark(#9a6a1f, #d39b4c);
+  --color-fn-storage-fill: light-dark(#e6f2ec, #15291f);
+  --color-fn-storage-edge: light-dark(#2f7a57, #5db98b);
+  --color-fn-patch-fill: light-dark(#eeeef0, #26262b);
+  --color-fn-patch-edge: light-dark(#6e6e78, #a1a1aa);
+  --color-fn-power-fill: light-dark(#f7e6e3, #2f1b18);
+  --color-fn-power-edge: light-dark(#a4483c, #e07c6f);
+  --color-fn-other-fill: light-dark(#f4f4f5, #222226);
+  --color-fn-other-edge: light-dark(#71717a, #a1a1aa);
 
   /* Warna cable (lingkaran kecil di HAL-11 dan HAL-12, keputusan PR 7) */
   --color-cable-blue: #2563eb;
@@ -128,7 +130,7 @@
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-float: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --shadow-overlay: 0 24px 48px -12px rgba(0, 0, 0, 0.18), 0 8px 16px -8px rgba(0, 0, 0, 0.08);
-  --shadow-ring-focus: 0 0 0 1px #0a6c8c, 0 0 0 4px rgba(10, 108, 140, 0.2);
+  --shadow-ring-focus: 0 0 0 1px var(--color-air), 0 0 0 4px var(--color-air-ring);
 
   /* Ukuran tetap komponen dan tata letak (dipakai sebagai h-*, w-*, size-*) */
   --spacing-sidebar-width: 240px;
@@ -153,6 +155,22 @@
 
   /* Blur latar modal, satu-satunya efek blur */
   --blur-overlay: 4px;
+}
+
+/*
+ * Tema (PR 17): setiap token warna ditulis light-dark(terang, gelap). Nilai yang dipakai
+ * mengikuti `color-scheme` elemen, yang diatur dari atribut data-theme di <html> (cookie
+ * `sirama-theme`, domain/theme.ts). "system" mengikuti pengaturan sistem operasi.
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="system"] {
+  color-scheme: light dark;
 }
 
 :root {
@@ -267,6 +285,10 @@
 }
 
 @media print {
+  /* Hasil cetak selalu terang, apa pun temanya (PR 17, US-AUTH-05 AC4). */
+  :root[data-theme] {
+    color-scheme: light;
+  }
   body {
     background: var(--color-surface);
   }

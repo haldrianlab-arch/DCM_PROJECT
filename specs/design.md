@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 0.22 (HAL-19 Kalender, HAL-28 Cetak label, HAL-31 Akun saya dibangun di PR 16) |
+| Versi | 0.23 (tema gelap dan pilihan tema, PR 17) |
 | Tanggal | 2 Januari 2027 |
 | Sumber | [`intent/asset-maintenance.md`](../intent/asset-maintenance.md), [`specs/PRD.md`](PRD.md) v0.4 |
 | Tahap SDLC | Design |
@@ -200,6 +200,10 @@ Warna cable dipilih dari daftar tetap (PRD Lampiran C) dan ditampilkan sebagai *
 | Hitam | `cable-black` | `#18181B` |
 | Abu-abu | `cable-gray` | `#A1A1AA` |
 | Putih | `cable-white` | `#FFFFFF` |
+
+### 4.9 Tema gelap (PR 17)
+
+User memilih **Terang** (bawaan), **Gelap**, atau **Ikuti sistem** (PRD US-AUTH-05). Tema gelap memakai token yang sama dengan nilai lain (tokens.json kolom `dark`, design-system README "Tema gelap"): netral zinc gelap, aksen `air` lebih terang, lencana status berlatar gelap dengan teks terang, dan isian pekat yang terang dengan teks `on-fill` gelap. Warna cable tidak berubah. Yang selalu terang: lembar label di HAL-28 (token `paper`), gambar QR, dan semua hasil cetak. Pilihan disimpan per browser (cookie) dan langsung berlaku tanpa memuat ulang.
 
 ---
 
@@ -955,6 +959,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### HAL-31 Akun saya (Should)
 - **URL:** `/account`. **Template:** TPL-02 (seksi berurutan). **Peran:** semua.
 - **Pintu masuk:** menu user di header (desktop) atau MOD-10 (HP).
+- **Keputusan PR 17:** seksi *"Tampilan"* di antara Data akun dan Ganti password: pilihan tersegmen (KOM-09) *"Tema"* dengan Terang, Gelap, Ikuti sistem (selebar isinya di desktop), dan keterangan *"Tema disimpan di browser ini. Hasil cetak selalu terang."*
 - **Isi:** nama, email, peran, dan keahlian (Teknisi) sebagai teks yang hanya dibaca; lalu seksi **Ganti password** berisi password lama, password baru, dan ulangi password baru, dengan tombol "Simpan password".
 - **Pesan error:** di kolom terkait, misalnya *"Password lama salah."* atau *"Password baru tidak sama."*
 - **Keputusan PR 16 (P4, P5):** seksi *"Data akun"* (daftar istilah-nilai) dengan keterangan *"Nama, email, dan peran diubah oleh Admin di halaman User."*; seksi *"Ganti password"* selebar form (`form-max`). Pesan kolom: *"Isi password lama."*, *"Password lama salah."*, *"Password minimal 8 karakter."*, *"Password baru harus berbeda dari password saat ini."*, *"Ulangi password baru."*, *"Password baru tidak sama."* Setelah berhasil form dikosongkan dan toast *"Password diganti"* dengan keterangan *"Sesi di perangkat lain sudah diakhiri."* Menu user desktop: "Akun saya" (ikon `user-round`) di atas "Keluar"; MOD-10: tautan "Akun saya" di atas tombol "Keluar".
@@ -1035,6 +1040,7 @@ Format setiap halaman: URL, template, peran yang boleh membuka, pintu masuk (dar
 ### MOD-10 Menu navigasi HP
 - **Jenis:** panel yang meluncur dari kiri. **Dibuka dari:** tombol menu di header ringkas HP.
 - **Isi:** sama dengan sidebar (§5.3), ditambah nama dan peran user, tautan "Akun saya" (HAL-31, Should), dan tombol "Keluar" di bawah.
+- **Keputusan PR 17:** di atas "Keluar", pilihan tersegmen *"Tema"* dengan label pendek Terang, Gelap, Sistem (panel 240 px). Menu user desktop mendapat grup *"Tema"* (di antara "Akun saya" dan "Keluar", dipisah garis): Terang (ikon `sun`), Gelap (`moon`), Ikuti sistem (`monitor`), yang terpilih bertanda centang `air`.
 
 ### MOD-11 Port (Won't, PRD keputusan 57)
 - **Tidak dibangun:** port per device tidak diubah; perangkat dengan port berbeda dicatat sebagai model baru. Rancangan di bawah disimpan sebagai catatan.
@@ -1095,7 +1101,7 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 4 | Pengelompokan menu | Berdasarkan tugas: Inventaris, Maintenance, Katalog, Administrasi |
 | 5 | Elevation rack | Blok warna per device function + lencana status + slot kosong bisa diklik |
 | 6 | Warna status | Warna + teks + ikon; Terjadwal memakai ungu-indigo agar tidak bentrok dengan warna merek |
-| 7 | Arah visual | Terang dan bersih, aksen biru-teal "air"; mode gelap = Could |
+| 7 | Arah visual | Terang dan bersih, aksen biru-teal "air"; mode gelap = Could, dibangun di PR 17 sebagai pilihan (bawaan tetap Terang, §4.9) |
 | 8 | Pola form | Modal untuk data sederhana, halaman penuh untuk data kompleks; satu form untuk tambah dan ubah |
 | 9 | Impact analysis di form WO | Panel peringatan langsung di form |
 | 10 | Pindai QR | Kamera bawaan HP; pemindai di aplikasi = Could |
@@ -1154,3 +1160,4 @@ Berdasarkan [naskah demo](../docs/demo-script.md), halaman berikut dipoles palin
 | 0.20 | 1 Jan 2027 | Keputusan PR 14 (P2-P4). **Baru:** HAL-15 bagian Foto bukti (US-PHOTO-01): letak di antara checklist dan catatan hasil, grid foto, tombol "Tambah foto", hapus dengan MOD-06, teks bantu, toast, dan pesan galat |
 | 0.21 | 2 Jan 2027 | Keputusan PR 15 (P1-P5). **Baru:** HAL-13 filter "Periode tenggat" dan tombol "Ekspor Excel" untuk semua peran, isi berkas (sheet Ringkasan dan Work order, nama berkas, gaya tabel; tabel rincian yang disaring tidak ditampilkan). **Diubah:** MOD-11 Port menjadi Won't (PRD keputusan 57) |
 | 0.22 | 2 Jan 2027 | Keputusan PR 16 (P1-P6). **Baru:** detail HAL-19 Kalender (navigasi bulan, filter, label plan dua baris, modal "+n lainnya", agenda di HP), HAL-28 Cetak label (kolom centang HAL-08, tombol di HAL-07, margin kertas, teks), HAL-31 Akun saya (teks, pesan, toast); "Akun saya" di menu user dan MOD-10 |
+| 0.23 | 3 Jan 2027 | Keputusan PR 17. **Baru:** §4.9 tema gelap (Terang bawaan, Gelap, Ikuti sistem; yang selalu terang); pilihan tema di menu user, MOD-10, dan seksi Tampilan HAL-31; token `paper` untuk lembar label |

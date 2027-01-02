@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { ChangePasswordForm } from "@/components/sirama/change-password-form";
+import { ThemeSwitcher } from "@/components/sirama/theme-switcher";
 import { PageBody, PageHeader } from "@/components/sirama/page-header";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { THEME_HINT, THEME_SECTION_TITLE } from "@/domain/theme";
 import { ROLE_LABEL, SKILL_LABEL } from "@/lib/labels";
 import { requireUser } from "@/server/authz";
 
@@ -10,7 +12,8 @@ export const metadata: Metadata = { title: "Akun saya" };
 
 /**
  * HAL-31 Akun saya (design.md §9, TPL-02; US-AUTH-04, rencana PR 16): data akun sendiri yang
- * hanya dibaca (nama, email, peran, keahlian Teknisi), lalu seksi Ganti password. Semua peran.
+ * hanya dibaca (nama, email, peran, keahlian Teknisi), seksi Tampilan (tema, PR 17), lalu seksi
+ * Ganti password. Semua peran.
  * Nama, email, peran, dan keahlian diubah Admin lewat HAL-26.
  */
 export default async function AccountPage() {
@@ -44,6 +47,14 @@ export default async function AccountPage() {
         <p className="text-small text-ink-muted">
           Nama, email, dan peran diubah oleh Admin di halaman User.
         </p>
+      </section>
+
+      <section aria-labelledby="appearance" className="flex flex-col gap-3 md:items-start">
+        <h2 id="appearance" className="text-section-title text-ink">
+          {THEME_SECTION_TITLE}
+        </h2>
+        <ThemeSwitcher />
+        <p className="text-small text-ink-muted">{THEME_HINT}</p>
       </section>
 
       <section aria-labelledby="change-password" className="flex max-w-form-max flex-col gap-4">
