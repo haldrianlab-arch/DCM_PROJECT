@@ -25,7 +25,16 @@ export type DataRow = {
   cells: React.ReactNode[];
   /** Menu baris titik tiga (hanya untuk peran yang berhak). */
   menu?: React.ReactNode;
+  /** Nama untuk pembaca layar pada kotak centang baris (bila tabel memakai `selection`). */
+  selectLabel?: string;
 };
+
+/**
+ * Kolom kotak centang di kiri (HAL-08 Cetak label, PR 16). Kotak centang adalah `<input>` biasa
+ * milik form `formId` (`form=` attribute) dengan nilai `row.key`, jadi tabel tetap Server
+ * Component; `header` berisi kotak "pilih semua" dari halaman.
+ */
+export type DataSelection = { formId: string; name: string; header: React.ReactNode };
 
 /**
  * KOM-19 Tabel data (design.md §6.1, §8.3): kepala kolom, baris yang bisa diklik, menu baris
@@ -37,6 +46,7 @@ function DataTable({
   rows,
   label,
   withMenu = false,
+  selection,
 }: {
   columns: DataColumn[];
   rows: DataRow[];
@@ -44,6 +54,7 @@ function DataTable({
   label: string;
   /** Sediakan kolom menu baris (Admin). */
   withMenu?: boolean;
+  selection?: DataSelection;
 }) {
   const cellClass = (index: number, numeric?: boolean) =>
     cn(
@@ -58,6 +69,11 @@ function DataTable({
       <table aria-label={label} className="w-full border-collapse">
         <thead>
           <tr className={tableHeadRowClass}>
+            {selection ? (
+              <th scope="col" className="h-table-head w-12 px-1">
+                {selection.header}
+              </th>
+            ) : null}
             {columns.map((column, index) => (
               <th
                 key={column.key}
@@ -83,6 +99,20 @@ function DataTable({
           {rows.map((row) => {
             const cells = (
               <>
+                {selection ? (
+                  <td className="w-12 px-1">
+                    <label className="flex size-touch-target cursor-pointer items-center justify-center md:size-control-height">
+                      <input
+                        type="checkbox"
+                        form={selection.formId}
+                        name={selection.name}
+                        value={row.key}
+                        aria-label={row.selectLabel ?? row.key}
+                        className="size-4 cursor-pointer accent-ink"
+                      />
+                    </label>
+                  </td>
+                ) : null}
                 {row.cells.map((cell, index) => (
                   <td
                     key={columns[index]?.key ?? index}

@@ -259,3 +259,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* HAL-28 Cetak label (PR 16): lembar label A4 tanpa margin printer, satu lembar per halaman. */
+@page label-sheet {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: var(--color-surface);
+  }
+  .label-sheet {
+    page: label-sheet;
+    break-after: page;
+  }
+  .label-sheet:last-child {
+    break-after: auto;
+  }
+}
